@@ -7,7 +7,7 @@
                 <span class="flex size-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-700"><x-icon name="file-spreadsheet" class="size-5" /></span>
                 <p class="mt-4 font-display text-lg font-semibold">{{ $title }}</p>
                 <p class="text-sm text-slate-500">{{ $desc }}</p>
-                @if (in_array($type, ['attendance', 'cash']))
+                @if (in_array($type, ['attendance', 'cash', 'staff-attendance']))
                     <form method="GET" action="{{ route('exports.download', $type) }}" class="mt-4 flex flex-wrap gap-2">
                         @if ($type === 'attendance')
                             <select name="kelompok" class="form-control w-auto flex-1 py-2">@foreach ($groups as $g)<option value="{{ $g->id }}">{{ $g->name }}</option>@endforeach</select>

@@ -1,6 +1,7 @@
 <div>
     <x-page-header title="Data pegawai" subtitle="Pendidik dan tenaga kependidikan beserta akun sistemnya.">
         <x-button variant="secondary" icon="file-down" href="{{ route('exports.download', ['type' => 'staff']) }}">Ekspor CSV</x-button>
+        @can('kelola-kartu-qr')<x-button variant="secondary" icon="qr-code" :href="route('staff.cards')">Kartu QR presensi</x-button>@endcan
         @can('kelola-pegawai')<x-button icon="plus" wire:click="create">Tambah pegawai</x-button>@endcan
     </x-page-header>
 

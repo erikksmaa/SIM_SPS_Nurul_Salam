@@ -16,18 +16,24 @@
                     <p class="text-slate-500">Presensi saya hari ini</p>
                     <p class="font-semibold">
                         @if ($myAttendance?->check_in)
-                            Datang {{ substr($myAttendance->check_in, 0, 5) }}{{ $myAttendance->check_out ? ' · Pulang '.substr($myAttendance->check_out, 0, 5) : '' }}
+                            Datang {{ \App\Models\StaffAttendance::clock($myAttendance->check_in) }}{{ $myAttendance->check_out ? ' · Pulang '.\App\Models\StaffAttendance::clock($myAttendance->check_out) : '' }}
+                            @if ($myAttendance->late_minutes)<span class="font-normal text-amber-700">· terlambat {{ $myAttendance->late_minutes }} mnt</span>@endif
                         @elseif ($myAttendance && $myAttendance->status !== 'H')
                             {{ ['I' => 'Izin', 'S' => 'Sakit', 'C' => 'Cuti', 'A' => 'Tidak hadir'][$myAttendance->status] ?? '-' }}
                         @else
                             Belum presensi
                         @endif
                     </p>
+                    <a href="{{ route('staff.my-attendance') }}" wire:navigate class="text-xs font-semibold text-brand-700">Riwayat presensi</a>
                 </div>
-                @if (! $myAttendance?->check_out && ($myAttendance?->status ?? 'H') === 'H')
-                    <x-button :icon="$myAttendance?->check_in ? 'log-out' : 'fingerprint'" wire:click="checkIn" :variant="$myAttendance?->check_in ? 'secondary' : 'primary'">
-                        {{ $myAttendance?->check_in ? 'Presensi pulang' : 'Presensi datang' }}
-                    </x-button>
+                @if (! $myAttendance?->check_out && in_array($myAttendance?->status ?? 'H', ['H', 'A'], true))
+                    @if ($qrRequired)
+                        <x-button icon="scan-line" :href="route('staff.scan')" :variant="$myAttendance?->check_in ? 'secondary' : 'primary'">Pindai QR</x-button>
+                    @else
+                        <x-button :icon="$myAttendance?->check_in ? 'log-out' : 'fingerprint'" wire:click="checkIn" :variant="$myAttendance?->check_in ? 'secondary' : 'primary'">
+                            {{ $myAttendance?->check_in ? 'Presensi pulang' : 'Presensi datang' }}
+                        </x-button>
+                    @endif
                 @endif
             </div>
         @endif
@@ -82,6 +88,35 @@
             <x-stat label="Hadir hari ini" :value="$school['present']" :hint="$school['students'] ? round($school['present'] / $school['students'] * 100).'% dari total' : null" icon="calendar-check" color="langit" />
             <x-stat label="Guru & pegawai" :value="$school['staff']" icon="id-card" color="mentari" />
             <x-stat label="Kelompok belajar" :value="$school['groups']" icon="users-round" color="jambu" />
+        </div>
+    @endisset
+
+    @isset($staffToday)
+        <div class="mb-6 grid gap-6 lg:grid-cols-[18rem_1fr_1fr]">
+            <x-stat label="Pegawai hadir hari ini" :value="$staffToday['expected']->isEmpty() ? '—' : $staffToday['present']->count().' / '.$staffToday['expected']->count()"
+                    :hint="$staffToday['expected']->isEmpty() ? 'Bukan hari kerja' : ($staffToday['on_leave']->count() ? $staffToday['on_leave']->count().' izin/sakit/cuti' : 'Semua dijadwalkan masuk')"
+                    icon="fingerprint" color="langit" :href="route('staff.attendance')" />
+            <x-card title="Belum presensi" :padding="false">
+                <ul class="max-h-48 divide-y divide-slate-100 overflow-y-auto">
+                    @forelse ($staffToday['missing'] as $u)
+                        <li class="flex items-center gap-3 px-5 py-2.5 text-sm"><x-avatar :name="$u->name" :src="$u->avatar_url" size="size-7" class="text-[10px]" /> {{ $u->name }}</li>
+                    @empty
+                        <li class="px-5 py-4 text-sm text-slate-500">{{ $staffToday['expected']->isEmpty() ? 'Hari ini bukan hari kerja.' : 'Semua pegawai sudah presensi.' }}</li>
+                    @endforelse
+                </ul>
+            </x-card>
+            <x-card title="Terlambat" :padding="false">
+                <ul class="max-h-48 divide-y divide-slate-100 overflow-y-auto">
+                    @forelse ($staffToday['late'] as $r)
+                        <li class="flex items-center justify-between gap-3 px-5 py-2.5 text-sm">
+                            <span>{{ $r->user?->name }}</span>
+                            <span class="text-amber-700">{{ \App\Models\StaffAttendance::clock($r->check_in) }} · +{{ $r->late_minutes }} mnt</span>
+                        </li>
+                    @empty
+                        <li class="px-5 py-4 text-sm text-slate-500">Tidak ada yang terlambat.</li>
+                    @endforelse
+                </ul>
+            </x-card>
         </div>
     @endisset
 

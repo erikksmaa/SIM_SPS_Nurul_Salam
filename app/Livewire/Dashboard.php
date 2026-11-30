@@ -20,6 +20,8 @@ use App\Models\StaffLeave;
 use App\Models\Student;
 use App\Models\StudentLeaveRequest;
 use App\Models\User;
+use App\Services\StaffAttendanceService;
+use Illuminate\Support\Carbon;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -40,18 +42,26 @@ class Dashboard extends Component
         }
     }
 
-    /** Presensi mandiri pegawai (datang / pulang) */
-    public function checkIn(): void
+    /**
+     * Presensi satu klik dari dashboard (metode "dashboard"). Hanya tersedia bila pengaturan
+     * "Wajib presensi QR" dimatikan; aturan jam kerja, libur, dan cuti tetap berlaku.
+     * Pulang lebih awal tidak bisa lewat dashboard karena butuh alasan — gunakan Pindai QR.
+     */
+    public function checkIn(StaffAttendanceService $service): void
     {
-        $record = StaffAttendance::firstOrNew(['user_id' => auth()->id(), 'date' => today()->toDateString()]);
+        if (StaffAttendanceService::qrRequired()) {
+            $this->toast('Presensi wajib memindai QR di kios sekolah.', 'error');
 
-        if (! $record->check_in) {
-            $record->fill(['check_in' => now()->format('H:i:s'), 'status' => 'H'])->save();
-            $this->toast('Presensi datang tercatat pukul '.now()->format('H.i').'.');
-        } elseif (! $record->check_out) {
-            $record->update(['check_out' => now()->format('H:i:s')]);
-            $this->toast('Presensi pulang tercatat pukul '.now()->format('H.i').'. Terima kasih!');
+            return;
         }
+
+        $result = $service->record(auth()->user(), 'dashboard', ['ip' => request()->ip(), 'user_agent' => request()->userAgent()]);
+
+        $message = $result->needsConfirmation()
+            ? 'Belum waktunya pulang. Untuk pulang lebih awal, gunakan Pindai QR dan isi alasannya.'
+            : $result->title.'. '.$result->message;
+
+        $this->toast($message, $result->ok() ? ($result->tone === 'warning' ? 'warning' : 'success') : 'error');
     }
 
     public function render()
@@ -61,7 +71,13 @@ class Dashboard extends Component
             'user' => $user,
             'myAttendance' => StaffAttendance::where('user_id', $user->id)->whereDate('date', today())->first(),
             'events' => Event::upcoming()->take(5)->get(),
+            'qrRequired' => StaffAttendanceService::qrRequired(),
         ];
+
+        // ---- Kehadiran pegawai hari ini (kepsek, tu)
+        if ($user->hasRole('kepsek', 'tu')) {
+            $data['staffToday'] = app(StaffAttendanceService::class)->todaySummary();
+        }
 
         $todayAttendance = Attendance::whereDate('date', today());
         $activeStudents = Student::active()->count();
@@ -82,7 +98,7 @@ class Dashboard extends Component
             $data['attendanceChart'] = [
                 'type' => 'line',
                 'data' => [
-                    'labels' => $trend->map(fn ($r) => \Illuminate\Support\Carbon::parse($r->date)->translatedFormat('d M'))->values()->all(),
+                    'labels' => $trend->map(fn ($r) => Carbon::parse($r->date)->translatedFormat('d M'))->values()->all(),
                     'datasets' => [[
                         'label' => 'Kehadiran (%)', 'data' => $trend->map(fn ($r) => $r->t ? round($r->h / $r->t * 100) : 0)->values()->all(),
                         'borderColor' => '#2f8068', 'backgroundColor' => 'rgba(47,128,104,.12)', 'fill' => true, 'tension' => .4, 'pointRadius' => 3,

@@ -7,13 +7,35 @@ use App\Models\DevelopmentReport;
 use App\Models\LessonPlan;
 use App\Models\Letter;
 use App\Models\Payment;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Halaman siap cetak (gunakan "Simpan sebagai PDF" di dialog cetak browser).
  */
 class PrintController extends Controller
 {
+    /**
+     * Kartu QR presensi pegawai ukuran ID card (85,6 × 54 mm), 10 kartu per halaman A4.
+     * TU boleh mencetak semua kartu; pegawai lain hanya kartunya sendiri.
+     */
+    public function staffCards(Request $request)
+    {
+        $user = $request->user();
+        $ids = collect((array) $request->query('pegawai', []))->filter(fn ($id) => is_numeric($id))->map(fn ($id) => (int) $id)->unique();
+
+        if (! Gate::allows('kelola-kartu-qr')) {
+            abort_unless($user->isStaff() && $ids->every(fn ($id) => $id === $user->id), 403);
+            $ids = collect([$user->id]);
+        }
+
+        $staff = User::with(['employee', 'activeQrCard'])->whereIn('id', $ids)->orderBy('name')->get()->filter->activeQrCard;
+        abort_if($staff->isEmpty(), 404, 'Belum ada kartu QR aktif untuk dicetak.');
+
+        return view('print.staff-cards', ['staff' => $staff]);
+    }
+
     public function report(Request $request, DevelopmentReport $report)
     {
         $user = $request->user();

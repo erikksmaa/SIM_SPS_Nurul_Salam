@@ -44,8 +44,12 @@ class Menu
                 ['Kelompok Belajar', 'groups.index', 'users-round', ['tu', 'kepsek', 'guru'], 'groups.*'],
             ],
             'Kepegawaian' => [
+                ['Presensi Saya', 'staff.my-attendance', 'scan-line', ['kepsek', 'guru', 'tu', 'bendahara'], 'staff.my-attendance'],
                 ['Data Pegawai', 'staff.index', 'id-card', ['tu', 'kepsek'], 'staff.index'],
                 ['Presensi Pegawai', 'staff.attendance', 'fingerprint', ['tu', 'kepsek'], 'staff.attendance'],
+                ['Kios Presensi', 'staff.kiosks', 'monitor-smartphone', ['admin', 'tu'], 'staff.kiosks'],
+                ['Jam Kerja', 'staff.schedules', 'clock', ['admin', 'tu'], 'staff.schedules'],
+                ['Kartu QR Pegawai', 'staff.cards', 'qr-code', ['tu'], 'staff.cards'],
                 ['Izin & Cuti', 'staff.leaves', 'plane', $staff, 'staff.leaves'],
             ],
             'Keuangan' => [

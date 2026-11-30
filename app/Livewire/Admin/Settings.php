@@ -49,13 +49,32 @@ class Settings extends Component
             'nis_prefix' => ['Awalan NIS', 'input'], 'invoice_prefix' => ['Awalan nomor tagihan', 'input'], 'receipt_prefix' => ['Awalan nomor kuitansi', 'input'],
             'letter_code' => ['Kode instansi pada nomor surat (mis. SPS-NS)', 'input'], 'backup_keep' => ['Jumlah cadangan otomatis yang disimpan', 'input'],
         ],
+        'presensi_pegawai' => [
+            'staff_qr_required' => ['Wajib presensi lewat QR (tombol presensi di dashboard dinonaktifkan)', 'toggle'],
+            'staff_morning_recap' => ['Kirim rekap presensi pegawai pukul 09.00 ke kepala sekolah', 'toggle'],
+            'staff_qr_ttl' => ['QR kios berganti setiap … detik (15–120)', 'input'],
+            'staff_checkout_gap' => ['Jeda minimal presensi pulang setelah datang (menit)', 'input'],
+            'staff_geofence' => ['Batas lokasi (geofence) saat memindai QR kios', 'select', ['off' => 'Nonaktif', 'log' => 'Catat lokasi saja', 'reject' => 'Tolak jika di luar radius']],
+            'staff_geofence_radius' => ['Radius area sekolah (meter)', 'input'],
+            'school_lat' => ['Koordinat sekolah: lintang (latitude)', 'input'],
+            'school_lng' => ['Koordinat sekolah: bujur (longitude)', 'input'],
+        ],
+    ];
+
+    /** Nilai bawaan bila pengaturan belum pernah disimpan */
+    public const DEFAULTS = [
+        'staff_qr_required' => '1', 'staff_morning_recap' => '1', 'staff_qr_ttl' => '30',
+        'staff_checkout_gap' => '15', 'staff_geofence' => 'off', 'staff_geofence_radius' => '150',
     ];
 
     public function mount(): void
     {
         foreach (self::GROUPS as $fields) {
             foreach (array_keys($fields) as $key) {
-                $this->s[$key] = (string) setting($key, '');
+                $this->s[$key] = (string) setting($key, self::DEFAULTS[$key] ?? '');
+                if ($fields[$key][1] === 'toggle') {
+                    $this->s[$key] = $this->s[$key] === '1';
+                }
             }
         }
     }
@@ -65,9 +84,23 @@ class Settings extends Component
         $this->validate([
             's.school_name' => 'required|max:80', 's.email' => 'nullable|email', 's.spp_due_day' => 'nullable|integer|between:1,28',
             's.late_after' => 'nullable|date_format:H:i', 'logo' => 'nullable|image|max:1024',
-        ], [], ['s.school_name' => 'nama sekolah', 's.spp_due_day' => 'tanggal jatuh tempo']);
+            's.staff_qr_ttl' => 'required|integer|between:15,120', 's.staff_checkout_gap' => 'required|integer|between:0,240',
+            's.staff_geofence' => 'required|in:off,log,reject', 's.staff_geofence_radius' => 'required|integer|between:10,5000',
+            's.school_lat' => 'nullable|required_unless:s.staff_geofence,off|numeric|between:-90,90',
+            's.school_lng' => 'nullable|required_unless:s.staff_geofence,off|numeric|between:-180,180',
+        ], [], [
+            's.school_name' => 'nama sekolah', 's.spp_due_day' => 'tanggal jatuh tempo', 's.staff_qr_ttl' => 'durasi QR',
+            's.staff_checkout_gap' => 'jeda presensi pulang', 's.staff_geofence_radius' => 'radius', 's.school_lat' => 'lintang sekolah', 's.school_lng' => 'bujur sekolah',
+        ]);
 
         $values = $this->s;
+        foreach (self::GROUPS as $fields) {
+            foreach ($fields as $key => $field) {
+                if ($field[1] === 'toggle') {
+                    $values[$key] = filter_var($values[$key] ?? false, FILTER_VALIDATE_BOOLEAN) ? '1' : '0';
+                }
+            }
+        }
         if ($this->logo) {
             $values['logo'] = $this->logo->store('branding', 'public');
             $this->logo = null;

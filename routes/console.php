@@ -25,6 +25,10 @@ Schedule::command('sps:pengingat-tagihan --hari=3')->dailyAt('07:00');
 // Cadangan database & berkas setiap hari pukul 01.00 (menyimpan N cadangan terakhir, lihat Pengaturan)
 Schedule::command('sps:backup')->dailyAt('01:00')->withoutOverlapping();
 
+// Presensi pegawai: rekap pagi ke kepala sekolah (bisa dimatikan di Pengaturan) & penutupan hari
+Schedule::command('sps:rekap-presensi-pagi')->dailyAt('09:00');
+Schedule::command('sps:tutup-presensi-pegawai')->dailyAt('23:00')->withoutOverlapping();
+
 // Bersihkan notifikasi yang sudah dibaca lebih dari 90 hari
 Schedule::call(fn () => DatabaseNotification::whereNotNull('read_at')
     ->where('read_at', '<', now()->subDays(90))->delete())->weekly();

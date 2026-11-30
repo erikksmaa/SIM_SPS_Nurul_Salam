@@ -5,9 +5,12 @@ namespace App\Providers;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Models\User;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 
@@ -53,10 +56,16 @@ class AppServiceProvider extends ServiceProvider
             'kelola-arsip' => ['admin', 'kepsek', 'tu'],
             'kelola-jadwal' => ['tu', 'kepsek'],
             'kelola-backup' => ['admin'],
+            'kelola-kios' => ['admin', 'tu'],                    // kios presensi & jam kerja
+            'kelola-kartu-qr' => ['tu'],
+            'kelola-presensi-pegawai' => ['tu', 'kepsek'],      // koreksi/input manual presensi pegawai
         ];
 
         foreach ($abilities as $ability => $roles) {
             Gate::define($ability, fn (User $user) => $user->hasRole(...$roles));
         }
+
+        // Membuka link QR presensi (GET); batas pencatatan 10/menit per pegawai ada di Livewire\Staff\Scan
+        RateLimiter::for('presensi-scan', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->id ?: $request->ip()));
     }
 }

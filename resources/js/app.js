@@ -1,4 +1,5 @@
 import Chart from 'chart.js/auto';
+import './attendance';
 
 window.Chart = Chart;
 

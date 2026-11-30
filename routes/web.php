@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FileController;
+use App\Http\Controllers\KioskActivationController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PrintController;
 use App\Livewire;
@@ -51,6 +52,18 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 
 /*
 |--------------------------------------------------------------------------
+| Presensi pegawai dengan QR
+|--------------------------------------------------------------------------
+| Kios tidak memakai login pengguna; aksesnya dikunci ke perangkat lewat cookie terenkripsi.
+| Halaman pindai memvalidasi token QR sebelum login (lihat Livewire\Staff\Scan).
+*/
+Route::get('/kios/aktivasi/{token}', [KioskActivationController::class, 'show'])->middleware('throttle:20,1')->name('kiosk.activate');
+Route::post('/kios/aktivasi/{token}', [KioskActivationController::class, 'store'])->middleware('throttle:20,1')->name('kiosk.activate.store');
+Route::get('/kios/{kiosk}', Livewire\Kiosk\Screen::class)->whereNumber('kiosk')->name('kiosk.show');
+Route::get('/presensi/scan', Livewire\Staff\Scan::class)->middleware('throttle:presensi-scan')->name('staff.scan');
+
+/*
+|--------------------------------------------------------------------------
 | 3. Back office (pegawai) — prefix /app
 |--------------------------------------------------------------------------
 */
@@ -74,6 +87,8 @@ Route::middleware(['auth', 'active'])->prefix('app')->group(function () {
         Route::get('/peserta-didik/{student}', Livewire\Students\Show::class)->whereNumber('student')->name('students.show');
         Route::get('/surat', Livewire\Letters\Index::class)->name('letters.index');
         Route::get('/arsip', Livewire\Archives\Index::class)->name('archives.index');
+        Route::get('/presensi-saya', Livewire\Staff\MyAttendance::class)->name('staff.my-attendance');
+        Route::get('/pegawai/kartu-qr/cetak', [PrintController::class, 'staffCards'])->name('staff.cards.print');
     });
 
     // ---- Kepala sekolah
@@ -127,6 +142,11 @@ Route::middleware(['auth', 'active'])->prefix('app')->group(function () {
         Route::get('/pegawai', Livewire\Staff\Index::class)->name('staff.index');
         Route::get('/pegawai/presensi', Livewire\Staff\Attendance::class)->name('staff.attendance');
     });
+    Route::middleware('role:admin,tu')->group(function () {
+        Route::get('/pegawai/kios', Livewire\Staff\Kiosks::class)->name('staff.kiosks');
+        Route::get('/pegawai/jam-kerja', Livewire\Staff\WorkSchedules::class)->name('staff.schedules');
+    });
+    Route::get('/pegawai/kartu-qr', Livewire\Staff\QrCards::class)->middleware('role:tu')->name('staff.cards');
 
     // ---- Pembelajaran & presensi
     Route::middleware('role:guru')->group(function () {
