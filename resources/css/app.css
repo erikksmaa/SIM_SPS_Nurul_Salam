@@ -1,0 +1,241 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/fredoka';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/livewire/src/**/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+@source '../../app/**/*.php';
+
+/* -------------------------------------------------------------------------
+ | Token desain SPS Nurul Salam
+ | Hijau daun (utama), kuning mentari, jambu, langit — terinspirasi krayon
+ | anak dan motif kawung batik Pekalongan.
+ * ---------------------------------------------------------------------- */
+@theme {
+    --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Fredoka Variable', 'Plus Jakarta Sans Variable', ui-rounded, sans-serif;
+
+    --color-brand-50: #eef7f3;
+    --color-brand-100: #d5ece2;
+    --color-brand-200: #abd8c6;
+    --color-brand-300: #78bda3;
+    --color-brand-400: #4a9d82;
+    --color-brand-500: #2f8068;
+    --color-brand-600: #246853;
+    --color-brand-700: #1f5d4c;
+    --color-brand-800: #1a4a3d;
+    --color-brand-900: #163d33;
+    --color-brand-950: #0b231d;
+
+    --color-mentari: #f5b52e;
+    --color-mentari-soft: #fdf0cf;
+    --color-jambu: #e2577f;
+    --color-jambu-soft: #fbe1e8;
+    --color-langit: #3e8ed0;
+    --color-langit-soft: #dcecf8;
+    --color-tinta: #1c2826;
+    --color-kabut: #eef5f1;
+
+    --radius-blob: 2rem 2rem 2rem 0.75rem;
+}
+
+/* Motif kawung sebagai latar dekoratif */
+@utility bg-kawung {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%231f5d4c' stroke-width='1.2' opacity='.5'%3E%3Cellipse cx='24' cy='12' rx='6' ry='10'/%3E%3Cellipse cx='24' cy='36' rx='6' ry='10'/%3E%3Cellipse cx='12' cy='24' rx='10' ry='6'/%3E%3Cellipse cx='36' cy='24' rx='10' ry='6'/%3E%3Ccircle cx='24' cy='24' r='1.6' fill='%231f5d4c'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 48px 48px;
+}
+
+@utility bg-kawung-light {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.2' opacity='.35'%3E%3Cellipse cx='24' cy='12' rx='6' ry='10'/%3E%3Cellipse cx='24' cy='36' rx='6' ry='10'/%3E%3Cellipse cx='12' cy='24' rx='10' ry='6'/%3E%3Cellipse cx='36' cy='24' rx='10' ry='6'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 48px 48px;
+}
+
+@layer base {
+    html {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        @apply bg-white text-tinta antialiased;
+    }
+
+    h1, h2, h3, .font-display {
+        font-family: var(--font-display);
+        letter-spacing: -0.01em;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-brand-500;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}
+
+@layer components {
+    /* ---------- Form ---------- */
+    .form-label {
+        @apply mb-1.5 block text-sm font-semibold text-slate-700;
+    }
+
+    .form-control {
+        @apply block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-tinta shadow-xs
+            placeholder:text-slate-400 transition
+            focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none
+            disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500;
+    }
+
+    .form-control.is-invalid {
+        @apply border-rose-400 focus:border-rose-500 focus:ring-rose-100;
+    }
+
+    .form-error {
+        @apply mt-1.5 text-xs font-medium text-rose-600;
+    }
+
+    .form-hint {
+        @apply mt-1.5 text-xs text-slate-500;
+    }
+
+    /* ---------- Tombol ---------- */
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold
+            transition select-none disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap;
+    }
+
+    .btn-primary {
+        @apply bg-brand-700 text-white shadow-sm shadow-brand-900/20 hover:bg-brand-800 active:bg-brand-900;
+    }
+
+    .btn-secondary {
+        @apply border border-slate-200 bg-white text-slate-700 shadow-xs hover:bg-slate-50 hover:border-slate-300;
+    }
+
+    .btn-danger {
+        @apply bg-rose-600 text-white hover:bg-rose-700;
+    }
+
+    .btn-warning {
+        @apply bg-mentari text-tinta hover:brightness-95;
+    }
+
+    .btn-ghost {
+        @apply text-slate-600 hover:bg-slate-100 hover:text-tinta;
+    }
+
+    .btn-sm {
+        @apply rounded-lg px-3 py-1.5 text-xs;
+    }
+
+    .btn-icon {
+        @apply inline-flex size-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-tinta;
+    }
+
+    /* ---------- Kartu & tabel ---------- */
+    .card {
+        @apply rounded-2xl border border-slate-200/80 bg-white;
+    }
+
+    .card-header {
+        @apply flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4;
+    }
+
+    .card-title {
+        @apply font-display text-base font-semibold text-tinta;
+    }
+
+    .table-wrap {
+        @apply overflow-x-auto;
+    }
+
+    .table {
+        @apply w-full text-left text-sm;
+    }
+
+    .table thead th {
+        @apply border-b border-slate-100 bg-slate-50/70 px-5 py-3 text-xs font-semibold text-slate-500;
+    }
+
+    .table tbody td {
+        @apply border-b border-slate-100 px-5 py-3.5 align-middle text-slate-700;
+    }
+
+    .table tbody tr:last-child td {
+        @apply border-b-0;
+    }
+
+    .table tbody tr {
+        @apply transition-colors hover:bg-brand-50/40;
+    }
+
+    /* ---------- Navigasi sidebar ---------- */
+    .nav-link {
+        @apply flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-brand-100/80 transition
+            hover:bg-white/10 hover:text-white;
+    }
+
+    .nav-link.active {
+        @apply bg-white text-brand-800 shadow-sm;
+    }
+
+    .nav-section {
+        @apply mt-6 mb-2 px-3 text-[11px] font-semibold tracking-wide text-brand-200/60;
+    }
+
+    /* ---------- Tab ---------- */
+    .tab {
+        @apply -mb-px border-b-2 border-transparent px-1 pb-3 text-sm font-semibold text-slate-500 transition hover:text-tinta;
+    }
+
+    .tab.active {
+        @apply border-brand-600 text-brand-700;
+    }
+
+    /* ---------- Konten artikel ---------- */
+    .prose-sps {
+        @apply max-w-[68ch] text-[1.0625rem] leading-8 text-slate-700;
+    }
+
+    .prose-sps p {
+        @apply mb-5;
+    }
+
+    .prose-sps h2, .prose-sps h3 {
+        @apply mt-8 mb-3 font-display text-xl font-semibold text-tinta;
+    }
+
+    .prose-sps ul {
+        @apply mb-5 list-disc pl-6;
+    }
+
+    .prose-sps a {
+        @apply font-semibold text-brand-700 underline decoration-brand-300 underline-offset-4;
+    }
+}
+
+/* Animasi masuk hero — satu momen saja */
+@keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+}
+
+.animate-rise {
+    animation: rise .7s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+/* Cetak: sembunyikan elemen non-cetak */
+@media print {
+    .no-print { display: none !important; }
+    body { background: white; }
+}

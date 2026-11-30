@@ -1,0 +1,72 @@
+<?php
+
+/*
+| Pesan validasi Bahasa Indonesia. Aktif bila APP_LOCALE=id di file .env
+*/
+return [
+    'accepted' => ':Attribute harus disetujui.',
+    'after' => ':Attribute harus tanggal setelah :date.',
+    'after_or_equal' => ':Attribute harus tanggal yang sama atau setelah :date.',
+    'array' => ':Attribute harus berupa daftar.',
+    'before' => ':Attribute harus tanggal sebelum :date.',
+    'before_or_equal' => ':Attribute harus tanggal yang sama atau sebelum :date.',
+    'between' => [
+        'numeric' => ':Attribute harus bernilai antara :min dan :max.',
+        'string' => ':Attribute harus antara :min sampai :max karakter.',
+        'file' => ':Attribute harus berukuran antara :min sampai :max KB.',
+        'array' => ':Attribute harus memiliki :min sampai :max item.',
+    ],
+    'boolean' => ':Attribute harus bernilai ya atau tidak.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'current_password' => 'Kata sandi saat ini salah.',
+    'date' => ':Attribute bukan tanggal yang valid.',
+    'date_format' => ':Attribute tidak sesuai format :format.',
+    'different' => ':Attribute dan :other harus berbeda.',
+    'digits' => ':Attribute harus terdiri dari :digits digit angka.',
+    'email' => ':Attribute harus berupa alamat email yang valid.',
+    'exists' => ':Attribute yang dipilih tidak valid.',
+    'file' => ':Attribute harus berupa berkas.',
+    'gte' => ['numeric' => ':Attribute harus lebih besar atau sama dengan :value.'],
+    'image' => ':Attribute harus berupa gambar.',
+    'in' => ':Attribute yang dipilih tidak valid.',
+    'integer' => ':Attribute harus berupa bilangan bulat.',
+    'lte' => ['numeric' => ':Attribute harus lebih kecil atau sama dengan :value.'],
+    'max' => [
+        'numeric' => ':Attribute maksimal bernilai :max.',
+        'string' => ':Attribute maksimal :max karakter.',
+        'file' => ':Attribute maksimal berukuran :max KB.',
+        'array' => ':Attribute maksimal :max item.',
+    ],
+    'mimes' => ':Attribute harus berupa berkas berjenis: :values.',
+    'min' => [
+        'numeric' => ':Attribute minimal bernilai :min.',
+        'string' => ':Attribute minimal :min karakter.',
+        'file' => ':Attribute minimal berukuran :min KB.',
+        'array' => ':Attribute minimal memiliki :min item.',
+    ],
+    'numeric' => ':Attribute harus berupa angka.',
+    'password' => [
+        'letters' => ':Attribute harus mengandung huruf.',
+        'mixed' => ':Attribute harus mengandung huruf besar dan kecil.',
+        'numbers' => ':Attribute harus mengandung angka.',
+        'symbols' => ':Attribute harus mengandung simbol.',
+        'uncompromised' => ':Attribute ini pernah bocor di internet. Gunakan kata sandi lain.',
+    ],
+    'regex' => 'Format :attribute tidak valid.',
+    'required' => ':Attribute wajib diisi.',
+    'required_if' => ':Attribute wajib diisi.',
+    'required_unless' => ':Attribute wajib diisi.',
+    'required_with' => ':Attribute wajib diisi.',
+    'required_without' => ':Attribute wajib diisi bila :values kosong.',
+    'required_without_all' => 'Minimal salah satu dari :attribute wajib diisi.',
+    'string' => ':Attribute harus berupa teks.',
+    'unique' => ':Attribute sudah digunakan.',
+    'uploaded' => ':Attribute gagal diunggah.',
+    'url' => 'Format :attribute tidak valid.',
+
+    'attributes' => [
+        'email' => 'email',
+        'password' => 'kata sandi',
+        'name' => 'nama',
+    ],
+];
