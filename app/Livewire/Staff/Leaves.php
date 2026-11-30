@@ -7,8 +7,9 @@ use App\Models\ActivityLog;
 use App\Models\StaffAttendance;
 use App\Models\StaffLeave;
 use App\Models\User;
+use App\Services\StaffAttendanceService;
 use App\Support\Notifier;
-use Carbon\CarbonPeriod;
+use App\Support\WorkCalendar;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -79,12 +80,10 @@ class Leaves extends Component
         ]);
 
         if ($decision === 'approved') {
-            // Presensi pegawai otomatis terisi selama periode izin/cuti
-            foreach (CarbonPeriod::create($leave->start_date, $leave->end_date) as $date) {
-                if (! $date->isSunday()) {
-                    StaffAttendance::updateOrCreate(['user_id' => $leave->user_id, 'date' => $date->toDateString()],
-                        ['status' => ['izin' => 'I', 'sakit' => 'S', 'cuti' => 'C'][$leave->type], 'note' => $leave->reason]);
-                }
+            // Presensi pegawai otomatis terisi pada hari kerja (jam kerja + agenda libur) selama periode izin/cuti
+            foreach (WorkCalendar::workdaysBetween($leave->user, $leave->start_date, $leave->end_date) as $date) {
+                StaffAttendance::updateOrCreate(['user_id' => $leave->user_id, 'date' => $date->toDateString()],
+                    ['status' => StaffAttendanceService::LEAVE_STATUS[$leave->type], 'note' => $leave->reason]);
             }
             Notifier::roles(['tu'], 'Siapkan guru pengganti', $leave->user->name.' '.$leave->type.' '.tanggal($leave->start_date, 'd M').'–'.tanggal($leave->end_date, 'd M').'.', route('staff.leaves'), 'users-round');
         }

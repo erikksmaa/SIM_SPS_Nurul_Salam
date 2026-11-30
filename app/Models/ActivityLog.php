@@ -22,6 +22,10 @@ class ActivityLog extends Model
         'rejected' => 'Menolak',
         'verified' => 'Memverifikasi',
         'published' => 'Menerbitkan',
+        'corrected' => 'Mengoreksi',
+        'issued' => 'Menerbitkan',
+        'revoked' => 'Mencabut',
+        'activated' => 'Mengaktifkan',
     ];
 
     public static function record(string $action, ?Model $subject = null, array $properties = [], ?string $description = null): void

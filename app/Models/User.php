@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -27,7 +28,7 @@ class User extends Authenticatable
     public const STAFF_ROLES = ['admin', 'kepsek', 'guru', 'tu', 'bendahara'];
 
     protected $fillable = [
-        'name', 'email', 'email_verified_at', 'password', 'role', 'phone', 'avatar', 'is_active', 'last_login_at',
+        'name', 'email', 'email_verified_at', 'password', 'role', 'phone', 'avatar', 'is_active', 'last_login_at', 'work_schedule_id',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -108,6 +109,27 @@ class User extends Authenticatable
     public function staffAttendances(): HasMany
     {
         return $this->hasMany(StaffAttendance::class);
+    }
+
+    public function workSchedule(): BelongsTo
+    {
+        return $this->belongsTo(WorkSchedule::class);
+    }
+
+    public function qrCards(): HasMany
+    {
+        return $this->hasMany(StaffQrCard::class);
+    }
+
+    public function activeQrCard(): HasOne
+    {
+        return $this->hasOne(StaffQrCard::class)->whereNull('revoked_at')->latestOfMany('issued_at');
+    }
+
+    /** Pegawai yang wajib presensi (admin tidak ikut rekap presensi) */
+    public function scopeAttendanceRequired($query)
+    {
+        return $query->whereIn('role', array_diff(self::STAFF_ROLES, ['admin']))->where('is_active', true);
     }
 
     public function scopeStaff($query)

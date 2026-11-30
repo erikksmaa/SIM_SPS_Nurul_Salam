@@ -34,6 +34,19 @@ class UserFactory extends Factory
     }
 
     /**
+     * Pengguna dengan role tertentu (admin, kepsek, guru, tu, bendahara, wali).
+     */
+    public function role(string $role): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => $role, 'is_active' => true]);
+    }
+
+    public function inactive(): static
+    {
+        return $this->state(fn (array $attributes) => ['is_active' => false]);
+    }
+
+    /**
      * Indicate that the model's email address should be unverified.
      */
     public function unverified(): static
