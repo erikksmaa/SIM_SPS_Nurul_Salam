@@ -319,7 +319,8 @@ app/
 ├── Notifications/             SystemNotification (database + email)
 ├── Services/                  Logika bisnis lintas modul: PpdbService, BillingService, ReportService,
 │                              LetterService (alur & arsip surat), BackupService (cadangan ZIP),
-│                              RoleManager (ubah peran & izin + aturan terkunci), AccessSyncService
+│                              RoleManager (ubah peran & izin + aturan terkunci), AccessSyncService,
+│                              MediaService (gambar → WebP + thumbnail, EXIF dibuang)
 ├── Support/                   Menu sidebar, Numbering (penomoran), Notifier, Icon,
 │                              Table/Filter (definisi filter tabel), Exports/* (kolom CSV tiap laporan)
 └── helpers.php                rupiah(), tanggal(), umur(), setting(), initials()
@@ -343,14 +344,19 @@ resources/views/
 - **Pengaju tidak menyetujui pengajuannya sendiri** (cuti pegawai, laporan perkembangan, surat keluar, RPPM/RPPH, RAPBS).
 - **Halaman daftar memakai satu pola tabel data** (`WithDataTable`). Komponen cukup mendefinisikan `baseQuery()` — tempat pembatasan data yang dikunci (mis. guru hanya kelompoknya) diterapkan *sebelum* filter —, `filters()` (`Filter::search/select/relation/dateRange/numberRange/boolean/age`), dan `sortable()`. Semua state tersimpan di URL dengan nama pendek (`?cari=…&status=…&urut=name&arah=asc&baris=50`) sehingga tautan bisa dibagikan; nilai URL yang tidak dikenal diabaikan, dan kolom urut hanya diterima bila terdaftar di `sortable()`. Urutan bawaan: terbaru di atas, kecuali daftar yang lebih wajar urut nama (peserta didik, pegawai, pengguna, anggota kelompok, laporan perkembangan, rekap presensi) atau urut tanggal naik (buku kas). Tombol **Ekspor CSV** di halaman daftar mengunduh tepat baris yang sedang terfilter & terurut.
 - **Berkas pribadi di disk privat.** Akta, KK, bukti transfer, surat dokter, pindaian surat, arsip, lampiran pesan, dan berkas cadangan disimpan di `storage/app/private` dan hanya bisa dibuka lewat rute `/app/berkas/...` yang memeriksa hak akses. Foto kegiatan/galeri di disk publik.
+- **Semua gambar unggahan diolah `MediaService`.** Gambar diputar sesuai orientasi kamera, diperkecil (foto 1920 px, foto profil 800 px, logo 512 px, dokumen 2400 px), lalu disimpan ulang sebagai **WebP** beserta thumbnail `nama-thumb.webp` (480 px; profil 160 px). Karena disimpan ulang, **metadata EXIF — termasuk lokasi GPS dari kamera HP — selalu terbuang**. PDF dan GIF disimpan apa adanya; arsip & lampiran surat sengaja tidak diolah (dokumen resmi). Gambar rusak atau di atas 30 megapiksel ditolak dengan pesan yang jelas. Di kode: `app(MediaService::class)->store($berkas, 'folder', 'public', 'photo', 'nama_field')`, validasi tambahan `MediaService::rule()`, hapus dengan `->delete($path)` (thumbnail ikut terhapus), dan tampilkan versi kecil lewat accessor `*_thumb_url` (mis. `$post->cover_thumb_url`).
+- **Nama method Livewire jangan memakai nama bawaan `$wire`** (`upload`, `set`, `get`, `call`, `commit`, `dispatch`, …): di browser nama itu menjalankan fungsi Livewire, bukan method komponen. Tes `SmallFixesTest` menjaga aturan ini.
 - **Audit otomatis.** Model yang memakai trait `LogsActivity` mencatat siapa mengubah apa, nilai lama dan baru.
 - **Bahasa Indonesia penuh**, termasuk pesan validasi (`lang/id`).
 
 ### Tampilan
 
-- Warna: hijau daun `#1F5D4C` (utama), kuning mentari, jambu, langit — didefinisikan sebagai token di `resources/css/app.css` (`bg-brand-700`, `bg-mentari`, dst.).
-- Motif **kawung** (batik Pekalongan) sebagai ciri visual di hero website, sidebar, dan halaman login (`bg-kawung`, `bg-kawung-light`).
-- Komponen UI dipakai ulang di semua halaman, jadi mengubah gaya tombol cukup di satu tempat (`.btn-primary` di `app.css`).
+- Warna (Design System v2.0): **coklat kakao & espresso** sebagai warna utama (`brand-50` `#fbf6f1` s.d. `brand-950` `#1f1006`; tombol utama `brand-700` `#5c391e`), aksen kuning mentari `#f5b52e`, jambu, dan langit, teks `tinta` `#2a1e18`. Semua didefinisikan sebagai token `@theme` di `resources/css/app.css` (`bg-brand-700`, `bg-mentari`, dst.); website publik memakai token tambahan gaya "buku tulis ceria" (`kertas`, `garis`, `margin`, `krem`).
+- Huruf: Plus Jakarta Sans (isi back office), Fredoka (judul, `font-display`), Nunito (isi website publik, kelas `site`).
+- Ikon: **Lucide** lewat komponen `<x-icon name="…" />` (berkas SVG di `resources/svg/icons`). Antarmuka bebas emoji — termasuk judul notifikasi.
+- Logo resmi di `public/images/logo-sps-nurul-salam.(webp|jpg)`, atau logo yang diunggah di Pengaturan.
+- Ornamen: sidebar back office bergradien dengan hiasan daun (botanical), topbar mengambang; motif **kawung** hanya sebagai aksen tipis (`bg-kawung-light`) di hero/CTA website, portal orang tua, dan layar kios. Halaman login berupa kartu sederhana di tengah tanpa motif.
+- Komponen UI dipakai ulang di semua halaman, jadi mengubah gaya tombol cukup di satu tempat (`.btn-primary` di `app.css`); daftar data memakai komponen `x-table.*`.
 
 ---
 
@@ -521,6 +527,7 @@ cp .env.example .env && php artisan key:generate   # lalu isi .env produksi
 php artisan migrate --force
 php artisan db:seed --class=CoreSeeder --force      # HANYA data inti, tanpa data demo
 php artisan storage:link
+php artisan media:optimalkan --privat   # sekali saja bila memindahkan data lama: gambar lama → WebP + thumbnail, EXIF dibuang
 php artisan optimize
 chown -R www-data:www-data storage bootstrap/cache
 ```
@@ -609,6 +616,8 @@ SESSION_SECURE_COOKIE=true
 | `Vite manifest not found` | `npm run dev` belum berjalan, atau di produksi belum `npm run build` |
 | Tampilan polos tanpa gaya | Sama seperti di atas; pastikan `@vite` termuat dan Vite berjalan |
 | Foto tidak muncul | Jalankan `php artisan storage:link` |
+| Unggah foto ditolak "Gambar tidak dapat diproses" | Berkas rusak, format tidak didukung, atau di atas 30 megapiksel. Simpan ulang sebagai JPG/PNG atau perkecil dulu. Pastikan ekstensi PHP **GD** (dengan dukungan WebP) aktif |
+| Gambar lama masih JPG/PNG besar | Jalankan `php artisan media:optimalkan --uji` untuk melihat daftar, lalu `php artisan media:optimalkan --privat` |
 | `SQLSTATE[HY000] [1049] Unknown database` | Database belum dibuat atau nama di `.env` salah |
 | Teks validasi berbahasa Inggris | Pastikan `APP_LOCALE=id` lalu `php artisan config:clear` |
 | Pengaturan sekolah tidak berubah | `php artisan cache:clear` |

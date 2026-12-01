@@ -33,7 +33,7 @@
                 @forelse ($students as $s)
                     <tr wire:key="s-{{ $s->id }}">
                         @can('kelompok.kelola')<td><input type="checkbox" value="{{ $s->id }}" wire:model.live="selected" class="size-4 accent-brand-700"></td>@endcan
-                        <td><a href="{{ route('students.show', $s) }}" wire:navigate class="flex items-center gap-3 font-semibold hover:text-brand-700"><x-avatar :name="$s->name" :src="$s->photo_url" size="size-8" /> {{ $s->name }}</a></td>
+                        <td><a href="{{ route('students.show', $s) }}" wire:navigate class="flex items-center gap-3 font-semibold hover:text-brand-700"><x-avatar :name="$s->name" :src="$s->photo_thumb_url" size="size-8" /> {{ $s->name }}</a></td>
                         <td class="font-mono text-xs">{{ $s->nis }}</td>
                         <td>{{ $s->age }}</td>
                         <td>@if ($s->allergies)<x-badge color="rose">Alergi {{ $s->allergies }}</x-badge>@else<span class="text-slate-400">—</span>@endif</td>

@@ -44,7 +44,7 @@
             <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($teachers as $teacher)
                     <x-site.card class="p-5 text-center">
-                        <x-avatar :name="$teacher->user->name" :src="$teacher->user->avatar_url" size="size-20 text-xl" class="mx-auto" />
+                        <x-avatar :name="$teacher->user->name" :src="$teacher->user->avatar_thumb_url" size="size-20 text-xl" class="mx-auto" />
                         <p class="mt-4 font-semibold text-tinta">{{ $teacher->user->name }}</p>
                         <p class="text-sm text-slate-500">{{ $teacher->position }}</p>
                     </x-site.card>

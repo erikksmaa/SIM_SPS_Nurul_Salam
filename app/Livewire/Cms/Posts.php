@@ -6,6 +6,7 @@ use App\Livewire\Concerns\Toasts;
 use App\Livewire\Concerns\WithDataTable;
 use App\Models\Post;
 use App\Models\User;
+use App\Services\MediaService;
 use App\Support\Table\Filter;
 use App\Support\UploadPreview;
 use Illuminate\Database\Eloquent\Builder;
@@ -57,23 +58,29 @@ class Posts extends Component
             'form.body' => 'required|string',
             'form.is_published' => 'boolean',
             'form.published_at' => 'nullable|date',
-            'cover' => 'nullable|image|mimes:'.UploadPreview::BROWSER_IMAGE_MIMES.'|max:4096',
+            'cover' => ['nullable', 'image', 'mimes:'.UploadPreview::BROWSER_IMAGE_MIMES, 'max:4096', MediaService::rule()],
         ], [], ['form.title' => 'judul', 'form.body' => 'isi'])['form'];
 
         $data['excerpt'] = $data['excerpt'] ?: null;
         $data['published_at'] = $data['published_at'] ?: now();
+        $previousCover = $this->editingId ? Post::whereKey($this->editingId)->value('cover') : null;
         if ($this->cover) {
-            $data['cover'] = $this->cover->store('posts', 'public');
+            $data['cover'] = app(MediaService::class)->store($this->cover, 'posts', 'public', 'photo', 'cover');
         }
 
         $post = Post::updateOrCreate(['id' => $this->editingId], $data + ['author_id' => auth()->id()]);
+        if ($this->cover && $previousCover) {
+            app(MediaService::class)->delete($previousCover);
+        }
         $this->showForm = false;
         $this->toast('Berita disimpan.'.($post->is_published ? ' Sudah tampil di website.' : ''));
     }
 
     public function delete(int $id): void
     {
-        Post::findOrFail($id)->delete();
+        $post = Post::findOrFail($id);
+        $post->delete();
+        app(MediaService::class)->delete($post->cover);
         $this->toast('Berita dihapus.');
     }
 

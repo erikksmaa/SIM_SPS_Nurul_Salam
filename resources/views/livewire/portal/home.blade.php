@@ -12,7 +12,7 @@
             <circle cx="47" cy="148" r="3" fill="#e2577f" stroke="none"/>
         </svg>
         <div class="relative flex flex-wrap items-center gap-5">
-            <x-avatar :name="$child->name" :src="$child->photo_url" size="size-20 text-2xl" class="ring-4 ring-white/25" />
+            <x-avatar :name="$child->name" :src="$child->photo_thumb_url" size="size-20 text-2xl" class="ring-4 ring-white/25" />
             <div class="min-w-0 flex-1">
                 <p class="text-brand-100">Assalamu'alaikum, {{ auth()->user()->name }}</p>
                 <h1 class="font-display text-3xl font-semibold">{{ $child->nickname ?: $child->name }} hari ini</h1>
@@ -58,7 +58,7 @@
                     @forelse ($activities as $a)
                         <div>
                             <div class="aspect-[4/3] overflow-hidden rounded-2xl bg-kabut">
-                                @if ($a->photo_url)<img src="{{ $a->photo_url }}" alt="" class="size-full object-cover">@else<div class="flex size-full items-center justify-center"><x-icon name="palette" class="size-8 text-brand-300" /></div>@endif
+                                @if ($a->photo_url)<img src="{{ $a->photo_thumb_url }}" alt="" class="size-full object-cover" loading="lazy">@else<div class="flex size-full items-center justify-center"><x-icon name="palette" class="size-8 text-brand-300" /></div>@endif
                             </div>
                             <p class="mt-2 text-xs text-slate-500">{{ tanggal($a->date, 'd M') }} · {{ $a->category_label }}</p>
                             <p class="font-semibold leading-snug">{{ $a->title }}</p>

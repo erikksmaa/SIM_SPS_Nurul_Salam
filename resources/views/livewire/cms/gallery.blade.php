@@ -3,13 +3,13 @@
 
     <div class="mb-6 grid gap-6 lg:grid-cols-2">
         <x-card title="Unggah foto">
-            <form wire:submit="upload" class="space-y-4">
+            <form wire:submit="uploadPhotos" class="space-y-4">
                 <x-input label="Album" wire:model="album" list="albums" />
                 <datalist id="albums">@foreach ($albums as $a)<option value="{{ $a }}">@endforeach</datalist>
                 <x-file-input label="Foto (bisa banyak sekaligus)" wire:model="photos" multiple accept="image/*" hint="JPG/PNG, maks. 4 MB per foto, 20 foto sekali unggah" />
                 @if ($photos)<p class="text-sm text-brand-700">{{ count($photos) }} foto siap diunggah</p>@endif
                 @error('photos.*')<p class="form-error">{{ $message }}</p>@enderror
-                <x-button type="submit" icon="upload" wire:target="upload,photos">Unggah</x-button>
+                <x-button type="submit" icon="upload" wire:target="uploadPhotos,photos">Unggah</x-button>
             </form>
         </x-card>
         <x-card title="Tambah video YouTube">
@@ -31,7 +31,7 @@
             @foreach ($list as $item)
                 <div wire:key="g-{{ $item->id }}" @class(['group relative aspect-square overflow-hidden rounded-2xl bg-slate-100', 'opacity-40' => ! $item->is_published])>
                     @if ($item->url)
-                        <img src="{{ $item->url }}" alt="{{ $item->title }}" class="size-full object-cover">
+                        <img src="{{ $item->thumb_url }}" alt="{{ $item->title }}" class="size-full object-cover" loading="lazy">
                     @elseif ($item->youtube_id)
                         <img src="https://img.youtube.com/vi/{{ $item->youtube_id }}/hqdefault.jpg" alt="{{ $item->title }}" class="size-full object-cover">
                         <span class="absolute inset-0 flex items-center justify-center"><x-icon name="circle-play" class="size-10 text-white drop-shadow" /></span>

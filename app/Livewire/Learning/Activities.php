@@ -7,6 +7,7 @@ use App\Livewire\Concerns\Toasts;
 use App\Livewire\Concerns\WithDataTable;
 use App\Models\DailyActivity;
 use App\Models\User;
+use App\Services\MediaService;
 use App\Support\Notifier;
 use App\Support\Table\Filter;
 use App\Support\UploadPreview;
@@ -68,16 +69,20 @@ class Activities extends Component
             'form.follow_up' => 'nullable|string|max:2000',
             'form.home_activity' => 'nullable|string|max:1000',
             'form.is_published' => 'boolean',
-            'photo' => 'nullable|image|mimes:'.UploadPreview::BROWSER_IMAGE_MIMES.'|max:4096',
+            'photo' => ['nullable', 'image', 'mimes:'.UploadPreview::BROWSER_IMAGE_MIMES, 'max:4096', MediaService::rule()],
         ], [], ['form.title' => 'judul kegiatan', 'form.description' => 'deskripsi'])['form'];
 
         $this->ensureGroupAccess((int) $data['class_group_id']);
 
+        $previousPhoto = $this->editingId ? DailyActivity::whereKey($this->editingId)->value('photo') : null;
         if ($this->photo) {
-            $data['photo'] = $this->photo->store('activities', 'public');
+            $data['photo'] = app(MediaService::class)->store($this->photo, 'activities', 'public', 'photo', 'photo');
         }
 
         $activity = DailyActivity::updateOrCreate(['id' => $this->editingId], $data + ['teacher_id' => auth()->id()]);
+        if ($this->photo && $previousPhoto) {
+            app(MediaService::class)->delete($previousPhoto);
+        }
 
         if (! $this->editingId && $activity->is_published) {
             $parents = User::whereHas('guardian.students', fn ($q) => $q->where('class_group_id', $activity->class_group_id)->where('status', 'aktif'))->get();
@@ -94,6 +99,7 @@ class Activities extends Component
         $a = DailyActivity::findOrFail($id);
         $this->ensureGroupAccess($a->class_group_id);
         $a->delete();
+        app(MediaService::class)->delete($a->photo);
         $this->toast('Kegiatan dihapus.');
     }
 

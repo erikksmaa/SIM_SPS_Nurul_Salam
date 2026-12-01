@@ -113,7 +113,7 @@
 
                 <div x-data="{ open: false }" class="relative">
                     <button type="button" x-on:click="open = !open" class="flex items-center gap-3 rounded-xl p-1.5 pr-2 transition hover:bg-slate-100">
-                        <x-avatar :name="$user->name" :src="$user->avatar_url" />
+                        <x-avatar :name="$user->name" :src="$user->avatar_thumb_url" />
                         <span class="hidden text-left leading-tight sm:block">
                             <span class="block max-w-40 truncate text-sm font-semibold">{{ $user->name }}</span>
                             <span class="block text-xs text-slate-500">{{ $user->role_label }}</span>

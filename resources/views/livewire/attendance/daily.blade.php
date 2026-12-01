@@ -33,7 +33,7 @@
                     @if ($row)
                         <div wire:key="row-{{ $id }}" @class(['card p-4 transition', 'ring-2 ring-rose-200' => $row['status'] === 'A'])>
                             <div class="flex items-center gap-3">
-                                <x-avatar :name="$s->name" :src="$s->photo_url" />
+                                <x-avatar :name="$s->name" :src="$s->photo_thumb_url" />
                                 <div class="min-w-0 flex-1">
                                     <p class="truncate font-semibold">{{ $s->nickname ?: $s->name }}</p>
                                     <p class="truncate text-xs text-slate-500">{{ $s->name }}</p>

@@ -34,7 +34,7 @@
             <div class="space-y-3">
                 @forelse ($observations as $o)
                     <div class="card flex gap-4 p-4" wire:key="o-{{ $o->id }}">
-                        @if ($o->photo_url)<img src="{{ $o->photo_url }}" alt="" class="size-20 shrink-0 rounded-xl object-cover">@endif
+                        @if ($o->photo_url)<img src="{{ $o->photo_thumb_url }}" alt="" class="size-20 shrink-0 rounded-xl object-cover" loading="lazy">@endif
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="font-semibold">{{ $o->student->name }}</span>

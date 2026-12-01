@@ -97,14 +97,14 @@ class UploadPreviewTest extends TestCase
     {
         Livewire::actingAs($this->user('tu'))->test(Gallery::class)
             ->set('photos', [UploadedFile::fake()->image('main-pasir.jpg'), $this->heic()])
-            ->call('upload')
+            ->call('uploadPhotos')
             ->assertHasErrors(['photos.1' => 'mimes']);
 
         $this->assertDatabaseMissing('gallery_photos', ['title' => 'main-pasir']);
 
         Livewire::actingAs($this->user('tu'))->test(Gallery::class)
             ->set('photos', [UploadedFile::fake()->image('main-pasir.jpg')])
-            ->call('upload')
+            ->call('uploadPhotos')
             ->assertHasNoErrors();
 
         $this->assertDatabaseHas('gallery_photos', ['title' => 'main-pasir']);

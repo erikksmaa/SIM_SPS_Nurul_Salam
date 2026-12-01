@@ -31,7 +31,7 @@
                 <tbody>
                     @forelse ($users as $u)
                         <tr wire:key="u-{{ $u->id }}">
-                            <td><div class="flex items-center gap-3"><x-avatar :name="$u->name" :src="$u->avatar_url" /><span><span class="block font-semibold">{{ $u->name }}</span><span class="text-xs text-slate-500">{{ $u->email }}</span></span></div></td>
+                            <td><div class="flex items-center gap-3"><x-avatar :name="$u->name" :src="$u->avatar_thumb_url" /><span><span class="block font-semibold">{{ $u->name }}</span><span class="text-xs text-slate-500">{{ $u->email }}</span></span></div></td>
                             <td><div class="flex flex-wrap gap-1">@forelse ($u->roles as $r)<x-badge :color="$r->name === $portalRole ? 'pink' : 'brand'">{{ $r->display_name }}</x-badge>@empty<span class="text-sm text-slate-400">Tanpa peran</span>@endforelse</div></td>
                             <td class="text-sm text-slate-500">{{ $u->last_login_at?->diffForHumans() ?? 'Belum pernah' }}</td>
                             <td>@if ($u->is_active)<x-badge color="emerald" dot>Aktif</x-badge>@else<x-badge color="rose">Nonaktif</x-badge>@endif</td>

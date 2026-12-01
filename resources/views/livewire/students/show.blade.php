@@ -8,7 +8,7 @@
 
     {{-- Ringkasan profil --}}
     <div class="card mb-6 flex flex-wrap items-center gap-5 p-5">
-        <x-avatar :name="$student->name" :src="$student->photo_url" size="size-20 text-xl" />
+        <x-avatar :name="$student->name" :src="$student->photo_thumb_url" size="size-20 text-xl" />
         <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
                 <p class="font-display text-xl font-semibold">{{ $student->nickname ?: $student->name }}</p>

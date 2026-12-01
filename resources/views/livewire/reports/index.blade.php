@@ -34,7 +34,7 @@
                 @forelse ($students as $s)
                     @php $r = $reports[$s->id] ?? null; @endphp
                     <tr>
-                        <td><div class="flex items-center gap-3"><x-avatar :name="$s->name" :src="$s->photo_url" size="size-8" /><span class="font-semibold">{{ $s->name }}</span></div></td>
+                        <td><div class="flex items-center gap-3"><x-avatar :name="$s->name" :src="$s->photo_thumb_url" size="size-8" /><span class="font-semibold">{{ $s->name }}</span></div></td>
                         <td>@if ($r)<x-badge :color="$r->status_color">{{ $r->status_label }}</x-badge>@else<span class="text-sm text-slate-400">Belum dibuat</span>@endif</td>
                         <td class="text-sm text-slate-500">{{ $r?->updated_at?->diffForHumans() ?? '-' }}</td>
                         <td class="text-right">

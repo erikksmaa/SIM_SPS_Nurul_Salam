@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Livewire\Concerns\Toasts;
+use App\Services\MediaService;
 use App\Support\UploadPreview;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -47,15 +48,19 @@ class Profile extends Component
             'name' => 'required|string|max:120',
             'email' => ['required', 'email', 'max:120', Rule::unique('users')->ignore($user->id)],
             'phone' => 'nullable|string|max:30',
-            'avatar' => 'nullable|image|mimes:'.UploadPreview::BROWSER_IMAGE_MIMES.'|max:2048',
+            'avatar' => ['nullable', 'image', 'mimes:'.UploadPreview::BROWSER_IMAGE_MIMES, 'max:2048', MediaService::rule()],
         ], [], ['name' => 'nama', 'phone' => 'nomor HP']);
 
         unset($data['avatar']);
+        $previousAvatar = $user->avatar;
         if ($this->avatar) {
-            $data['avatar'] = $this->avatar->store('avatars', 'public');
+            $data['avatar'] = app(MediaService::class)->store($this->avatar, 'avatars', 'public', 'profile', 'avatar');
         }
 
         $user->update($data);
+        if ($this->avatar && $previousAvatar) {
+            app(MediaService::class)->delete($previousAvatar);
+        }
         $this->avatar = null;
         $this->toast('Profil diperbarui.');
     }

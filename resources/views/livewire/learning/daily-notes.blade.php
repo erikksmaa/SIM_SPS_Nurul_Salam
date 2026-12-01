@@ -23,7 +23,7 @@
                 <div class="card p-4" wire:key="n-{{ $id }}">
                     <div class="grid gap-4 lg:grid-cols-[200px_1fr]">
                         <div class="flex items-center gap-3 lg:items-start">
-                            <x-avatar :name="$s->name" :src="$s->photo_url" />
+                            <x-avatar :name="$s->name" :src="$s->photo_thumb_url" />
                             <div class="min-w-0"><p class="truncate font-semibold">{{ $s->nickname ?: $s->name }}</p>@if ($s->allergies)<p class="text-xs text-rose-600">Alergi {{ $s->allergies }}</p>@endif</div>
                         </div>
                         <div class="space-y-3">

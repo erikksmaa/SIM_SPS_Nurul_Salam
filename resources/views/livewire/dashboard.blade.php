@@ -71,7 +71,7 @@
                 <div class="flex flex-wrap gap-2">
                     @forelse ($needsObservation as $s)
                         <a href="{{ route('learning.observations', ['anak' => $s->id]) }}" wire:navigate class="inline-flex items-center gap-2 rounded-full bg-slate-50 py-1 pr-3 pl-1 text-sm ring-1 ring-slate-100 hover:ring-brand-200">
-                            <x-avatar :name="$s->name" :src="$s->photo_url" size="size-6" class="text-[10px]" /> {{ $s->nickname ?: $s->name }}
+                            <x-avatar :name="$s->name" :src="$s->photo_thumb_url" size="size-6" class="text-[10px]" /> {{ $s->nickname ?: $s->name }}
                         </a>
                     @empty
                         <p class="text-sm text-slate-500">Semua anak sudah diobservasi. Barakallah!</p>
@@ -99,7 +99,7 @@
             <x-card title="Belum presensi" :padding="false">
                 <ul class="max-h-48 divide-y divide-slate-100 overflow-y-auto">
                     @forelse ($staffToday['missing'] as $u)
-                        <li class="flex items-center gap-3 px-5 py-2.5 text-sm"><x-avatar :name="$u->name" :src="$u->avatar_url" size="size-7" class="text-[10px]" /> {{ $u->name }}</li>
+                        <li class="flex items-center gap-3 px-5 py-2.5 text-sm"><x-avatar :name="$u->name" :src="$u->avatar_thumb_url" size="size-7" class="text-[10px]" /> {{ $u->name }}</li>
                     @empty
                         <li class="px-5 py-4 text-sm text-slate-500">{{ $staffToday['expected']->isEmpty() ? 'Hari ini bukan hari kerja.' : 'Semua pegawai sudah presensi.' }}</li>
                     @endforelse

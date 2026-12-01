@@ -43,7 +43,7 @@
                 <div class="grid grid-cols-3 gap-2">
                     @foreach ($portfolio as $p)
                         <a href="{{ $p->photo_url }}" target="_blank" class="group relative aspect-square overflow-hidden rounded-xl">
-                            <img src="{{ $p->photo_url }}" alt="{{ $p->note }}" class="size-full object-cover transition group-hover:scale-105">
+                            <img src="{{ $p->photo_thumb_url }}" alt="{{ $p->note }}" class="size-full object-cover transition group-hover:scale-105" loading="lazy">
                             <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-tinta/70 p-2 text-[11px] text-white">{{ $p->aspect->code }} · {{ tanggal($p->observed_at, 'd M') }}</span>
                         </a>
                     @endforeach

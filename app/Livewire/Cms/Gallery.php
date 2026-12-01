@@ -5,10 +5,10 @@ namespace App\Livewire\Cms;
 use App\Livewire\Concerns\Toasts;
 use App\Livewire\Concerns\WithDataTable;
 use App\Models\GalleryPhoto;
+use App\Services\MediaService;
 use App\Support\Table\Filter;
 use App\Support\UploadPreview;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -28,15 +28,16 @@ class Gallery extends Component
 
     public string $videoTitle = '';
 
-    public function upload(): void
+    /** Bukan "upload": nama itu dipakai $wire.upload milik Livewire di browser. */
+    public function uploadPhotos(): void
     {
-        $this->validate(['photos' => 'required|array|max:20', 'photos.*' => 'image|mimes:'.UploadPreview::BROWSER_IMAGE_MIMES.'|max:4096', 'album' => 'required|string|max:80'], [], ['photos' => 'foto']);
+        $this->validate(['photos' => 'required|array|max:20', 'photos.*' => ['image', 'mimes:'.UploadPreview::BROWSER_IMAGE_MIMES, 'max:4096', MediaService::rule()], 'album' => 'required|string|max:80'], [], ['photos' => 'foto']);
 
-        foreach ($this->photos as $photo) {
+        foreach ($this->photos as $index => $photo) {
             GalleryPhoto::create([
                 'album' => $this->album,
                 'title' => pathinfo($photo->getClientOriginalName(), PATHINFO_FILENAME),
-                'path' => $photo->store('gallery', 'public'),
+                'path' => app(MediaService::class)->store($photo, 'gallery', 'public', 'photo', "photos.{$index}"),
                 'taken_at' => today(),
             ]);
         }
@@ -63,9 +64,7 @@ class Gallery extends Component
     public function delete(int $id): void
     {
         $p = GalleryPhoto::findOrFail($id);
-        if ($p->path) {
-            Storage::disk('public')->delete($p->path);
-        }
+        app(MediaService::class)->delete($p->path);
         $p->delete();
         $this->toast('Item galeri dihapus.');
     }

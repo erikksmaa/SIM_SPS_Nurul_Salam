@@ -5,6 +5,7 @@ namespace App\Livewire\Portal;
 use App\Livewire\Concerns\InteractsWithChild;
 use App\Livewire\Concerns\Toasts;
 use App\Models\StudentLeaveRequest;
+use App\Services\MediaService;
 use App\Support\Notifier;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Layout;
@@ -52,13 +53,13 @@ class Attendance extends Component
             'form.start_date' => 'required|date|after_or_equal:'.today()->subDays(3)->toDateString(),
             'form.end_date' => 'required|date|after_or_equal:form.start_date',
             'form.reason' => 'required|string|max:1000',
-            'attachment' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
+            'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048', MediaService::rule()],
         ], [], ['form.reason' => 'alasan', 'form.start_date' => 'tanggal mulai'])['form'];
 
         StudentLeaveRequest::create($data + [
             'student_id' => $child->id,
             'requested_by' => auth()->id(),
-            'attachment' => $this->attachment?->store('student-leaves', 'local'),
+            'attachment' => $this->attachment ? app(MediaService::class)->store($this->attachment, 'student-leaves', 'local', 'document', 'attachment') : null,
         ]);
 
         $teachers = collect([$child->classGroup?->homeroomTeacher, $child->classGroup?->assistantTeacher])->filter();

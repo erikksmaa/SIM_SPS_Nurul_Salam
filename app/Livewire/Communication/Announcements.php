@@ -69,7 +69,7 @@ class Announcements extends Component
                 'kelompok' => User::whereHas('guardian.students', fn ($q) => $q->where('class_group_id', $a->class_group_id)->where('status', 'aktif'))->get(),
                 default => User::where('is_active', true)->get(),
             };
-            Notifier::users($recipients, ($a->is_urgent ? '⚠️ ' : '').'Pengumuman: '.$a->title, Str::limit($a->body, 120), route('announcements'), 'megaphone', mail: $a->is_urgent);
+            Notifier::users($recipients, ($a->is_urgent ? 'Penting: ' : 'Pengumuman: ').$a->title, Str::limit($a->body, 120), route('announcements'), $a->is_urgent ? 'siren' : 'megaphone', mail: $a->is_urgent);
         }
 
         $this->showForm = false;

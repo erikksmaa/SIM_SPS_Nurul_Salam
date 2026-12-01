@@ -7,22 +7,38 @@ window.Chart = Chart;
 Chart.defaults.font.family = "'Plus Jakarta Sans Variable', sans-serif";
 Chart.defaults.color = '#64748b';
 Chart.defaults.plugins.legend.labels.usePointStyle = true;
+Chart.defaults.locale = 'id-ID';
+
+// Angka sumbu ringkas ala Indonesia (3,6 jt · 500 rb) agar label nominal besar tidak terpotong
+const compactNumber = new Intl.NumberFormat('id-ID', { notation: 'compact', maximumFractionDigits: 1 });
+Chart.defaults.scales.linear.ticks.callback = (value) => compactNumber.format(value);
 
 /*
  | Komponen Alpine untuk grafik:
  | <div x-data="chart(@js($config))"><canvas x-ref="canvas"></canvas></div>
  | Alpine sudah dibawa oleh Livewire — tidak perlu di-install terpisah.
+ |
+ | Objek Chart sengaja disimpan di luar state reaktif Alpine: bila dibungkus Proxy Alpine,
+ | destroy() tidak menghentikan animasi Chart.js sehingga grafik tetap digambar setelah
+ | dihancurkan (error "Cannot read properties of null (reading 'save')" saat pindah halaman).
  */
 document.addEventListener('alpine:init', () => {
-    window.Alpine.data('chart', (config) => ({
-        instance: null,
-        init() {
-            this.instance = new Chart(this.$refs.canvas, config);
-        },
-        destroy() {
-            this.instance?.destroy();
-        },
-    }));
+    window.Alpine.data('chart', (config) => {
+        let instance = null;
+
+        return {
+            init() {
+                Chart.getChart(this.$refs.canvas)?.destroy();
+                instance = new Chart(this.$refs.canvas, config);
+                // Ukur ulang label setelah font web selesai dimuat
+                document.fonts?.ready.then(() => instance?.update('none'));
+            },
+            destroy() {
+                instance?.destroy();
+                instance = null;
+            },
+        };
+    });
 
     /*
      | Penampil foto website publik (<x-site.lightbox />).

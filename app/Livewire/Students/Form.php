@@ -9,6 +9,7 @@ use App\Models\Guardian;
 use App\Models\Student;
 use App\Models\StudentGroupHistory;
 use App\Models\User;
+use App\Services\MediaService;
 use App\Support\Numbering;
 use App\Support\UploadPreview;
 use Illuminate\Support\Facades\DB;
@@ -93,7 +94,7 @@ class Form extends Component
             'guardians.*.nik' => 'nullable|digits:16',
             'guardians.*.email' => 'nullable|email|max:120',
             'guardians.ibu.name' => 'required_without_all:guardians.ayah.name,guardians.wali.name',
-            'photo' => 'nullable|image|mimes:'.UploadPreview::BROWSER_IMAGE_MIMES.'|max:2048',
+            'photo' => ['nullable', 'image', 'mimes:'.UploadPreview::BROWSER_IMAGE_MIMES, 'max:2048', MediaService::rule()],
         ], [], [
             'form.name' => 'nama lengkap', 'form.gender' => 'jenis kelamin', 'form.birth_date' => 'tanggal lahir',
             'guardians.ibu.name' => 'nama ibu/ayah/wali', 'guardians.*.email' => 'email wali', 'guardians.*.nik' => 'NIK wali',
@@ -106,13 +107,14 @@ class Form extends Component
         }
 
         $password = null;
+        $replacedPhoto = $this->photo ? $this->student?->photo : null;
 
         $student = DB::transaction(function () use (&$password) {
             $data = collect($this->form)->map(fn ($v) => $v === '' ? null : $v)->all();
             $data['photo_consent'] = (bool) $this->form['photo_consent'];
 
             if ($this->photo) {
-                $data['photo'] = $this->photo->store('students', 'public');
+                $data['photo'] = app(MediaService::class)->store($this->photo, 'students', 'public', 'profile', 'photo');
             }
 
             $isNew = ! $this->student;
@@ -160,6 +162,10 @@ class Form extends Component
 
             return $student;
         });
+
+        if ($replacedPhoto) {
+            app(MediaService::class)->delete($replacedPhoto);
+        }
 
         $this->flashToast($password
             ? "Data disimpan. Akun wali dibuat — kata sandi awal: {$password}"

@@ -11,7 +11,7 @@
         @forelse ($activities as $a)
             <article class="card overflow-hidden" wire:key="a-{{ $a->id }}">
                 @if ($a->photo_url)
-                    <img src="{{ $a->photo_url }}" alt="" class="aspect-[16/10] w-full object-cover">
+                    <img src="{{ $a->photo_thumb_url }}" alt="" class="aspect-[16/10] w-full object-cover" loading="lazy">
                 @endif
                 <div class="p-5">
                     <div class="flex items-center justify-between gap-2">

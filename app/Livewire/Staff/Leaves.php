@@ -8,6 +8,7 @@ use App\Models\ActivityLog;
 use App\Models\StaffAttendance;
 use App\Models\StaffLeave;
 use App\Models\User;
+use App\Services\MediaService;
 use App\Services\StaffAttendanceService;
 use App\Support\Notifier;
 use App\Support\Table\Filter;
@@ -51,12 +52,12 @@ class Leaves extends Component
             'form.start_date' => 'required|date',
             'form.end_date' => 'required|date|after_or_equal:form.start_date',
             'form.reason' => 'required|string|max:1000',
-            'attachment' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
+            'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048', MediaService::rule()],
         ], [], ['form.reason' => 'alasan', 'form.end_date' => 'tanggal selesai'])['form'];
 
         $leave = StaffLeave::create($data + [
             'user_id' => auth()->id(),
-            'attachment' => $this->attachment?->store('staff-leaves', 'local'),
+            'attachment' => $this->attachment ? app(MediaService::class)->store($this->attachment, 'staff-leaves', 'local', 'document', 'attachment') : null,
         ]);
 
         Notifier::roles(['kepsek'], 'Pengajuan '.$leave->type.' pegawai', auth()->user()->name.' mengajukan '.$leave->type.' '.$leave->days.' hari.', route('approvals'), 'plane');

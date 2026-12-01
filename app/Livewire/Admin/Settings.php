@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Livewire\Concerns\Toasts;
 use App\Models\Setting;
+use App\Services\MediaService;
 use App\Support\UploadPreview;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Layout;
@@ -84,7 +85,7 @@ class Settings extends Component
     {
         $this->validate([
             's.school_name' => 'required|max:80', 's.email' => 'nullable|email', 's.spp_due_day' => 'nullable|integer|between:1,28',
-            's.late_after' => 'nullable|date_format:H:i', 'logo' => 'nullable|image|mimes:'.UploadPreview::BROWSER_IMAGE_MIMES.'|max:1024',
+            's.late_after' => 'nullable|date_format:H:i', 'logo' => ['nullable', 'image', 'mimes:'.UploadPreview::BROWSER_IMAGE_MIMES, 'max:1024', MediaService::rule()],
             's.staff_qr_ttl' => 'required|integer|between:15,120', 's.staff_checkout_gap' => 'required|integer|between:0,240',
             's.staff_geofence' => 'required|in:off,log,reject', 's.staff_geofence_radius' => 'required|integer|between:10,5000',
             's.school_lat' => 'nullable|required_unless:s.staff_geofence,off|numeric|between:-90,90',
@@ -103,11 +104,15 @@ class Settings extends Component
             }
         }
         if ($this->logo) {
-            $values['logo'] = $this->logo->store('branding', 'public');
+            $previousLogo = setting('logo');
+            $values['logo'] = app(MediaService::class)->store($this->logo, 'branding', 'public', 'logo', 'logo');
             $this->logo = null;
         }
 
         Setting::put($values);
+        if (isset($previousLogo) && $previousLogo !== $values['logo']) {
+            app(MediaService::class)->delete($previousLogo);
+        }
         Cache::forget('public.stats');
         $this->toast('Pengaturan disimpan.');
     }

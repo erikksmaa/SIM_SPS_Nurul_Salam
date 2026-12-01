@@ -4,6 +4,7 @@ namespace App\Livewire\Concerns;
 
 use App\Models\MessageThread;
 use App\Models\Student;
+use App\Services\MediaService;
 use App\Support\Notifier;
 
 /** Logika bersama pesan pribadi guru ↔ wali (dipakai halaman guru dan portal wali). */
@@ -24,14 +25,14 @@ trait HandlesMessages
     {
         $this->validate([
             'body' => 'required|string|max:2000',
-            'attachment' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:4096',
+            'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096', MediaService::rule()],
         ], [], ['body' => 'pesan']);
 
         $thread = $this->threadFor($student);
         $thread->messages()->create([
             'sender_id' => auth()->id(),
             'body' => trim($this->body),
-            'attachment' => $this->attachment?->store('messages', 'local'),
+            'attachment' => $this->attachment ? app(MediaService::class)->store($this->attachment, 'messages', 'local', 'document', 'attachment') : null,
         ]);
         $thread->update(['last_message_at' => now()]);
         $thread->markReadBy(auth()->user());

@@ -4,7 +4,7 @@
         <x-card title="Data akun">
             <form wire:submit="saveProfile" class="space-y-4">
                 <div class="flex items-center gap-4">
-                    <x-avatar :name="$name" :src="\App\Support\UploadPreview::url($avatar) ?? auth()->user()->avatar_url" size="size-16 text-lg" />
+                    <x-avatar :name="$name" :src="\App\Support\UploadPreview::url($avatar) ?? auth()->user()->avatar_thumb_url" size="size-16 text-lg" />
                     <label class="btn btn-secondary btn-sm cursor-pointer"><x-icon name="camera" class="size-4" /> Ganti foto<input type="file" wire:model="avatar" accept="image/*" class="sr-only"></label>
                     @error('avatar')<p class="form-error">{{ $message }}</p>@enderror
                 </div>

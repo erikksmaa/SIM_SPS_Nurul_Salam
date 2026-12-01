@@ -3,6 +3,7 @@
 namespace App\Livewire\Ppdb;
 
 use App\Models\PpdbRegistration;
+use App\Services\MediaService;
 use App\Support\Notifier;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
@@ -60,7 +61,7 @@ class Status extends Component
         $registration = PpdbRegistration::findOrFail($this->registrationId);
         abort_unless($registration->status === 'revision', 403);
 
-        $this->validate(['uploads.*' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048']);
+        $this->validate(['uploads.*' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048', MediaService::rule()]]);
 
         foreach (array_filter($this->uploads) as $type => $file) {
             foreach ($registration->documents()->where('type', $type)->get() as $old) {
@@ -69,7 +70,7 @@ class Status extends Component
             }
             $registration->documents()->create([
                 'type' => $type,
-                'path' => $file->store("ppdb/{$registration->id}", 'local'),
+                'path' => app(MediaService::class)->store($file, "ppdb/{$registration->id}", 'local', 'document', "uploads.{$type}"),
                 'original_name' => $file->getClientOriginalName(),
             ]);
         }

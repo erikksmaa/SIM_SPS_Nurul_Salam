@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\LogsActivity;
+use App\Services\MediaService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
@@ -53,6 +54,12 @@ class Observation extends Model
     public function getPhotoUrlAttribute(): ?string
     {
         return $this->photo ? Storage::url($this->photo) : null;
+    }
+
+    /** Versi kecil (thumbnail) untuk daftar & avatar; jatuh ke berkas utama bila belum ada. */
+    public function getPhotoThumbUrlAttribute(): ?string
+    {
+        return MediaService::thumbUrl($this->photo);
     }
 
     public function getLevelLabelAttribute(): string

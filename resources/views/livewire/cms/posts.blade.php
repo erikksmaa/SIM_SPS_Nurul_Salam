@@ -17,7 +17,7 @@
             <tbody>
                 @forelse ($posts as $p)
                     <tr wire:key="post-{{ $p->id }}">
-                        <td><div class="flex items-center gap-3">@if ($p->cover_url)<img src="{{ $p->cover_url }}" class="size-10 rounded-lg object-cover" alt="">@endif<span><span class="block font-semibold">{{ $p->title }}</span><span class="text-xs text-slate-500">{{ $p->author?->name }}</span></span></div></td>
+                        <td><div class="flex items-center gap-3">@if ($p->cover_url)<img src="{{ $p->cover_thumb_url }}" class="size-10 rounded-lg object-cover" alt="">@endif<span><span class="block font-semibold">{{ $p->title }}</span><span class="text-xs text-slate-500">{{ $p->author?->name }}</span></span></div></td>
                         <td>{{ ucfirst($p->type) }}</td>
                         <td>{{ tanggal($p->published_at, 'd M Y H.i') }}</td>
                         <td>@if ($p->is_published && $p->published_at <= now())<x-badge color="emerald">Tayang</x-badge>@elseif ($p->is_published)<x-badge color="sky">Terjadwal</x-badge>@else<x-badge>Draf</x-badge>@endif</td>

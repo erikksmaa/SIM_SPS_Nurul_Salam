@@ -27,7 +27,7 @@
                 <tbody>
                     @forelse ($staff as $u)
                         <tr>
-                            <td><div class="flex items-center gap-3"><x-avatar :name="$u->name" :src="$u->avatar_url" /><span><span class="block font-semibold">{{ $u->name }}</span><span class="text-xs text-slate-500">{{ $u->email }}</span></span></div></td>
+                            <td><div class="flex items-center gap-3"><x-avatar :name="$u->name" :src="$u->avatar_thumb_url" /><span><span class="block font-semibold">{{ $u->name }}</span><span class="text-xs text-slate-500">{{ $u->email }}</span></span></div></td>
                             <td>{{ $u->employee?->position ?? '-' }}<p class="text-xs text-slate-500">{{ $u->role_label }}</p></td>
                             <td>{{ $u->employee?->employment_status ?? '-' }}</td>
                             <td>{{ $u->employee?->education ?? '-' }}</td>

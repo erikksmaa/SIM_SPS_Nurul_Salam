@@ -10,6 +10,7 @@ use App\Models\DevelopmentAspect;
 use App\Models\DevelopmentIndicator;
 use App\Models\Observation;
 use App\Models\Student;
+use App\Services\MediaService;
 use App\Support\Table\Filter;
 use App\Support\UploadPreview;
 use Illuminate\Database\Eloquent\Builder;
@@ -113,12 +114,12 @@ class Observations extends Component
             'form.level' => 'required|in:'.implode(',', array_keys(Observation::LEVELS)),
             'form.note' => 'required|string|max:2000',
             'form.in_portfolio' => 'boolean',
-            'photo' => 'nullable|image|mimes:'.UploadPreview::BROWSER_IMAGE_MIMES.'|max:4096',
+            'photo' => ['nullable', 'image', 'mimes:'.UploadPreview::BROWSER_IMAGE_MIMES, 'max:4096', MediaService::rule()],
         ], [], ['form.student_ids' => 'anak', 'form.note' => 'catatan observasi'])['form'];
 
         $allowed = Student::active()->where('class_group_id', $this->groupId)->pluck('id');
         $ids = collect($data['student_ids'])->intersect($allowed);
-        $photo = $this->photo?->store('observations', 'public');
+        $photo = $this->photo ? app(MediaService::class)->store($this->photo, 'observations', 'public', 'photo', 'photo') : null;
 
         foreach ($ids as $studentId) {
             Observation::create([

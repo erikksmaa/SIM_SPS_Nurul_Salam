@@ -8,6 +8,7 @@ use App\Models\Invoice;
 use App\Models\PpdbPeriod;
 use App\Models\PpdbRegistration;
 use App\Models\Student;
+use App\Services\MediaService;
 use App\Support\Notifier;
 use App\Support\Numbering;
 use App\Support\UploadPreview;
@@ -87,11 +88,11 @@ class Register extends Component
                 'form.contact_phone' => 'required|string|min:9|max:30',
             ],
             3 => [
-                'files.akta' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048',
-                'files.kk' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048',
-                'files.foto' => 'required|image|mimes:'.UploadPreview::BROWSER_IMAGE_MIMES.'|max:2048',
-                'files.ktp_ortu' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
-                'files.kia' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
+                'files.akta' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048', MediaService::rule()],
+                'files.kk' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048', MediaService::rule()],
+                'files.foto' => ['required', 'image', 'mimes:'.UploadPreview::BROWSER_IMAGE_MIMES, 'max:2048', MediaService::rule()],
+                'files.ktp_ortu' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048', MediaService::rule()],
+                'files.kia' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048', MediaService::rule()],
             ],
             default => ['agree' => 'accepted'],
         };
@@ -171,7 +172,7 @@ class Register extends Component
                 if ($file) {
                     $registration->documents()->create([
                         'type' => $type,
-                        'path' => $file->store("ppdb/{$registration->id}", 'local'),
+                        'path' => app(MediaService::class)->store($file, "ppdb/{$registration->id}", 'local', 'document', "files.{$type}"),
                         'original_name' => $file->getClientOriginalName(),
                     ]);
                 }

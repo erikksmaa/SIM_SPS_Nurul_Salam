@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\MediaService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
@@ -14,6 +15,12 @@ class GalleryPhoto extends Model
     public function getUrlAttribute(): ?string
     {
         return $this->path ? Storage::url($this->path) : null;
+    }
+
+    /** Versi kecil (thumbnail) untuk daftar & avatar; jatuh ke berkas utama bila belum ada. */
+    public function getThumbUrlAttribute(): ?string
+    {
+        return MediaService::thumbUrl($this->path);
     }
 
     /** ID video YouTube untuk embed */

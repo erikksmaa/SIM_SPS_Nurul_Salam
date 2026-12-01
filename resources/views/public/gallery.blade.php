@@ -22,7 +22,7 @@
                             </div>
                         @elseif ($photo->url)
                             <button type="button" class="group relative mb-4 block w-full break-inside-avoid overflow-hidden rounded-3xl bg-krem ring-1 ring-krem-tua" x-on:click="$dispatch('lightbox', { items: @js($lightboxItems), index: {{ $albumImages->search(fn ($p) => $p->id === $photo->id) }} })">
-                                <img src="{{ $photo->url }}" alt="{{ $photo->title }}" class="w-full transition duration-500 motion-safe:group-hover:scale-105" loading="lazy">
+                                <img src="{{ $photo->thumb_url }}" alt="{{ $photo->title }}" class="w-full transition duration-500 motion-safe:group-hover:scale-105" loading="lazy">
                                 <span class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-brand-950/70 to-transparent p-3 text-left text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
                                     <span class="line-clamp-2 text-sm font-semibold">{{ $photo->title }}</span>
                                     <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-mentari text-tinta"><x-icon name="arrow-up-right" class="size-4" /></span>

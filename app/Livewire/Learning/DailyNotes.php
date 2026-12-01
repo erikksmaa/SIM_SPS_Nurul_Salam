@@ -33,7 +33,7 @@ class DailyNotes extends Component
 
     public function mount(): void
     {
-        $this->date = $this->date ?: today()->toDateString();
+        $this->date = $this->validDate($this->date);
         $this->groupId = $this->activeGroupId();
         $this->load();
     }
@@ -88,7 +88,18 @@ class DailyNotes extends Component
 
     public function updatedDate(): void
     {
+        $this->date = $this->validDate($this->date);
         $this->load();
+    }
+
+    /** Tanggal dari URL/isian: harus format Y-m-d yang valid dan tidak di masa depan; selain itu hari ini. */
+    protected function validDate(string $value): string
+    {
+        $valid = preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1
+            && checkdate((int) substr($value, 5, 2), (int) substr($value, 8, 2), (int) substr($value, 0, 4))
+            && $value <= today()->toDateString();
+
+        return $valid ? $value : today()->toDateString();
     }
 
     protected function load(): void

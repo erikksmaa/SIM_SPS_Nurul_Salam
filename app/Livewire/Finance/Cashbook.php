@@ -7,6 +7,7 @@ use App\Livewire\Concerns\WithDataTable;
 use App\Models\ActivityLog;
 use App\Models\CashTransaction;
 use App\Models\Setting;
+use App\Services\MediaService;
 use App\Support\Exports\CashCsv;
 use App\Support\Table\Filter;
 use Illuminate\Database\Eloquent\Builder;
@@ -113,7 +114,7 @@ class Cashbook extends Component
             'form.account' => 'required|string|max:40',
             'form.amount' => 'required|integer|min:100',
             'form.description' => 'required|string|max:255',
-            'proof' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
+            'proof' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048', MediaService::rule()],
         ], [], ['form.amount' => 'nominal', 'form.description' => 'keterangan', 'form.category' => 'kategori'])['form'];
 
         // Periode yang sudah ditutup tidak bisa ditambah transaksi
@@ -124,7 +125,7 @@ class Cashbook extends Component
         }
 
         CashTransaction::create($data + [
-            'proof_path' => $this->proof?->store('cash-proofs', 'local'),
+            'proof_path' => $this->proof ? app(MediaService::class)->store($this->proof, 'cash-proofs', 'local', 'document', 'proof') : null,
             'created_by' => auth()->id(),
         ]);
 

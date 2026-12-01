@@ -28,7 +28,7 @@
                         <tr>
                             <td>
                                 <a href="{{ route('students.show', $student) }}" wire:navigate class="flex items-center gap-3">
-                                    <x-avatar :name="$student->name" :src="$student->photo_url" />
+                                    <x-avatar :name="$student->name" :src="$student->photo_thumb_url" />
                                     <span>
                                         <span class="block font-semibold text-tinta hover:text-brand-700">{{ $student->name }}</span>
                                         <span class="text-xs text-slate-500">{{ $student->gender_label }}@if ($student->allergies) · <span class="text-rose-600">Alergi</span>@endif</span>

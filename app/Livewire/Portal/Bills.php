@@ -6,6 +6,7 @@ use App\Livewire\Concerns\InteractsWithChild;
 use App\Livewire\Concerns\Toasts;
 use App\Models\Invoice;
 use App\Models\Payment;
+use App\Services\MediaService;
 use App\Support\Notifier;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -52,7 +53,7 @@ class Bills extends Component
             'form.amount' => 'required|integer|min:1000|max:'.$invoice->remaining,
             'form.paid_at' => 'required|date|before_or_equal:today',
             'form.note' => 'nullable|string|max:255',
-            'proof' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048',
+            'proof' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048', MediaService::rule()],
         ], [], ['form.amount' => 'jumlah transfer', 'proof' => 'bukti transfer']);
 
         Payment::create([
@@ -61,7 +62,7 @@ class Bills extends Component
             'method' => 'transfer',
             'paid_at' => $this->form['paid_at'],
             'note' => $this->form['note'] ?: null,
-            'proof_path' => $this->proof->store('payment-proofs', 'local'),
+            'proof_path' => app(MediaService::class)->store($this->proof, 'payment-proofs', 'local', 'document', 'proof'),
             'status' => 'pending',
             'submitted_by' => auth()->id(),
         ]);
