@@ -4,8 +4,11 @@ namespace App\Livewire\Learning;
 
 use App\Livewire\Concerns\ScopesTeacherGroups;
 use App\Livewire\Concerns\Toasts;
+use App\Livewire\Concerns\WithDataTable;
 use App\Models\DailyNote;
 use App\Models\Student;
+use App\Support\Table\Filter;
+use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -16,7 +19,7 @@ use Livewire\Component;
 #[Title('Buku Penghubung')]
 class DailyNotes extends Component
 {
-    use ScopesTeacherGroups, Toasts;
+    use ScopesTeacherGroups, Toasts, WithDataTable;
 
     #[Url(as: 'kelompok')]
     public ?int $groupId = null;
@@ -31,13 +34,62 @@ class DailyNotes extends Component
     public function mount(): void
     {
         $this->date = $this->date ?: today()->toDateString();
-        $this->groupId ??= $this->accessibleGroups()->first()?->id;
+        $this->groupId = $this->activeGroupId();
         $this->load();
     }
 
-    public function updatedGroupId(): void { $this->load(); }
+    public function updatedGroupId(): void
+    {
+        $this->groupId = $this->activeGroupId();
+        $this->load();
+    }
 
-    public function updatedDate(): void { $this->load(); }
+    /** Kelompok dari URL hanya dipakai bila boleh diakses (guru: kelompok yang diampu). */
+    protected function activeGroupId(): ?int
+    {
+        $groups = $this->accessibleGroups();
+
+        return $groups->contains('id', $this->groupId) ? $this->groupId : $groups->first()?->id;
+    }
+
+    /** Lembar isian satu kelompok: filter hanya menyaring tampilan, isian anak lain tetap tersimpan. */
+    protected function baseQuery(): Builder
+    {
+        return Student::active()->where('class_group_id', $this->activeGroupId());
+    }
+
+    protected function notesOfDay(): Builder
+    {
+        return DailyNote::where('date', $this->date);
+    }
+
+    protected function filters(): array
+    {
+        return [
+            Filter::search('cari', ['name', 'nickname'], 'Cari nama anak...'),
+            Filter::select('isian', 'Isian hari ini', ['sudah' => 'Sudah diisi', 'belum' => 'Belum diisi'], fn (Builder $q, string $state) => $state === 'sudah'
+                ? $q->whereIn('students.id', $this->notesOfDay()->select('student_id'))
+                : $q->whereNotIn('students.id', $this->notesOfDay()->select('student_id'))),
+            Filter::select('suasana', 'Suasana hati', DailyNote::MOODS,
+                fn (Builder $q, string $mood) => $q->whereIn('students.id', $this->notesOfDay()->where('mood', $mood)->select('student_id'))),
+            Filter::boolean('balasan', 'Ada tanggapan wali', fn (Builder $q) => $q->whereIn('students.id', $this->notesOfDay()->whereNotNull('parent_reply')->select('student_id'))),
+        ];
+    }
+
+    protected function sortable(): array
+    {
+        return ['name' => 'Nama'];
+    }
+
+    protected function defaultSort(): array
+    {
+        return ['name', 'asc'];
+    }
+
+    public function updatedDate(): void
+    {
+        $this->load();
+    }
 
     protected function load(): void
     {
@@ -81,9 +133,14 @@ class DailyNotes extends Component
         $this->toast("Buku penghubung {$saved} anak tersimpan dan dapat dibaca wali.");
     }
 
+    protected function writePermission(): string
+    {
+        return 'buku_penghubung.kelola';
+    }
+
     public function render()
     {
-        $students = Student::active()->where('class_group_id', $this->groupId)->orderBy('name')->get()->keyBy('id');
+        $students = $this->tableQuery()->get()->keyBy('id');
 
         return view('livewire.learning.daily-notes', [
             'groups' => $this->accessibleGroups(),

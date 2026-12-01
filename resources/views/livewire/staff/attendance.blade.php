@@ -1,22 +1,22 @@
 <div>
     <x-page-header title="Presensi pegawai" subtitle="Pegawai presensi dengan memindai QR di kios. Klik sel untuk melihat detail atau mengoreksi.">
-        <x-select wire:model.live="userId" class="w-52" aria-label="Filter pegawai">
-            <option value="">Semua pegawai</option>
-            @foreach ($allStaff as $u)<option value="{{ $u->id }}">{{ $u->name }}</option>@endforeach
-        </x-select>
         <x-input type="month" wire:model.live="month" class="w-44" aria-label="Bulan" />
-        <x-button variant="secondary" icon="file-down" :href="route('exports.download', ['type' => 'staff-attendance', 'bulan' => $month])">Ekspor CSV</x-button>
     </x-page-header>
 
     <x-card :padding="false">
+        <x-table.toolbar :table="$table" :per-page="false">
+            @can('presensi_pegawai.ekspor')
+                <x-button variant="secondary" icon="file-down" wire:click="export">Ekspor CSV</x-button>
+            @endcan
+        </x-table.toolbar>
         <div class="table-wrap">
             <table class="table text-xs">
                 <thead>
                     <tr>
-                        <th class="sticky left-0 z-10 bg-slate-50">Nama</th>
+                        <x-table.th-sort :table="$table" column="name" class="sticky left-0 z-10 bg-slate-50">Nama</x-table.th-sort>
                         @foreach ($days as $d)<th class="px-1 text-center" title="{{ tanggal($d, 'l, d F') }}">{{ $d->format('d') }}<span class="block font-normal text-slate-400">{{ mb_substr(\App\Models\WorkSchedule::DAYS[$d->isoWeekday()], 0, 2) }}</span></th>@endforeach
                         <th class="text-center">H</th>
-                        <th class="text-center" title="Terlambat (kali / total menit)">Telat</th>
+                        <x-table.th-sort :table="$table" column="terlambat" class="text-center" title="Terlambat (kali / total menit)">Telat</x-table.th-sort>
                         <th class="text-center" title="Pulang lebih awal (total menit)">Plg cepat</th>
                         <th class="text-center" title="Tanpa presensi pulang">Tnp plg</th>
                         <th class="text-center">I/S/C</th>
@@ -79,7 +79,7 @@
                             <td class="text-center text-rose-600">{{ $t['a'] }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="{{ $days->count() + 7 }}"><x-empty icon="users" title="Belum ada pegawai" /></td></tr>
+                        <x-table.empty :table="$table" :colspan="$days->count() + 7" icon="users" title="Belum ada pegawai" />
                     @endforelse
                 </tbody>
             </table>

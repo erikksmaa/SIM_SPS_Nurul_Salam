@@ -1,6 +1,7 @@
-<div class="bg-kabut/70 py-12">
+<div>
+    <x-site.page-hero title="Cek status pendaftaran" lead="Masukkan nomor pendaftaran dan kode akses yang Anda terima setelah mengirim formulir." />
+    <div class="bg-krem/60 py-12">
     <div class="mx-auto max-w-2xl px-4 sm:px-6">
-        <h1 class="font-display text-3xl font-semibold text-brand-900">Cek status pendaftaran</h1>
 
         @if (! $registration)
             <form wire:submit="check" class="mt-6 grid gap-5 rounded-[2rem] bg-white p-7 ring-1 ring-slate-100 sm:grid-cols-2">
@@ -80,5 +81,6 @@
             </div>
             <button type="button" wire:click="resetCheck" class="mt-4 text-sm font-semibold text-brand-700">Cek pendaftaran lain</button>
         @endif
+    </div>
     </div>
 </div>

@@ -28,10 +28,11 @@ class Archive extends Model
     ];
 
     /** Tingkat akses arsip → role yang boleh membuka */
+    /** Tingkat akses arsip => [label, izin yang dibutuhkan untuk melihat] */
     public const ACCESS = [
-        'semua_pegawai' => ['Semua pegawai', ['admin', 'kepsek', 'guru', 'tu', 'bendahara']],
-        'pimpinan' => ['Pimpinan & TU', ['admin', 'kepsek', 'tu']],
-        'keuangan' => ['Keuangan', ['kepsek', 'bendahara']],
+        'semua_pegawai' => ['Semua pegawai', 'arsip.lihat'],
+        'pimpinan' => ['Pimpinan & TU', 'arsip.kelola'],
+        'keuangan' => ['Keuangan', 'kas.lihat'],
     ];
 
     public function uploader(): BelongsTo
@@ -47,14 +48,14 @@ class Archive extends Model
     /** Hanya arsip yang boleh dilihat user (berdasarkan tingkat akses) */
     public function scopeVisibleTo($query, User $user)
     {
-        $levels = collect(self::ACCESS)->filter(fn ($a) => in_array($user->role, $a[1], true))->keys()->all();
+        $levels = collect(self::ACCESS)->filter(fn ($a) => $user->can($a[1]))->keys()->all();
 
         return $query->whereIn('access', $levels);
     }
 
     public function isAccessibleBy(User $user): bool
     {
-        return in_array($user->role, self::ACCESS[$this->access][1] ?? [], true);
+        return isset(self::ACCESS[$this->access]) && $user->can(self::ACCESS[$this->access][1]);
     }
 
     public function getCategoryLabelAttribute(): string

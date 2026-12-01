@@ -1,7 +1,7 @@
 <div>
     <x-page-header title="Izin & sakit dari wali" subtitle="Pengajuan yang dikonfirmasi otomatis tercatat di presensi." />
 
-    <div class="grid gap-6 xl:grid-cols-[1.3fr_1fr]">
+    <div>
         <x-card title="Menunggu konfirmasi" :padding="false">
             <ul class="divide-y divide-slate-100">
                 @forelse ($pending as $leave)
@@ -25,17 +25,36 @@
                 @endforelse
             </ul>
         </x-card>
-        <x-card title="Riwayat" :padding="false">
-            <ul class="divide-y divide-slate-100">
-                @forelse ($history as $leave)
-                    <li class="flex items-center justify-between gap-3 px-5 py-3 text-sm">
-                        <span><span class="block font-semibold">{{ $leave->student->name }}</span><span class="text-slate-500">{{ $leave->type_label }} · {{ tanggal($leave->start_date, 'd M') }}</span></span>
-                        <x-badge :color="$leave->status === 'approved' ? 'emerald' : 'rose'">{{ $leave->status === 'approved' ? 'Dikonfirmasi' : 'Ditolak' }}</x-badge>
-                    </li>
-                @empty
-                    <li class="px-5 py-6 text-sm text-slate-500">Belum ada riwayat.</li>
-                @endforelse
-            </ul>
-        </x-card>
     </div>
+
+    <x-card title="Riwayat" class="mt-6" :padding="false">
+        <x-table.toolbar :table="$table" />
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Anak</th>
+                        <x-table.th-sort :table="$table" column="start_date">Tanggal izin</x-table.th-sort>
+                        <th>Alasan</th>
+                        <x-table.th-sort :table="$table" column="reviewed_at">Dikonfirmasi</x-table.th-sort>
+                        <th class="text-right">Keputusan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($history as $leave)
+                        <tr wire:key="h-{{ $leave->id }}">
+                            <td class="font-semibold">{{ $leave->student->name }}</td>
+                            <td>{{ $leave->type_label }} · {{ tanggal($leave->start_date, 'd M') }}{{ $leave->end_date->ne($leave->start_date) ? ' – '.tanggal($leave->end_date, 'd M') : '' }} {{ $leave->end_date->format('Y') }}</td>
+                            <td class="text-sm">{{ \Illuminate\Support\Str::limit($leave->reason, 60) }}</td>
+                            <td class="text-sm text-slate-500">{{ tanggal($leave->reviewed_at, 'd M Y') }}</td>
+                            <td class="text-right"><x-badge :color="$leave->status === 'approved' ? 'emerald' : 'rose'">{{ $leave->status === 'approved' ? 'Dikonfirmasi' : 'Ditolak' }}</x-badge></td>
+                        </tr>
+                    @empty
+                        <x-table.empty :table="$table" colspan="5" icon="history" title="Belum ada riwayat" />
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        <x-table.footer :rows="$history" />
+    </x-card>
 </div>

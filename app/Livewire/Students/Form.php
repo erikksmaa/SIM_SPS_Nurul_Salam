@@ -10,6 +10,7 @@ use App\Models\Student;
 use App\Models\StudentGroupHistory;
 use App\Models\User;
 use App\Support\Numbering;
+use App\Support\UploadPreview;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -92,7 +93,7 @@ class Form extends Component
             'guardians.*.nik' => 'nullable|digits:16',
             'guardians.*.email' => 'nullable|email|max:120',
             'guardians.ibu.name' => 'required_without_all:guardians.ayah.name,guardians.wali.name',
-            'photo' => 'nullable|image|max:2048',
+            'photo' => 'nullable|image|mimes:'.UploadPreview::BROWSER_IMAGE_MIMES.'|max:2048',
         ], [], [
             'form.name' => 'nama lengkap', 'form.gender' => 'jenis kelamin', 'form.birth_date' => 'tanggal lahir',
             'guardians.ibu.name' => 'nama ibu/ayah/wali', 'guardians.*.email' => 'email wali', 'guardians.*.nik' => 'NIK wali',
@@ -147,7 +148,8 @@ class Form extends Component
                     $user = User::firstWhere('email', $guardian->email);
                     if (! $user) {
                         $password = Str::password(10, symbols: false);
-                        $user = User::create(['name' => $guardian->name, 'email' => $guardian->email, 'phone' => $guardian->phone, 'role' => 'wali', 'password' => Hash::make($password)]);
+                        $user = User::create(['name' => $guardian->name, 'email' => $guardian->email, 'phone' => $guardian->phone, 'password' => Hash::make($password)]);
+                        $user->assignRole('wali');
                     }
                     $guardian->update(['user_id' => $user->id]);
                 }

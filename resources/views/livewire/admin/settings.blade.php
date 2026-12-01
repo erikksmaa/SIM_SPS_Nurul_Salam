@@ -12,7 +12,7 @@
             <div class="grid gap-5 md:grid-cols-2">
                 @if ($tab === 'identitas')
                     <div class="flex items-center gap-4 md:col-span-2">
-                        @if ($logo)<img src="{{ $logo->temporaryUrl() }}" class="size-16 rounded-2xl object-contain ring-1 ring-slate-100" alt="">@else<x-logo class="size-16 rounded-2xl ring-1 ring-slate-100" />@endif
+                        @if ($logoPreview = \App\Support\UploadPreview::url($logo))<img src="{{ $logoPreview }}" class="size-16 rounded-2xl object-contain ring-1 ring-slate-100" alt="">@else<x-logo class="size-16 rounded-2xl ring-1 ring-slate-100" />@endif
                         <label class="btn btn-secondary btn-sm cursor-pointer"><x-icon name="upload" class="size-4" /> Unggah logo<input type="file" wire:model="logo" accept="image/*" class="sr-only"></label>
                         <span class="text-xs text-slate-500">PNG persegi, latar transparan, maks. 1 MB</span>
                     </div>

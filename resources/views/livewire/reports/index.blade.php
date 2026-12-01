@@ -19,8 +19,17 @@
     @endif
 
     <x-card :padding="false">
+        <x-table.toolbar :table="$table" />
+        <div class="table-wrap">
         <table class="table">
-            <thead><tr><th>Anak</th><th>Status laporan</th><th>Diperbarui</th><th></th></tr></thead>
+            <thead>
+                <tr>
+                    <x-table.th-sort :table="$table" column="name">Anak</x-table.th-sort>
+                    <th>Status laporan</th>
+                    <x-table.th-sort :table="$table" column="diperbarui">Diperbarui</x-table.th-sort>
+                    <th></th>
+                </tr>
+            </thead>
             <tbody>
                 @forelse ($students as $s)
                     @php $r = $reports[$s->id] ?? null; @endphp
@@ -38,9 +47,11 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="4"><x-empty icon="file-text" title="Tidak ada anak" /></td></tr>
+                    <x-table.empty :table="$table" colspan="4" icon="file-text" title="Tidak ada anak" />
                 @endforelse
             </tbody>
         </table>
+        </div>
+        <x-table.footer :rows="$students" />
     </x-card>
 </div>

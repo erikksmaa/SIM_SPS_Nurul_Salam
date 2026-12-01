@@ -26,7 +26,7 @@ class WorkSchedules extends Component
 
     public function boot(): void
     {
-        Gate::authorize('kelola-kios');
+        Gate::authorize('jam_kerja.kelola');
     }
 
     public function create(): void

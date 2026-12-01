@@ -5,6 +5,7 @@ namespace App\Livewire\Groups;
 use App\Livewire\Concerns\Toasts;
 use App\Models\AcademicYear;
 use App\Models\ClassGroup;
+use App\Models\Student;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
@@ -25,7 +26,7 @@ class Index extends Component
 
     public function create(): void
     {
-        Gate::authorize('kelola-kelompok');
+        Gate::authorize('kelompok.kelola');
         $this->resetValidation();
         $this->editingId = null;
         $this->form = ['name' => '', 'program' => 'TK', 'age_min' => 4, 'age_max' => 5, 'capacity' => 15, 'room' => '', 'color' => 'emerald', 'homeroom_teacher_id' => '', 'assistant_teacher_id' => '', 'is_active' => true];
@@ -34,7 +35,7 @@ class Index extends Component
 
     public function edit(int $id): void
     {
-        Gate::authorize('kelola-kelompok');
+        Gate::authorize('kelompok.kelola');
         $this->resetValidation();
         $group = ClassGroup::findOrFail($id);
         $this->editingId = $id;
@@ -44,7 +45,7 @@ class Index extends Component
 
     public function save(): void
     {
-        Gate::authorize('kelola-kelompok');
+        Gate::authorize('kelompok.kelola');
         $data = $this->validate([
             'form.name' => 'required|string|max:60',
             'form.program' => 'required|string|max:60',
@@ -72,10 +73,10 @@ class Index extends Component
 
         return view('livewire.groups.index', [
             'groups' => ClassGroup::with(['homeroomTeacher', 'assistantTeacher'])->withCount('students')
-                ->when($user->hasRole('guru'), fn ($q) => $q->where(fn ($q) => $q->where('homeroom_teacher_id', $user->id)->orWhere('assistant_teacher_id', $user->id)))
+                ->when($user->isLimitedToTaughtGroups(), fn ($q) => $q->where(fn ($q) => $q->where('homeroom_teacher_id', $user->id)->orWhere('assistant_teacher_id', $user->id)))
                 ->orderByDesc('is_active')->orderBy('age_min')->get(),
-            'teachers' => User::role('guru', 'kepsek')->where('is_active', true)->orderBy('name')->pluck('name', 'id'),
-            'unassigned' => \App\Models\Student::active()->whereNull('class_group_id')->count(),
+            'teachers' => User::role(['guru', 'kepsek'])->where('is_active', true)->orderBy('name')->pluck('name', 'id'),
+            'unassigned' => Student::active()->whereNull('class_group_id')->count(),
         ]);
     }
 }

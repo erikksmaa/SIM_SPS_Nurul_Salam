@@ -1,4 +1,4 @@
-<div class="bg-kabut/70 py-12">
+<div class="bg-krem/60 py-12">
     <div class="mx-auto max-w-3xl px-4 sm:px-6">
         @if (! $period)
             <div class="rounded-[2rem] bg-white p-10 ring-1 ring-slate-100">
@@ -71,9 +71,9 @@
                             <div>
                                 <x-file-input :label="$label.(in_array($type, ['akta', 'kk', 'foto']) ? ' *' : ' (opsional)')" wire:model="files.{{ $type }}"
                                     :accept="$type === 'foto' ? 'image/*' : 'image/*,application/pdf'"
-                                    :preview="($files[$type] ?? null) && str_starts_with($files[$type]->getMimeType(), 'image/') ? $files[$type]->temporaryUrl() : null" />
+                                    :file="$files[$type] ?? null" />
                                 @if ($files[$type] ?? null)
-                                    <p class="mt-1 truncate text-xs text-brand-700">✓ {{ $files[$type]->getClientOriginalName() }}</p>
+                                    <p class="mt-1 flex items-center gap-1 truncate text-xs text-brand-700"><x-icon name="check" class="size-3.5" /> {{ $files[$type]->getClientOriginalName() }}</p>
                                 @endif
                             </div>
                         @endforeach

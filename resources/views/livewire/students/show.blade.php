@@ -1,6 +1,6 @@
 <div>
     <x-page-header :title="$student->name" :back="route('students.index')">
-        @can('kelola-siswa')
+        @can('peserta_didik.kelola')
             <x-button variant="secondary" icon="repeat" wire:click="openStatus">Ubah status</x-button>
             <x-button icon="pencil" href="{{ route('students.edit', $student) }}" wire:navigate>Ubah data</x-button>
         @endcan
@@ -24,7 +24,7 @@
 
     <nav class="mb-6 flex gap-6 overflow-x-auto border-b border-slate-200">
         @foreach (['biodata' => 'Biodata & keluarga', 'kesehatan' => 'Kesehatan & pertumbuhan', 'kehadiran' => 'Kehadiran', 'perkembangan' => 'Perkembangan', 'keuangan' => 'Tagihan', 'riwayat' => 'Riwayat kelompok'] as $key => $label)
-            @if ($key !== 'keuangan' || auth()->user()->can('lihat-keuangan'))
+            @if ($key !== 'keuangan' || auth()->user()->can('tagihan.lihat'))
                 <button type="button" wire:click="$set('tab', '{{ $key }}')" @class(['tab shrink-0', 'active' => $tab === $key])>{{ $label }}</button>
             @endif
         @endforeach
@@ -158,7 +158,7 @@
                         <li class="flex items-center justify-between gap-3 px-5 py-4">
                             <span class="font-semibold">{{ $report->academicYear->label }}</span>
                             <span class="flex items-center gap-2"><x-badge :color="$report->status_color">{{ $report->status_label }}</x-badge>
-                                @if (auth()->user()->hasRole('guru', 'kepsek', 'tu'))<a href="{{ route('reports.edit', $report) }}" wire:navigate class="btn btn-secondary btn-sm">Buka</a>@endif</span>
+                                @if (auth()->user()->can('laporan_perkembangan.lihat'))<a href="{{ route('reports.edit', $report) }}" wire:navigate class="btn btn-secondary btn-sm">Buka</a>@endif</span>
                         </li>
                     @empty
                         <li class="px-5 py-6 text-sm text-slate-500">Belum ada laporan semester.</li>

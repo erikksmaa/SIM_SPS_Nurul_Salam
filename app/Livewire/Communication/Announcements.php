@@ -3,23 +3,26 @@
 namespace App\Livewire\Communication;
 
 use App\Livewire\Concerns\Toasts;
+use App\Livewire\Concerns\WithDataTable;
 use App\Models\Announcement;
 use App\Models\AnnouncementRead;
 use App\Models\ClassGroup;
 use App\Models\User;
 use App\Support\Notifier;
+use App\Support\Table\Filter;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 /** Pengumuman sekolah, kelompok, dan darurat dengan konfirmasi baca */
 #[Layout('components.layouts.app')]
 #[Title('Pengumuman')]
 class Announcements extends Component
 {
-    use Toasts, WithPagination;
+    use Toasts, WithDataTable;
 
     public bool $showForm = false;
 
@@ -29,17 +32,17 @@ class Announcements extends Component
 
     public function create(): void
     {
-        Gate::authorize('kelola-pengumuman');
+        Gate::authorize('pengumuman.kelola');
         $this->resetValidation();
         $user = auth()->user();
-        $this->form = ['title' => '', 'body' => '', 'audience' => $user->hasRole('guru') ? 'kelompok' : 'semua', 'class_group_id' => $user->teachingGroups()->value('id'),
+        $this->form = ['title' => '', 'body' => '', 'audience' => $user->isLimitedToTaughtGroups() ? 'kelompok' : 'semua', 'class_group_id' => $user->teachingGroups()->value('id'),
             'is_urgent' => false, 'is_public' => false, 'published_at' => now()->format('Y-m-d\TH:i')];
         $this->showForm = true;
     }
 
     public function save(): void
     {
-        Gate::authorize('kelola-pengumuman');
+        Gate::authorize('pengumuman.kelola');
         $user = auth()->user();
         $data = $this->validate([
             'form.title' => 'required|string|max:150',
@@ -52,7 +55,7 @@ class Announcements extends Component
         ], [], ['form.title' => 'judul', 'form.body' => 'isi pengumuman', 'form.class_group_id' => 'kelompok'])['form'];
 
         // Guru hanya boleh mengumumkan ke kelompok yang diampu
-        if ($user->hasRole('guru')) {
+        if ($user->isLimitedToTaughtGroups()) {
             abort_unless($data['audience'] === 'kelompok' && $user->teachingGroups()->whereKey($data['class_group_id'])->exists(), 403);
         }
 
@@ -66,7 +69,7 @@ class Announcements extends Component
                 'kelompok' => User::whereHas('guardian.students', fn ($q) => $q->where('class_group_id', $a->class_group_id)->where('status', 'aktif'))->get(),
                 default => User::where('is_active', true)->get(),
             };
-            Notifier::users($recipients, ($a->is_urgent ? '⚠️ ' : '').'Pengumuman: '.$a->title, \Illuminate\Support\Str::limit($a->body, 120), route('announcements'), 'megaphone', mail: $a->is_urgent);
+            Notifier::users($recipients, ($a->is_urgent ? '⚠️ ' : '').'Pengumuman: '.$a->title, Str::limit($a->body, 120), route('announcements'), 'megaphone', mail: $a->is_urgent);
         }
 
         $this->showForm = false;
@@ -84,9 +87,39 @@ class Announcements extends Component
     public function delete(int $id): void
     {
         $a = Announcement::findOrFail($id);
-        abort_unless($a->created_by === auth()->id() || auth()->user()->hasRole('admin', 'kepsek'), 403);
+        abort_unless($a->created_by === auth()->id() || auth()->user()->can('pengumuman.hapus'), 403);
         $a->delete();
         $this->toast('Pengumuman dihapus.');
+    }
+
+    /** Hanya pengumuman yang boleh dilihat pengguna ini. */
+    protected function baseQuery(): Builder
+    {
+        return Announcement::with(['creator', 'classGroup', 'reads'])->withCount('reads')->visibleTo(auth()->user());
+    }
+
+    protected function filters(): array
+    {
+        $user = auth()->user();
+
+        return [
+            Filter::search('cari', ['title', 'body'], 'Cari judul / isi...'),
+            Filter::select('sasaran', 'Sasaran', Announcement::AUDIENCES, 'audience'),
+            Filter::relation('kelompok', 'Kelompok', 'class_group_id', fn () => ClassGroup::where('is_active', true)->orderBy('age_min')->pluck('name', 'id')),
+            Filter::dateRange('tanggal', 'Tanggal terbit', 'published_at'),
+            Filter::boolean('penting', 'Penting / darurat', fn (Builder $q) => $q->where('is_urgent', true)),
+            Filter::boolean('belum_dibaca', 'Belum saya baca', fn (Builder $q) => $q->whereDoesntHave('reads', fn ($r) => $r->where('user_id', $user->id))),
+        ];
+    }
+
+    protected function sortable(): array
+    {
+        return ['published_at' => 'Tanggal terbit', 'title' => 'Judul'];
+    }
+
+    protected function defaultSort(): array
+    {
+        return ['published_at', 'desc'];
     }
 
     public function render()
@@ -94,11 +127,10 @@ class Announcements extends Component
         $user = auth()->user();
 
         return view('livewire.communication.announcements', [
-            'announcements' => Announcement::with(['creator', 'classGroup', 'reads'])->withCount('reads')
-                ->visibleTo($user)->latest('published_at')->paginate(10),
-            'groups' => $user->hasRole('guru') ? $user->teachingGroups()->pluck('name', 'id') : ClassGroup::where('is_active', true)->pluck('name', 'id'),
-            'canManage' => $user->can('kelola-pengumuman'),
-            'audiences' => $user->hasRole('guru') ? ['kelompok' => Announcement::AUDIENCES['kelompok']] : Announcement::AUDIENCES,
+            'announcements' => $this->rows(),
+            'groups' => $user->isLimitedToTaughtGroups() ? $user->teachingGroups()->pluck('name', 'id') : ClassGroup::where('is_active', true)->pluck('name', 'id'),
+            'canManage' => $user->can('pengumuman.kelola'),
+            'audiences' => $user->isLimitedToTaughtGroups() ? ['kelompok' => Announcement::AUDIENCES['kelompok']] : Announcement::AUDIENCES,
         ]);
     }
 }

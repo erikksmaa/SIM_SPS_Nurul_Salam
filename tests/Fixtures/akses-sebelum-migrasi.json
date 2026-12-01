@@ -1,0 +1,964 @@
+{
+    "routes": {
+        "admin.backups": {
+            "admin": 200,
+            "kepsek": 403,
+            "guru": 403,
+            "tu": 403,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "admin.logs": {
+            "admin": 200,
+            "kepsek": 200,
+            "guru": 403,
+            "tu": 403,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "admin.settings": {
+            "admin": 200,
+            "kepsek": 403,
+            "guru": 403,
+            "tu": 403,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "admin.users": {
+            "admin": 200,
+            "kepsek": 403,
+            "guru": 403,
+            "tu": 403,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "announcements": {
+            "admin": 200,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 200,
+            "bendahara": 200,
+            "wali": 200
+        },
+        "approvals": {
+            "admin": 403,
+            "kepsek": 200,
+            "guru": 403,
+            "tu": 403,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "archives.index": {
+            "admin": 200,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 200,
+            "bendahara": 200,
+            "wali": 403
+        },
+        "attendance.daily": {
+            "admin": 403,
+            "kepsek": 403,
+            "guru": 200,
+            "tu": 403,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "attendance.leaves": {
+            "admin": 403,
+            "kepsek": 403,
+            "guru": 200,
+            "tu": 403,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "attendance.recap": {
+            "admin": 403,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "cms.events": {
+            "admin": 200,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "cms.gallery": {
+            "admin": 200,
+            "kepsek": 403,
+            "guru": 403,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "cms.inquiries": {
+            "admin": 200,
+            "kepsek": 200,
+            "guru": 403,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "cms.pages": {
+            "admin": 200,
+            "kepsek": 403,
+            "guru": 403,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "cms.posts": {
+            "admin": 200,
+            "kepsek": 200,
+            "guru": 403,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "dashboard": {
+            "admin": 200,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 200,
+            "bendahara": 200,
+            "wali": 302
+        },
+        "exports.download": {
+            "admin": 200,
+            "kepsek": 200,
+            "guru": 403,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "exports.index": {
+            "admin": 200,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 200,
+            "bendahara": 200,
+            "wali": 403
+        },
+        "finance.budgets": {
+            "admin": 403,
+            "kepsek": 200,
+            "guru": 403,
+            "tu": 403,
+            "bendahara": 200,
+            "wali": 403
+        },
+        "finance.cash": {
+            "admin": 403,
+            "kepsek": 200,
+            "guru": 403,
+            "tu": 403,
+            "bendahara": 200,
+            "wali": 403
+        },
+        "finance.invoices": {
+            "admin": 403,
+            "kepsek": 200,
+            "guru": 403,
+            "tu": 200,
+            "bendahara": 200,
+            "wali": 403
+        },
+        "finance.payments": {
+            "admin": 403,
+            "kepsek": 403,
+            "guru": 403,
+            "tu": 403,
+            "bendahara": 200,
+            "wali": 403
+        },
+        "finance.receipt": {
+            "admin": 403,
+            "kepsek": 200,
+            "guru": 403,
+            "tu": 200,
+            "bendahara": 200,
+            "wali": 200
+        },
+        "groups.index": {
+            "admin": 403,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "groups.show": {
+            "admin": 403,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "learning.activities": {
+            "admin": 403,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 403,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "learning.notes": {
+            "admin": 403,
+            "kepsek": 403,
+            "guru": 200,
+            "tu": 403,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "learning.observations": {
+            "admin": 403,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 403,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "learning.plans": {
+            "admin": 403,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 403,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "learning.plans.print": {
+            "admin": 403,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 403,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "letters.index": {
+            "admin": 200,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 200,
+            "bendahara": 200,
+            "wali": 403
+        },
+        "letters.print": {
+            "admin": 403,
+            "kepsek": 200,
+            "guru": 403,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 200
+        },
+        "master.fees": {
+            "admin": 200,
+            "kepsek": 403,
+            "guru": 403,
+            "tu": 403,
+            "bendahara": 200,
+            "wali": 403
+        },
+        "master.indicators": {
+            "admin": 200,
+            "kepsek": 200,
+            "guru": 403,
+            "tu": 403,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "master.years": {
+            "admin": 200,
+            "kepsek": 403,
+            "guru": 403,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "messages.index": {
+            "admin": 403,
+            "kepsek": 403,
+            "guru": 200,
+            "tu": 403,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "notifications": {
+            "admin": 200,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 200,
+            "bendahara": 200,
+            "wali": 200
+        },
+        "parent.activities": {
+            "admin": 403,
+            "kepsek": 403,
+            "guru": 403,
+            "tu": 403,
+            "bendahara": 403,
+            "wali": 200
+        },
+        "parent.attendance": {
+            "admin": 403,
+            "kepsek": 403,
+            "guru": 403,
+            "tu": 403,
+            "bendahara": 403,
+            "wali": 200
+        },
+        "parent.bills": {
+            "admin": 403,
+            "kepsek": 403,
+            "guru": 403,
+            "tu": 403,
+            "bendahara": 403,
+            "wali": 200
+        },
+        "parent.development": {
+            "admin": 403,
+            "kepsek": 403,
+            "guru": 403,
+            "tu": 403,
+            "bendahara": 403,
+            "wali": 200
+        },
+        "parent.home": {
+            "admin": 403,
+            "kepsek": 403,
+            "guru": 403,
+            "tu": 403,
+            "bendahara": 403,
+            "wali": 200
+        },
+        "parent.letters": {
+            "admin": 403,
+            "kepsek": 403,
+            "guru": 403,
+            "tu": 403,
+            "bendahara": 403,
+            "wali": 200
+        },
+        "parent.messages": {
+            "admin": 403,
+            "kepsek": 403,
+            "guru": 403,
+            "tu": 403,
+            "bendahara": 403,
+            "wali": 200
+        },
+        "ppdb.periods": {
+            "admin": 403,
+            "kepsek": 403,
+            "guru": 403,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "ppdb.registrations": {
+            "admin": 403,
+            "kepsek": 200,
+            "guru": 403,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "ppdb.registrations.show": {
+            "admin": 403,
+            "kepsek": 200,
+            "guru": 403,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "profile": {
+            "admin": 200,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 200,
+            "bendahara": 200,
+            "wali": 200
+        },
+        "reports.edit": {
+            "admin": 403,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "reports.index": {
+            "admin": 403,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "reports.print": {
+            "admin": 403,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 200
+        },
+        "schedules.index": {
+            "admin": 403,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "staff.attendance": {
+            "admin": 403,
+            "kepsek": 200,
+            "guru": 403,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "staff.cards": {
+            "admin": 403,
+            "kepsek": 403,
+            "guru": 403,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "staff.cards.print": {
+            "admin": 404,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 404,
+            "bendahara": 200,
+            "wali": 403
+        },
+        "staff.index": {
+            "admin": 403,
+            "kepsek": 200,
+            "guru": 403,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "staff.kiosks": {
+            "admin": 200,
+            "kepsek": 403,
+            "guru": 403,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "staff.leaves": {
+            "admin": 200,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 200,
+            "bendahara": 200,
+            "wali": 403
+        },
+        "staff.my-attendance": {
+            "admin": 200,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 200,
+            "bendahara": 200,
+            "wali": 403
+        },
+        "staff.schedules": {
+            "admin": 200,
+            "kepsek": 403,
+            "guru": 403,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "students.create": {
+            "admin": 403,
+            "kepsek": 403,
+            "guru": 403,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "students.edit": {
+            "admin": 403,
+            "kepsek": 403,
+            "guru": 403,
+            "tu": 200,
+            "bendahara": 403,
+            "wali": 403
+        },
+        "students.index": {
+            "admin": 200,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 200,
+            "bendahara": 200,
+            "wali": 403
+        },
+        "students.show": {
+            "admin": 200,
+            "kepsek": 200,
+            "guru": 200,
+            "tu": 200,
+            "bendahara": 200,
+            "wali": 403
+        }
+    },
+    "abilities": {
+        "kelola-pengguna": {
+            "admin": true,
+            "kepsek": false,
+            "guru": false,
+            "tu": false,
+            "bendahara": false,
+            "wali": false
+        },
+        "kelola-website": {
+            "admin": true,
+            "kepsek": true,
+            "guru": false,
+            "tu": true,
+            "bendahara": false,
+            "wali": false
+        },
+        "kelola-master": {
+            "admin": true,
+            "kepsek": false,
+            "guru": false,
+            "tu": true,
+            "bendahara": false,
+            "wali": false
+        },
+        "kelola-ppdb": {
+            "admin": false,
+            "kepsek": false,
+            "guru": false,
+            "tu": true,
+            "bendahara": false,
+            "wali": false
+        },
+        "putuskan-ppdb": {
+            "admin": false,
+            "kepsek": true,
+            "guru": false,
+            "tu": false,
+            "bendahara": false,
+            "wali": false
+        },
+        "kelola-siswa": {
+            "admin": false,
+            "kepsek": false,
+            "guru": false,
+            "tu": true,
+            "bendahara": false,
+            "wali": false
+        },
+        "lihat-siswa": {
+            "admin": true,
+            "kepsek": true,
+            "guru": true,
+            "tu": true,
+            "bendahara": true,
+            "wali": false
+        },
+        "kelola-kelompok": {
+            "admin": false,
+            "kepsek": false,
+            "guru": false,
+            "tu": true,
+            "bendahara": false,
+            "wali": false
+        },
+        "kelola-pegawai": {
+            "admin": false,
+            "kepsek": false,
+            "guru": false,
+            "tu": true,
+            "bendahara": false,
+            "wali": false
+        },
+        "setujui": {
+            "admin": false,
+            "kepsek": true,
+            "guru": false,
+            "tu": false,
+            "bendahara": false,
+            "wali": false
+        },
+        "kelola-presensi": {
+            "admin": false,
+            "kepsek": false,
+            "guru": true,
+            "tu": false,
+            "bendahara": false,
+            "wali": false
+        },
+        "kelola-pembelajaran": {
+            "admin": false,
+            "kepsek": false,
+            "guru": true,
+            "tu": false,
+            "bendahara": false,
+            "wali": false
+        },
+        "kelola-keuangan": {
+            "admin": false,
+            "kepsek": false,
+            "guru": false,
+            "tu": false,
+            "bendahara": true,
+            "wali": false
+        },
+        "lihat-keuangan": {
+            "admin": false,
+            "kepsek": true,
+            "guru": false,
+            "tu": true,
+            "bendahara": true,
+            "wali": false
+        },
+        "kelola-pengumuman": {
+            "admin": true,
+            "kepsek": true,
+            "guru": true,
+            "tu": true,
+            "bendahara": false,
+            "wali": false
+        },
+        "lihat-audit": {
+            "admin": true,
+            "kepsek": true,
+            "guru": false,
+            "tu": false,
+            "bendahara": false,
+            "wali": false
+        },
+        "kelola-surat": {
+            "admin": false,
+            "kepsek": false,
+            "guru": false,
+            "tu": true,
+            "bendahara": false,
+            "wali": false
+        },
+        "kelola-arsip": {
+            "admin": true,
+            "kepsek": true,
+            "guru": false,
+            "tu": true,
+            "bendahara": false,
+            "wali": false
+        },
+        "kelola-jadwal": {
+            "admin": false,
+            "kepsek": true,
+            "guru": false,
+            "tu": true,
+            "bendahara": false,
+            "wali": false
+        },
+        "kelola-backup": {
+            "admin": true,
+            "kepsek": false,
+            "guru": false,
+            "tu": false,
+            "bendahara": false,
+            "wali": false
+        },
+        "kelola-kios": {
+            "admin": true,
+            "kepsek": false,
+            "guru": false,
+            "tu": true,
+            "bendahara": false,
+            "wali": false
+        },
+        "kelola-kartu-qr": {
+            "admin": false,
+            "kepsek": false,
+            "guru": false,
+            "tu": true,
+            "bendahara": false,
+            "wali": false
+        },
+        "kelola-presensi-pegawai": {
+            "admin": false,
+            "kepsek": true,
+            "guru": false,
+            "tu": true,
+            "bendahara": false,
+            "wali": false
+        }
+    },
+    "menu": {
+        "admin": {
+            "": [
+                "Dashboard",
+                "Pengumuman"
+            ],
+            "Akademik": [
+                "Agenda & Kalender"
+            ],
+            "Administrasi": [
+                "Surat & Dokumen",
+                "Arsip Digital"
+            ],
+            "Peserta Didik": [
+                "Data Peserta Didik"
+            ],
+            "Kepegawaian": [
+                "Kios Presensi",
+                "Jam Kerja",
+                "Izin & Cuti"
+            ],
+            "Website": [
+                "Berita & Artikel",
+                "Galeri",
+                "FAQ & Testimoni",
+                "Pesan Masuk"
+            ],
+            "Sistem": [
+                "Laporan & Ekspor",
+                "Tahun Ajaran",
+                "Jenis Biaya",
+                "Indikator Perkembangan",
+                "Pengguna & Hak Akses",
+                "Pengaturan Sekolah",
+                "Audit Aktivitas",
+                "Cadangan Data"
+            ]
+        },
+        "kepsek": {
+            "": [
+                "Dashboard",
+                "Pusat Persetujuan",
+                "Pengumuman"
+            ],
+            "Akademik": [
+                "Rekap Presensi",
+                "Kegiatan & Jurnal",
+                "Observasi",
+                "Laporan Perkembangan",
+                "Perencanaan (RPPM/RPPH)",
+                "Jadwal Harian",
+                "Agenda & Kalender"
+            ],
+            "Administrasi": [
+                "Surat & Dokumen",
+                "Arsip Digital"
+            ],
+            "Peserta Didik": [
+                "PPDB",
+                "Data Peserta Didik",
+                "Kelompok Belajar"
+            ],
+            "Kepegawaian": [
+                "Presensi Saya",
+                "Data Pegawai",
+                "Presensi Pegawai",
+                "Izin & Cuti"
+            ],
+            "Keuangan": [
+                "Tagihan",
+                "Kas & Transaksi",
+                "Anggaran (RAPBS)"
+            ],
+            "Website": [
+                "Berita & Artikel",
+                "Pesan Masuk"
+            ],
+            "Sistem": [
+                "Laporan & Ekspor",
+                "Indikator Perkembangan",
+                "Audit Aktivitas"
+            ]
+        },
+        "guru": {
+            "": [
+                "Dashboard",
+                "Pengumuman"
+            ],
+            "Akademik": [
+                "Presensi Anak",
+                "Rekap Presensi",
+                "Izin dari Wali",
+                "Kegiatan & Jurnal",
+                "Observasi",
+                "Buku Penghubung",
+                "Laporan Perkembangan",
+                "Perencanaan (RPPM/RPPH)",
+                "Pesan Wali",
+                "Jadwal Harian",
+                "Agenda & Kalender"
+            ],
+            "Administrasi": [
+                "Surat & Dokumen",
+                "Arsip Digital"
+            ],
+            "Peserta Didik": [
+                "Data Peserta Didik",
+                "Kelompok Belajar"
+            ],
+            "Kepegawaian": [
+                "Presensi Saya",
+                "Izin & Cuti"
+            ],
+            "Sistem": [
+                "Laporan & Ekspor"
+            ]
+        },
+        "tu": {
+            "": [
+                "Dashboard",
+                "Pengumuman"
+            ],
+            "Akademik": [
+                "Rekap Presensi",
+                "Laporan Perkembangan",
+                "Jadwal Harian",
+                "Agenda & Kalender"
+            ],
+            "Administrasi": [
+                "Surat & Dokumen",
+                "Arsip Digital"
+            ],
+            "Peserta Didik": [
+                "PPDB",
+                "Periode PPDB",
+                "Data Peserta Didik",
+                "Kelompok Belajar"
+            ],
+            "Kepegawaian": [
+                "Presensi Saya",
+                "Data Pegawai",
+                "Presensi Pegawai",
+                "Kios Presensi",
+                "Jam Kerja",
+                "Kartu QR Pegawai",
+                "Izin & Cuti"
+            ],
+            "Keuangan": [
+                "Tagihan"
+            ],
+            "Website": [
+                "Berita & Artikel",
+                "Galeri",
+                "FAQ & Testimoni",
+                "Pesan Masuk"
+            ],
+            "Sistem": [
+                "Laporan & Ekspor",
+                "Tahun Ajaran"
+            ]
+        },
+        "bendahara": {
+            "": [
+                "Dashboard",
+                "Pengumuman"
+            ],
+            "Administrasi": [
+                "Surat & Dokumen",
+                "Arsip Digital"
+            ],
+            "Peserta Didik": [
+                "Data Peserta Didik"
+            ],
+            "Kepegawaian": [
+                "Presensi Saya",
+                "Izin & Cuti"
+            ],
+            "Keuangan": [
+                "Tagihan",
+                "Verifikasi Pembayaran",
+                "Kas & Transaksi",
+                "Anggaran (RAPBS)"
+            ],
+            "Sistem": [
+                "Laporan & Ekspor",
+                "Jenis Biaya"
+            ]
+        },
+        "wali": {
+            "": [
+                "Beranda",
+                "Kehadiran & Izin",
+                "Kegiatan & Buku Penghubung",
+                "Perkembangan Anak",
+                "Tagihan & Pembayaran",
+                "Pesan ke Guru",
+                "Pengajuan Surat",
+                "Pengumuman"
+            ]
+        }
+    },
+    "exports": {
+        "admin": [
+            "students"
+        ],
+        "kepsek": [
+            "students",
+            "ppdb",
+            "attendance",
+            "staff",
+            "staff-attendance",
+            "invoices",
+            "cash"
+        ],
+        "guru": [
+            "attendance"
+        ],
+        "tu": [
+            "students",
+            "ppdb",
+            "attendance",
+            "staff",
+            "staff-attendance",
+            "invoices"
+        ],
+        "bendahara": [
+            "invoices",
+            "cash"
+        ],
+        "wali": []
+    },
+    "archive_levels": {
+        "admin": [
+            "semua_pegawai",
+            "pimpinan"
+        ],
+        "kepsek": [
+            "semua_pegawai",
+            "pimpinan",
+            "keuangan"
+        ],
+        "guru": [
+            "semua_pegawai"
+        ],
+        "tu": [
+            "semua_pegawai",
+            "pimpinan"
+        ],
+        "bendahara": [
+            "semua_pegawai",
+            "keuangan"
+        ],
+        "wali": []
+    },
+    "students_accessible": {
+        "admin": 28,
+        "kepsek": 28,
+        "guru": 9,
+        "tu": 28,
+        "bendahara": 28,
+        "wali": 2
+    }
+}

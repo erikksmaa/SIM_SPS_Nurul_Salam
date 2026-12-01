@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Livewire\Concerns\Toasts;
+use App\Support\UploadPreview;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -18,12 +19,17 @@ class Profile extends Component
     use Toasts, WithFileUploads;
 
     public string $name = '';
+
     public string $email = '';
+
     public string $phone = '';
+
     public $avatar;
 
     public string $current_password = '';
+
     public string $password = '';
+
     public string $password_confirmation = '';
 
     public function mount(): void
@@ -41,7 +47,7 @@ class Profile extends Component
             'name' => 'required|string|max:120',
             'email' => ['required', 'email', 'max:120', Rule::unique('users')->ignore($user->id)],
             'phone' => 'nullable|string|max:30',
-            'avatar' => 'nullable|image|max:2048',
+            'avatar' => 'nullable|image|mimes:'.UploadPreview::BROWSER_IMAGE_MIMES.'|max:2048',
         ], [], ['name' => 'nama', 'phone' => 'nomor HP']);
 
         unset($data['avatar']);

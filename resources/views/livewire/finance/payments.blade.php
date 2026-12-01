@@ -1,7 +1,11 @@
 <div>
     <x-page-header title="Verifikasi pembayaran" subtitle="Periksa bukti transfer dari wali. Setelah diverifikasi, kuitansi terbit dan kas tercatat otomatis.">
-        <x-select wire:model.live="status" :options="['pending' => 'Menunggu verifikasi ('.$pendingCount.')', 'verified' => 'Terverifikasi', 'rejected' => 'Ditolak', '' => 'Semua']" class="w-60" />
+        @if ($pendingCount)<x-badge color="amber" dot>{{ $pendingCount }} menunggu verifikasi</x-badge>@endif
     </x-page-header>
+
+    <x-card :padding="false" class="mb-4">
+        <x-table.toolbar :table="$table" sort-menu :bordered="false" />
+    </x-card>
 
     <div class="space-y-3">
         @forelse ($payments as $p)
@@ -35,8 +39,8 @@
                 </div>
             </div>
         @empty
-            <x-card><x-empty icon="badge-check" title="Tidak ada pembayaran" text="Bukti transfer yang diunggah wali akan muncul di sini." /></x-card>
+            <x-card><x-table.empty :table="$table" :row="false" icon="badge-check" title="Tidak ada pembayaran" text="Bukti transfer yang diunggah wali akan muncul di sini." /></x-card>
         @endforelse
     </div>
-    <div class="mt-5">{{ $payments->links() }}</div>
+    @if ($payments->total())<x-card :padding="false" class="mt-5"><x-table.footer :rows="$payments" :bordered="false" /></x-card>@endif
 </div>

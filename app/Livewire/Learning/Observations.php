@@ -4,17 +4,20 @@ namespace App\Livewire\Learning;
 
 use App\Livewire\Concerns\ScopesTeacherGroups;
 use App\Livewire\Concerns\Toasts;
+use App\Livewire\Concerns\WithDataTable;
 use App\Models\AcademicYear;
 use App\Models\DevelopmentAspect;
 use App\Models\DevelopmentIndicator;
 use App\Models\Observation;
 use App\Models\Student;
+use App\Support\Table\Filter;
+use App\Support\UploadPreview;
+use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Livewire\WithPagination;
 
 /**
  * Observasi perkembangan: catatan anekdot, checklist, hasil karya.
@@ -24,16 +27,10 @@ use Livewire\WithPagination;
 #[Title('Observasi Perkembangan')]
 class Observations extends Component
 {
-    use ScopesTeacherGroups, Toasts, WithFileUploads, WithPagination;
+    use ScopesTeacherGroups, Toasts, WithDataTable, WithFileUploads;
 
     #[Url(as: 'kelompok')]
     public ?int $groupId = null;
-
-    #[Url(as: 'aspek', except: '')]
-    public string $aspect = '';
-
-    #[Url(as: 'anak', except: '')]
-    public string $student = '';
 
     public bool $showForm = false;
 
@@ -46,11 +43,49 @@ class Observations extends Component
         $this->groupId ??= $this->accessibleGroups()->first()?->id;
     }
 
-    public function updated($prop): void
+    /** Ganti kelompok: filter anak dari kelompok lama tidak berlaku lagi. */
+    public function updatedGroupId(): void
     {
-        if (in_array($prop, ['groupId', 'aspect', 'student'])) {
-            $this->resetPage();
-        }
+        $this->filter['anak'] = '';
+        $this->resetPage();
+    }
+
+    /** Kelompok dari URL hanya dipakai bila boleh diakses (guru: kelompok yang diampu). */
+    protected function activeGroupId(): ?int
+    {
+        $groups = $this->accessibleGroups();
+
+        return $groups->contains('id', $this->groupId) ? $this->groupId : $groups->first()?->id;
+    }
+
+    protected function baseQuery(): Builder
+    {
+        return Observation::with(['student', 'aspect', 'indicator', 'recorder'])
+            ->whereIn('student_id', Student::active()->where('class_group_id', $this->activeGroupId())->select('id'));
+    }
+
+    protected function filters(): array
+    {
+        return [
+            Filter::search('cari', ['note'], 'Cari isi catatan...'),
+            Filter::relation('aspek', 'Aspek', 'development_aspect_id', fn () => DevelopmentAspect::ordered()->pluck('name', 'id')),
+            Filter::relation('anak', 'Anak', 'student_id', fn () => Student::active()->where('class_group_id', $this->activeGroupId())->orderBy('name')->pluck('name', 'id')),
+            Filter::select('capaian', 'Capaian', collect(Observation::LEVELS)->map(fn ($level, $code) => $code.' · '.$level[0]), 'level'),
+            Filter::select('jenis', 'Jenis', Observation::TYPES, 'type'),
+            Filter::dateRange('tanggal', 'Tanggal observasi', 'observed_at'),
+            Filter::boolean('portofolio', 'Masuk portofolio', fn (Builder $q) => $q->where('in_portfolio', true)),
+            Filter::boolean('foto', 'Ada foto', fn (Builder $q) => $q->whereNotNull('photo')),
+        ];
+    }
+
+    protected function sortable(): array
+    {
+        return ['observed_at' => 'Tanggal observasi', 'created_at' => 'Waktu dicatat'];
+    }
+
+    protected function defaultSort(): array
+    {
+        return ['observed_at', 'desc'];
     }
 
     public function create(?int $studentId = null): void
@@ -78,7 +113,7 @@ class Observations extends Component
             'form.level' => 'required|in:'.implode(',', array_keys(Observation::LEVELS)),
             'form.note' => 'required|string|max:2000',
             'form.in_portfolio' => 'boolean',
-            'photo' => 'nullable|image|max:4096',
+            'photo' => 'nullable|image|mimes:'.UploadPreview::BROWSER_IMAGE_MIMES.'|max:4096',
         ], [], ['form.student_ids' => 'anak', 'form.note' => 'catatan observasi'])['form'];
 
         $allowed = Student::active()->where('class_group_id', $this->groupId)->pluck('id');
@@ -112,9 +147,15 @@ class Observations extends Component
         $this->toast('Observasi dihapus.');
     }
 
+    protected function writePermission(): string
+    {
+        return 'observasi.kelola';
+    }
+
     public function render()
     {
         $groups = $this->accessibleGroups();
+        $this->groupId = $this->activeGroupId();
         $students = Student::active()->where('class_group_id', $this->groupId)->orderBy('name')->get();
 
         return view('livewire.learning.observations', [
@@ -123,11 +164,7 @@ class Observations extends Component
             'aspects' => DevelopmentAspect::ordered(),
             'indicators' => DevelopmentIndicator::where('is_active', true)
                 ->where('development_aspect_id', $this->form['development_aspect_id'] ?? null)->get(),
-            'observations' => Observation::with(['student', 'aspect', 'indicator', 'recorder'])
-                ->whereIn('student_id', $students->pluck('id'))
-                ->when($this->aspect, fn ($q) => $q->where('development_aspect_id', $this->aspect))
-                ->when($this->student, fn ($q) => $q->where('student_id', $this->student))
-                ->latest('observed_at')->latest()->paginate(15),
+            'observations' => $this->rows(),
             // Kelengkapan: berapa aspek yang sudah diobservasi per anak semester ini
             'coverage' => Observation::whereIn('student_id', $students->pluck('id'))
                 ->where('academic_year_id', AcademicYear::current()?->id)

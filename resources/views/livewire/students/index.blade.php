@@ -1,20 +1,28 @@
 <div>
     <x-page-header title="Data peserta didik" :subtitle="'Aktif: '.$genderCounts->sum().' anak · '.($genderCounts['L'] ?? 0).' laki-laki, '.($genderCounts['P'] ?? 0).' perempuan'">
-        <x-button variant="secondary" icon="file-down" href="{{ route('exports.download', ['type' => 'students']) }}">Buku induk (CSV)</x-button>
-        @can('kelola-siswa')
+        @can('peserta_didik.kelola')
             <x-button icon="plus" href="{{ route('students.create') }}" wire:navigate>Tambah anak</x-button>
         @endcan
     </x-page-header>
 
     <x-card :padding="false">
-        <x-slot:actions>
-            <x-select wire:model.live="status" :options="\App\Models\Student::STATUSES" placeholder="Semua status" class="w-40" />
-            <x-select wire:model.live="group" :options="$groups" placeholder="Semua kelompok" class="w-48" />
-            <x-search wire:model.live.debounce.400ms="search" placeholder="Nama / NIS..." class="w-64" />
-        </x-slot:actions>
+        <x-table.toolbar :table="$table">
+            @can('peserta_didik.ekspor')
+                <x-button variant="secondary" icon="file-down" wire:click="export">Ekspor CSV</x-button>
+            @endcan
+        </x-table.toolbar>
         <div class="table-wrap">
             <table class="table">
-                <thead><tr><th>Anak</th><th>NIS</th><th>Kelompok</th><th>Usia</th><th>Status</th><th></th></tr></thead>
+                <thead>
+                    <tr>
+                        <x-table.th-sort :table="$table" column="name">Anak</x-table.th-sort>
+                        <x-table.th-sort :table="$table" column="nis">NIS</x-table.th-sort>
+                        <th>Kelompok</th>
+                        <x-table.th-sort :table="$table" column="usia">Usia</x-table.th-sort>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
                 <tbody>
                     @forelse ($students as $student)
                         <tr>
@@ -34,11 +42,11 @@
                             <td class="text-right"><a href="{{ route('students.show', $student) }}" wire:navigate class="btn btn-secondary btn-sm">Detail</a></td>
                         </tr>
                     @empty
-                        <tr><td colspan="6"><x-empty icon="baby" title="Tidak ada data" text="Ubah filter atau tambahkan peserta didik baru." /></td></tr>
+                        <x-table.empty :table="$table" colspan="6" icon="baby" title="Belum ada peserta didik" text="Tambahkan peserta didik baru atau terima pendaftar PPDB." />
                     @endforelse
                 </tbody>
             </table>
         </div>
-        <div class="px-5 py-4">{{ $students->links() }}</div>
+        <x-table.footer :rows="$students" />
     </x-card>
 </div>

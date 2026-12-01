@@ -79,99 +79,93 @@ Route::middleware(['auth', 'active'])->prefix('app')->group(function () {
     Route::get('/keuangan/kuitansi/{payment}', [PrintController::class, 'receipt'])->name('finance.receipt');
     Route::get('/surat/{letter}/cetak', [PrintController::class, 'letter'])->name('letters.print');
 
-    Route::middleware('role:admin,kepsek,guru,tu,bendahara')->group(function () {
-        Route::get('/pegawai/izin-cuti', Livewire\Staff\Leaves::class)->name('staff.leaves');
-        Route::get('/laporan', [ExportController::class, 'index'])->name('exports.index');
-        Route::get('/laporan/unduh/{type}', [ExportController::class, 'download'])->name('exports.download');
-        Route::get('/peserta-didik', Livewire\Students\Index::class)->name('students.index');
-        Route::get('/peserta-didik/{student}', Livewire\Students\Show::class)->whereNumber('student')->name('students.show');
-        Route::get('/surat', Livewire\Letters\Index::class)->name('letters.index');
-        Route::get('/arsip', Livewire\Archives\Index::class)->name('archives.index');
+    // ---- Semua pegawai (dikunci di kode, bukan dari matriks)
+    Route::middleware('staff')->group(function () {
         Route::get('/presensi-saya', Livewire\Staff\MyAttendance::class)->name('staff.my-attendance');
         Route::get('/pegawai/kartu-qr/cetak', [PrintController::class, 'staffCards'])->name('staff.cards.print');
     });
+    Route::get('/pegawai/izin-cuti', Livewire\Staff\Leaves::class)->middleware('permission:izin_cuti.lihat')->name('staff.leaves');
+    Route::get('/laporan', [ExportController::class, 'index'])->middleware('permission:laporan_ekspor.lihat')->name('exports.index');
+    Route::get('/laporan/unduh/{type}', [ExportController::class, 'download'])->middleware('permission:laporan_ekspor.lihat')->name('exports.download');
+    Route::middleware('permission:peserta_didik.lihat')->group(function () {
+        Route::get('/peserta-didik', Livewire\Students\Index::class)->name('students.index');
+        Route::get('/peserta-didik/{student}', Livewire\Students\Show::class)->whereNumber('student')->name('students.show');
+    });
+    Route::get('/surat', Livewire\Letters\Index::class)->middleware('permission:surat.lihat')->name('letters.index');
+    Route::get('/arsip', Livewire\Archives\Index::class)->middleware('permission:arsip.lihat')->name('archives.index');
 
     // ---- Kepala sekolah
-    Route::get('/persetujuan', Livewire\Approvals::class)->middleware('role:kepsek')->name('approvals');
+    Route::get('/persetujuan', Livewire\Approvals::class)->middleware('permission:persetujuan.lihat')->name('approvals');
 
     // ---- Administrator
-    Route::middleware('role:admin')->group(function () {
-        Route::get('/pengguna', Livewire\Admin\Users::class)->name('admin.users');
-        Route::get('/pengaturan', Livewire\Admin\Settings::class)->name('admin.settings');
+    Route::get('/pengguna', Livewire\Admin\Users::class)->middleware('permission:pengguna.lihat')->name('admin.users');
+    Route::get('/peran', Livewire\Admin\Roles::class)->middleware('permission:hak_akses.lihat')->name('admin.roles');
+    Route::get('/pengaturan', Livewire\Admin\Settings::class)->middleware('permission:pengaturan.lihat')->name('admin.settings');
+    Route::middleware('permission:cadangan.lihat')->group(function () {
         Route::get('/cadangan', Livewire\Admin\Backups::class)->name('admin.backups');
         Route::get('/cadangan/{name}/unduh', [BackupController::class, 'download'])->where('name', '[A-Za-z0-9._-]+')->name('admin.backups.download');
     });
-    Route::get('/audit', Livewire\Admin\ActivityLogs::class)->middleware('role:admin,kepsek')->name('admin.logs');
+    Route::get('/audit', Livewire\Admin\ActivityLogs::class)->middleware('permission:audit.lihat')->name('admin.logs');
 
     // ---- Data master
-    Route::get('/master/tahun-ajaran', Livewire\Master\AcademicYears::class)->middleware('role:admin,tu')->name('master.years');
-    Route::get('/master/jenis-biaya', Livewire\Master\FeeTypes::class)->middleware('role:admin,bendahara')->name('master.fees');
-    Route::get('/master/indikator', Livewire\Master\Indicators::class)->middleware('role:admin,kepsek')->name('master.indicators');
+    Route::get('/master/tahun-ajaran', Livewire\Master\AcademicYears::class)->middleware('permission:tahun_ajaran.lihat')->name('master.years');
+    Route::get('/master/jenis-biaya', Livewire\Master\FeeTypes::class)->middleware('permission:jenis_biaya.lihat')->name('master.fees');
+    Route::get('/master/indikator', Livewire\Master\Indicators::class)->middleware('permission:indikator.lihat')->name('master.indicators');
 
     // ---- Website & agenda
-    Route::middleware('role:admin,tu,kepsek')->group(function () {
-        Route::get('/website/berita', Livewire\Cms\Posts::class)->name('cms.posts');
-        Route::get('/website/pesan-masuk', Livewire\Cms\Inquiries::class)->name('cms.inquiries');
-    });
-    Route::middleware('role:admin,tu')->group(function () {
-        Route::get('/website/galeri', Livewire\Cms\Gallery::class)->name('cms.gallery');
-        Route::get('/website/faq-testimoni', Livewire\Cms\Pages::class)->name('cms.pages');
-    });
-    Route::get('/agenda', Livewire\Cms\Events::class)->middleware('role:admin,tu,kepsek,guru')->name('cms.events');
-    Route::get('/jadwal-harian', Livewire\Schedules\Index::class)->middleware('role:tu,kepsek,guru')->name('schedules.index');
+    Route::get('/website/berita', Livewire\Cms\Posts::class)->middleware('permission:berita.lihat')->name('cms.posts');
+    Route::get('/website/pesan-masuk', Livewire\Cms\Inquiries::class)->middleware('permission:pesan_masuk.lihat')->name('cms.inquiries');
+    Route::get('/website/galeri', Livewire\Cms\Gallery::class)->middleware('permission:galeri.lihat')->name('cms.gallery');
+    Route::get('/website/faq-testimoni', Livewire\Cms\Pages::class)->middleware('permission:faq_testimoni.lihat')->name('cms.pages');
+    Route::get('/agenda', Livewire\Cms\Events::class)->middleware('permission:agenda.lihat')->name('cms.events');
+    Route::get('/jadwal-harian', Livewire\Schedules\Index::class)->middleware('permission:jadwal.lihat')->name('schedules.index');
 
     // ---- PPDB
-    Route::middleware('role:tu,kepsek')->group(function () {
+    Route::middleware('permission:ppdb.lihat')->group(function () {
         Route::get('/ppdb/pendaftar', Livewire\Ppdb\Registrations::class)->name('ppdb.registrations');
         Route::get('/ppdb/pendaftar/{registration}', Livewire\Ppdb\RegistrationShow::class)->name('ppdb.registrations.show');
     });
-    Route::get('/ppdb/periode', Livewire\Ppdb\Periods::class)->middleware('role:tu')->name('ppdb.periods');
+    Route::get('/ppdb/periode', Livewire\Ppdb\Periods::class)->middleware('permission:periode_ppdb.lihat')->name('ppdb.periods');
 
     // ---- Peserta didik & kelompok
-    Route::middleware('role:tu')->group(function () {
+    Route::middleware('permission:peserta_didik.kelola')->group(function () {
         Route::get('/peserta-didik/tambah', Livewire\Students\Form::class)->name('students.create');
         Route::get('/peserta-didik/{student}/ubah', Livewire\Students\Form::class)->name('students.edit');
     });
-    Route::middleware('role:tu,kepsek,guru')->group(function () {
+    Route::middleware('permission:kelompok.lihat')->group(function () {
         Route::get('/kelompok', Livewire\Groups\Index::class)->name('groups.index');
         Route::get('/kelompok/{group}', Livewire\Groups\Show::class)->name('groups.show');
     });
 
     // ---- Kepegawaian
-    Route::middleware('role:tu,kepsek')->group(function () {
-        Route::get('/pegawai', Livewire\Staff\Index::class)->name('staff.index');
-        Route::get('/pegawai/presensi', Livewire\Staff\Attendance::class)->name('staff.attendance');
-    });
-    Route::middleware('role:admin,tu')->group(function () {
-        Route::get('/pegawai/kios', Livewire\Staff\Kiosks::class)->name('staff.kiosks');
-        Route::get('/pegawai/jam-kerja', Livewire\Staff\WorkSchedules::class)->name('staff.schedules');
-    });
-    Route::get('/pegawai/kartu-qr', Livewire\Staff\QrCards::class)->middleware('role:tu')->name('staff.cards');
+    Route::get('/pegawai', Livewire\Staff\Index::class)->middleware('permission:pegawai.lihat')->name('staff.index');
+    Route::get('/pegawai/presensi', Livewire\Staff\Attendance::class)->middleware('permission:presensi_pegawai.lihat')->name('staff.attendance');
+    Route::get('/pegawai/kios', Livewire\Staff\Kiosks::class)->middleware('permission:kios.lihat')->name('staff.kiosks');
+    Route::get('/pegawai/jam-kerja', Livewire\Staff\WorkSchedules::class)->middleware('permission:jam_kerja.lihat')->name('staff.schedules');
+    Route::get('/pegawai/kartu-qr', Livewire\Staff\QrCards::class)->middleware('permission:kartu_qr.lihat')->name('staff.cards');
 
     // ---- Pembelajaran & presensi
-    Route::middleware('role:guru')->group(function () {
-        Route::get('/presensi', Livewire\Attendance\Daily::class)->name('attendance.daily');
-        Route::get('/presensi/pengajuan-izin', Livewire\Attendance\LeaveRequests::class)->name('attendance.leaves');
-        Route::get('/buku-penghubung', Livewire\Learning\DailyNotes::class)->name('learning.notes');
-        Route::get('/pesan-wali', Livewire\Communication\Messages::class)->name('messages.index');
-    });
-    Route::get('/presensi/rekap', Livewire\Attendance\Recap::class)->middleware('role:guru,kepsek,tu')->name('attendance.recap');
-    Route::middleware('role:guru,kepsek')->group(function () {
-        Route::get('/kegiatan', Livewire\Learning\Activities::class)->name('learning.activities');
-        Route::get('/observasi', Livewire\Learning\Observations::class)->name('learning.observations');
+    Route::get('/presensi', Livewire\Attendance\Daily::class)->middleware('permission:presensi_anak.lihat')->name('attendance.daily');
+    Route::get('/presensi/pengajuan-izin', Livewire\Attendance\LeaveRequests::class)->middleware('permission:izin_anak.lihat')->name('attendance.leaves');
+    Route::get('/buku-penghubung', Livewire\Learning\DailyNotes::class)->middleware('permission:buku_penghubung.lihat')->name('learning.notes');
+    Route::get('/pesan-wali', Livewire\Communication\Messages::class)->middleware('permission:pesan_wali.lihat')->name('messages.index');
+    Route::get('/presensi/rekap', Livewire\Attendance\Recap::class)->middleware('permission:rekap_presensi.lihat')->name('attendance.recap');
+    Route::get('/kegiatan', Livewire\Learning\Activities::class)->middleware('permission:kegiatan.lihat')->name('learning.activities');
+    Route::get('/observasi', Livewire\Learning\Observations::class)->middleware('permission:observasi.lihat')->name('learning.observations');
+    Route::middleware('permission:perencanaan.lihat')->group(function () {
         Route::get('/perencanaan', Livewire\Learning\LessonPlans::class)->name('learning.plans');
         Route::get('/perencanaan/{plan}/cetak', [PrintController::class, 'lessonPlan'])->name('learning.plans.print');
     });
-    Route::middleware('role:guru,kepsek,tu')->group(function () {
+    Route::middleware('permission:laporan_perkembangan.lihat')->group(function () {
         Route::get('/laporan-perkembangan', Livewire\Reports\Index::class)->name('reports.index');
         Route::get('/laporan-perkembangan/{report}', Livewire\Reports\Edit::class)->name('reports.edit');
     });
 
     // ---- Keuangan
-    Route::get('/keuangan/tagihan', Livewire\Finance\Invoices::class)->middleware('role:bendahara,kepsek,tu')->name('finance.invoices');
-    Route::get('/keuangan/pembayaran', Livewire\Finance\Payments::class)->middleware('role:bendahara')->name('finance.payments');
-    Route::get('/keuangan/kas', Livewire\Finance\Cashbook::class)->middleware('role:bendahara,kepsek')->name('finance.cash');
-    Route::get('/keuangan/anggaran', Livewire\Finance\Budgets::class)->middleware('role:bendahara,kepsek')->name('finance.budgets');
+    Route::get('/keuangan/tagihan', Livewire\Finance\Invoices::class)->middleware('permission:tagihan.lihat')->name('finance.invoices');
+    Route::get('/keuangan/pembayaran', Livewire\Finance\Payments::class)->middleware('permission:pembayaran.lihat')->name('finance.payments');
+    Route::get('/keuangan/kas', Livewire\Finance\Cashbook::class)->middleware('permission:kas.lihat')->name('finance.cash');
+    Route::get('/keuangan/anggaran', Livewire\Finance\Budgets::class)->middleware('permission:anggaran.lihat')->name('finance.budgets');
 });
 
 /*

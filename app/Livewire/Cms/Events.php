@@ -21,7 +21,9 @@ class Events extends Component
     public string $month = '';
 
     public bool $showForm = false;
+
     public ?int $editingId = null;
+
     public array $form = [];
 
     public function mount(): void
@@ -31,7 +33,7 @@ class Events extends Component
 
     protected function canManage(): bool
     {
-        return auth()->user()->hasRole('admin', 'tu', 'kepsek');
+        return auth()->user()->can('agenda.kelola');
     }
 
     public function shift(int $delta): void

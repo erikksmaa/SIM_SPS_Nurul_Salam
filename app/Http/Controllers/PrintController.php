@@ -25,7 +25,7 @@ class PrintController extends Controller
         $user = $request->user();
         $ids = collect((array) $request->query('pegawai', []))->filter(fn ($id) => is_numeric($id))->map(fn ($id) => (int) $id)->unique();
 
-        if (! Gate::allows('kelola-kartu-qr')) {
+        if (! Gate::allows('kartu_qr.kelola')) {
             abort_unless($user->isStaff() && $ids->every(fn ($id) => $id === $user->id), 403);
             $ids = collect([$user->id]);
         }
@@ -42,10 +42,10 @@ class PrintController extends Controller
         $report->load(['student.classGroup', 'student.guardians', 'academicYear', 'teacher', 'approver']);
 
         $allowed = match (true) {
-            $user->hasRole('kepsek', 'tu') => true,
-            $user->hasRole('guru') => (bool) $report->classGroup?->isTaughtBy($user),
             $user->isParent() => $report->status === 'published' && $report->student->isAccessibleBy($user),
-            default => false,
+            ! $user->can('laporan_perkembangan.lihat') => false,
+            $user->isLimitedToTaughtGroups() => (bool) $report->classGroup?->isTaughtBy($user),
+            default => true,
         };
         abort_unless($allowed, 403);
 
@@ -61,7 +61,7 @@ class PrintController extends Controller
         $letter->load(['student', 'approver']);
 
         abort_unless($letter->direction === 'out', 404);
-        $allowed = $user->hasRole('tu', 'kepsek')
+        $allowed = $user->can('surat.kelola') || $user->can('surat.setujui')
             || ($user->isParent() && $letter->status === 'issued' && $letter->student?->isAccessibleBy($user));
         abort_unless($allowed, 403);
 
@@ -74,8 +74,8 @@ class PrintController extends Controller
         $plan->load(['classGroup', 'creator', 'reviewer', 'academicYear']);
 
         $allowed = $plan->is_template
-            || $user->hasRole('kepsek')
-            || ($user->hasRole('guru') && (bool) $plan->classGroup?->isTaughtBy($user));
+            || $user->can('perencanaan.setujui')
+            || (bool) $plan->classGroup?->isTaughtBy($user);
         abort_unless($allowed, 403);
 
         return view('print.lesson-plan', ['plan' => $plan, 'indicators' => $plan->indicators()]);
@@ -87,7 +87,7 @@ class PrintController extends Controller
         $payment->load(['invoice.student.classGroup', 'invoice.registration', 'invoice.feeType', 'verifier']);
 
         abort_unless($payment->status === 'verified', 404);
-        $allowed = $user->hasRole('bendahara', 'kepsek', 'tu')
+        $allowed = $user->can('tagihan.lihat')
             || ($user->isParent() && $payment->invoice->student?->isAccessibleBy($user));
         abort_unless($allowed, 403);
 

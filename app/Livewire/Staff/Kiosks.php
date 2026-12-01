@@ -30,7 +30,7 @@ class Kiosks extends Component
 
     public function boot(): void
     {
-        Gate::authorize('kelola-kios');
+        Gate::authorize('kios.kelola');
     }
 
     public function create(): void

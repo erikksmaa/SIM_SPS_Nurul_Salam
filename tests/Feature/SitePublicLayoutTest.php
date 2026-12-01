@@ -1,0 +1,87 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Setting;
+use App\Models\User;
+use Database\Seeders\CoreSeeder;
+use Database\Seeders\DemoSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/** Layout publik "buku tulis ceria": semua halaman memakai topbar, navbar, page-hero, dan footer baru. */
+class SitePublicLayoutTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /** @var array<string, string> rute => judul halaman di page-hero */
+    private const INNER_PAGES = [
+        'about' => 'Mengenal',
+        'programs' => 'Program pendidikan',
+        'news.index' => 'Berita & artikel',
+        'gallery' => 'Galeri kegiatan',
+        'agenda' => 'Agenda & kalender',
+        'contact' => 'Hubungi kami',
+        'faq' => 'Pertanyaan yang sering diajukan',
+        'ppdb.info' => 'Penerimaan Peserta Didik Baru',
+        'ppdb.status' => 'Cek status pendaftaran',
+    ];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed([CoreSeeder::class, DemoSeeder::class]);
+    }
+
+    public function test_every_public_page_renders_the_shared_site_chrome(): void
+    {
+        foreach (['home', 'ppdb.register', ...array_keys(self::INNER_PAGES)] as $route) {
+            $this->get(route($route))
+                ->assertOk()
+                ->assertSee('Lewati ke konten')
+                ->assertSee('Daftar PPDB')
+                ->assertSee('aria-controls="menu-informasi"', false)
+                ->assertSee('Sistem Informasi Manajemen PAUD');
+        }
+    }
+
+    public function test_inner_pages_use_notebook_page_hero_with_breadcrumb(): void
+    {
+        foreach (self::INNER_PAGES as $route => $heading) {
+            $this->get(route($route))
+                ->assertOk()
+                ->assertSee('bg-buku-tulis', false)
+                ->assertSee('aria-label="Breadcrumb"', false)
+                ->assertSee($heading);
+        }
+    }
+
+    public function test_top_info_strip_and_contact_pill_are_kept(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('rounded-bl-2xl bg-brand-600', false)
+            ->assertSee(setting('opening_hours'));
+    }
+
+    public function test_login_button_switches_to_dashboard_for_signed_in_users(): void
+    {
+        $this->get(route('home'))->assertSee('Masuk')->assertDontSee('>Dashboard', false);
+
+        $this->actingAs(User::where('email', 'tu@sps.test')->sole())
+            ->get(route('home'))
+            ->assertSee(route('dashboard'));
+    }
+
+    public function test_footer_shows_tiktok_only_when_configured(): void
+    {
+        $this->get(route('home'))->assertDontSee('aria-label="TikTok', false);
+
+        Setting::put(['tiktok' => 'https://www.tiktok.com/@spsnurulsalam']);
+
+        $this->get(route('home'))
+            ->assertSee('aria-label="TikTok', false)
+            ->assertSee('https://www.tiktok.com/@spsnurulsalam');
+    }
+}

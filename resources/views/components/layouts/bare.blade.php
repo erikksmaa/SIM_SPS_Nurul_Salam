@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
-    @if ($kiosk)<meta name="theme-color" content="#163d33">@endif
+    @if ($kiosk)<meta name="theme-color" content="#3b2210">@endif
     <title>{{ filled($title) ? $title.' — ' : '' }}{{ setting('school_name', config('app.name')) }}</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     @vite(['resources/css/app.css', 'resources/js/app.js'])

@@ -1,5 +1,5 @@
 <x-layouts.public title="Pertanyaan Umum">
-    @include('public.partials.page-hero', ['heading' => 'Pertanyaan yang sering diajukan'])
+    <x-site.page-hero title="Pertanyaan yang sering diajukan" />
 
     <section class="py-16">
         <div class="mx-auto max-w-3xl px-4 sm:px-6">

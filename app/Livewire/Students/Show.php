@@ -3,9 +3,7 @@
 namespace App\Livewire\Students;
 
 use App\Livewire\Concerns\Toasts;
-use App\Models\Attendance;
 use App\Models\DevelopmentAspect;
-use App\Models\GrowthRecord;
 use App\Models\HealthIncident;
 use App\Models\Student;
 use App\Models\StudentGroupHistory;
@@ -26,13 +24,17 @@ class Show extends Component
     public string $tab = 'biodata';
 
     public bool $showGrowth = false;
+
     public array $growth = [];
 
     public bool $showIncident = false;
+
     public array $incident = [];
 
     public bool $showStatus = false;
+
     public string $newStatus = '';
+
     public string $statusReason = '';
 
     public function mount(Student $student): void
@@ -104,7 +106,7 @@ class Show extends Component
 
     public function openStatus(): void
     {
-        Gate::authorize('kelola-siswa');
+        Gate::authorize('peserta_didik.kelola');
         $this->newStatus = $this->student->status;
         $this->statusReason = '';
         $this->showStatus = true;
@@ -112,7 +114,7 @@ class Show extends Component
 
     public function saveStatus(): void
     {
-        Gate::authorize('kelola-siswa');
+        Gate::authorize('peserta_didik.kelola');
         $this->validate([
             'newStatus' => 'required|in:'.implode(',', array_keys(Student::STATUSES)),
             'statusReason' => 'required_unless:newStatus,aktif|nullable|string|max:255',
@@ -151,7 +153,7 @@ class Show extends Component
                 'data' => [
                     'labels' => $records->map(fn ($r) => $r->measured_at->translatedFormat('M y'))->all(),
                     'datasets' => [
-                        ['label' => 'Berat (kg)', 'data' => $records->pluck('weight')->all(), 'borderColor' => '#2f8068', 'backgroundColor' => '#2f8068', 'tension' => .35, 'yAxisID' => 'y'],
+                        ['label' => 'Berat (kg)', 'data' => $records->pluck('weight')->all(), 'borderColor' => '#855836', 'backgroundColor' => '#855836', 'tension' => .35, 'yAxisID' => 'y'],
                         ['label' => 'Tinggi (cm)', 'data' => $records->pluck('height')->all(), 'borderColor' => '#f5b52e', 'backgroundColor' => '#f5b52e', 'tension' => .35, 'yAxisID' => 'y1'],
                     ],
                 ],

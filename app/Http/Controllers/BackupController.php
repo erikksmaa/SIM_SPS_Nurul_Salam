@@ -12,7 +12,7 @@ class BackupController extends Controller
 {
     public function download(string $name)
     {
-        Gate::authorize('kelola-backup');
+        Gate::authorize('cadangan.kelola');
 
         $path = BackupService::DIRECTORY.'/'.basename($name);
         abort_unless(str_ends_with($path, '.zip') && Storage::disk('local')->exists($path), 404);

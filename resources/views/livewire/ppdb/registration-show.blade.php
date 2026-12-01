@@ -58,7 +58,7 @@
                                 <a href="{{ $doc->url }}" target="_blank" class="block truncate text-xs text-brand-700 hover:underline">{{ $doc->original_name }}</a>
                             </span>
                             @if ($doc->status === 'valid')<x-badge color="emerald">Valid</x-badge>@elseif ($doc->status === 'invalid')<x-badge color="rose">Tidak valid</x-badge>@endif
-                            @can('kelola-ppdb')
+                            @can('ppdb.kelola')
                                 <button type="button" class="btn-icon hover:text-emerald-600" wire:click="setDocumentStatus({{ $doc->id }}, 'valid')" title="Tandai valid"><x-icon name="check" class="size-4" /></button>
                                 <button type="button" class="btn-icon hover:text-rose-600" wire:click="setDocumentStatus({{ $doc->id }}, 'invalid')" title="Tandai tidak valid"><x-icon name="x" class="size-4" /></button>
                             @endcan
@@ -88,7 +88,7 @@
 
         {{-- Panel aksi sesuai alur --}}
         <aside class="space-y-6">
-            @can('kelola-ppdb')
+            @can('ppdb.kelola')
                 @if (in_array($reg->status, ['submitted', 'revision']))
                     <x-card title="Verifikasi TU" subtitle="Periksa data & dokumen lalu teruskan ke kepala sekolah">
                         <div class="space-y-4">
@@ -118,7 +118,7 @@
                 @endif
             @endcan
 
-            @can('putuskan-ppdb')
+            @can('ppdb.setujui')
                 @if (in_array($reg->status, ['verified', 'interview', 'waitlisted']))
                     <x-card title="Keputusan kepala sekolah" :subtitle="'Sisa kuota: '.$reg->period->remaining_quota.' dari '.$reg->period->quota">
                         <x-textarea label="Catatan keputusan" wire:model="decisionNote" rows="2" />

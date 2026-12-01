@@ -3,52 +3,42 @@
 namespace App\Livewire\Finance;
 
 use App\Livewire\Concerns\Toasts;
+use App\Livewire\Concerns\WithDataTable;
 use App\Models\ClassGroup;
 use App\Models\FeeType;
 use App\Models\Invoice;
+use App\Models\Payment;
 use App\Models\Student;
 use App\Services\BillingService;
+use App\Support\Exports\InvoicesCsv;
+use App\Support\Table\Filter;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
-use Livewire\Attributes\Url;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 #[Layout('components.layouts.app')]
 #[Title('Tagihan')]
 class Invoices extends Component
 {
-    use Toasts, WithPagination;
-
-    #[Url(except: '')]
-    public string $search = '';
-
-    #[Url(except: 'outstanding')]
-    public string $status = 'outstanding';
-
-    #[Url(as: 'jenis', except: '')]
-    public string $feeType = '';
+    use Toasts, WithDataTable;
 
     // Form tagihan baru
     public bool $showForm = false;
+
     public array $form = [];
 
     // Form pembayaran langsung
     public bool $showPay = false;
-    public ?int $payInvoiceId = null;
-    public array $pay = [];
 
-    public function updated($prop): void
-    {
-        if (in_array($prop, ['search', 'status', 'feeType'])) {
-            $this->resetPage();
-        }
-    }
+    public ?int $payInvoiceId = null;
+
+    public array $pay = [];
 
     public function create(): void
     {
-        Gate::authorize('kelola-keuangan');
+        Gate::authorize('tagihan.kelola');
         $this->resetValidation();
         $fee = FeeType::where('is_active', true)->first();
         $this->form = ['target' => 'group', 'class_group_id' => '', 'student_id' => '', 'fee_type_id' => $fee?->id, 'title' => $fee?->name ?? '',
@@ -67,7 +57,7 @@ class Invoices extends Component
 
     public function save(): void
     {
-        Gate::authorize('kelola-keuangan');
+        Gate::authorize('tagihan.kelola');
         $this->validate([
             'form.target' => 'required|in:all,group,student',
             'form.class_group_id' => 'required_if:form.target,group|nullable|exists:class_groups,id',
@@ -98,7 +88,7 @@ class Invoices extends Component
 
     public function openPay(int $id): void
     {
-        Gate::authorize('kelola-keuangan');
+        Gate::authorize('tagihan.kelola');
         $inv = Invoice::findOrFail($id);
         $this->resetValidation();
         $this->payInvoiceId = $id;
@@ -108,7 +98,7 @@ class Invoices extends Component
 
     public function recordPayment(): void
     {
-        Gate::authorize('kelola-keuangan');
+        Gate::authorize('tagihan.kelola');
         $inv = Invoice::findOrFail($this->payInvoiceId);
         $this->validate([
             'pay.amount' => 'required|integer|min:1000|max:'.$inv->remaining,
@@ -124,24 +114,54 @@ class Invoices extends Component
 
     public function cancel(int $id): void
     {
-        Gate::authorize('kelola-keuangan');
+        Gate::authorize('tagihan.kelola');
         $inv = Invoice::findOrFail($id);
         abort_if($inv->paid_amount > 0, 422, 'Tagihan yang sudah dibayar tidak bisa dibatalkan.');
         $inv->update(['status' => 'cancelled']);
         $this->toast('Tagihan dibatalkan.');
     }
 
+    protected function baseQuery(): Builder
+    {
+        return Invoice::with(InvoicesCsv::WITH);
+    }
+
+    protected function filters(): array
+    {
+        return [
+            Filter::search('cari', ['number', 'title', 'student.name', 'registration.child_name'], 'Nama / nomor tagihan...'),
+            Filter::select('status', 'Status', ['outstanding' => 'Belum lunas', 'overdue' => 'Lewat jatuh tempo', 'paid' => 'Lunas', 'cancelled' => 'Dibatalkan'],
+                fn (Builder $q, string $status) => match ($status) {
+                    'outstanding' => $q->outstanding(),
+                    'overdue' => $q->outstanding()->whereDate('due_date', '<', today()),
+                    default => $q->where('status', $status),
+                })->default('outstanding'),
+            Filter::relation('jenis', 'Jenis biaya', 'fee_type_id', fn () => FeeType::orderBy('name')->pluck('name', 'id')),
+            Filter::select('kelompok', 'Kelompok', fn () => ClassGroup::where('is_active', true)->orderBy('age_min')->pluck('name', 'id'),
+                fn (Builder $q, string $group) => $q->whereHas('student', fn ($s) => $s->where('class_group_id', $group))),
+            Filter::dateRange('jatuh_tempo', 'Jatuh tempo', 'due_date'),
+            Filter::numberRange('nominal', 'Nominal', 'amount'),
+        ];
+    }
+
+    protected function sortable(): array
+    {
+        return ['created_at' => 'Terbaru dibuat', 'due_date' => 'Jatuh tempo', 'amount' => 'Nominal', 'number' => 'Nomor'];
+    }
+
+    protected function csvExport(): ?array
+    {
+        return [
+            'name' => 'tagihan',
+            'permission' => 'tagihan.ekspor',
+            'headers' => InvoicesCsv::headers(),
+            'rows' => fn () => $this->tableQuery()->lazy()->map(InvoicesCsv::row(...)),
+        ];
+    }
+
     public function render()
     {
-        $invoices = Invoice::with(['student.classGroup', 'registration', 'feeType'])
-            ->when($this->search, fn ($q) => $q->where(fn ($q) => $q->where('number', 'like', "%{$this->search}%")
-                ->orWhereHas('student', fn ($s) => $s->where('name', 'like', "%{$this->search}%"))
-                ->orWhereHas('registration', fn ($s) => $s->where('child_name', 'like', "%{$this->search}%"))))
-            ->when($this->status === 'outstanding', fn ($q) => $q->outstanding())
-            ->when($this->status === 'overdue', fn ($q) => $q->outstanding()->whereDate('due_date', '<', today()))
-            ->when(in_array($this->status, ['paid', 'cancelled']), fn ($q) => $q->where('status', $this->status))
-            ->when($this->feeType, fn ($q) => $q->where('fee_type_id', $this->feeType))
-            ->latest()->paginate(20);
+        $invoices = $this->rows();
 
         $outstanding = Invoice::outstanding();
 
@@ -153,9 +173,9 @@ class Invoices extends Component
             'totals' => [
                 'outstanding' => (clone $outstanding)->selectRaw('sum(amount - discount - paid_amount) as t')->value('t') ?? 0,
                 'overdue' => (clone $outstanding)->whereDate('due_date', '<', today())->count(),
-                'paidThisMonth' => \App\Models\Payment::where('status', 'verified')->whereMonth('paid_at', now()->month)->whereYear('paid_at', now()->year)->sum('amount'),
+                'paidThisMonth' => Payment::where('status', 'verified')->whereMonth('paid_at', now()->month)->whereYear('paid_at', now()->year)->sum('amount'),
             ],
-            'canManage' => auth()->user()->can('kelola-keuangan'),
+            'canManage' => auth()->user()->can('tagihan.kelola'),
         ]);
     }
 }

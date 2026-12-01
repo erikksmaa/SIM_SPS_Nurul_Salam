@@ -3,13 +3,16 @@
 namespace App\Livewire\Staff;
 
 use App\Livewire\Concerns\Toasts;
+use App\Livewire\Concerns\WithDataTable;
 use App\Models\ActivityLog;
 use App\Models\StaffAttendance;
 use App\Models\StaffLeave;
 use App\Models\User;
 use App\Services\StaffAttendanceService;
 use App\Support\Notifier;
+use App\Support\Table\Filter;
 use App\Support\WorkCalendar;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -21,7 +24,7 @@ use Livewire\WithFileUploads;
 #[Title('Izin & Cuti Pegawai')]
 class Leaves extends Component
 {
-    use Toasts, WithFileUploads;
+    use Toasts, WithDataTable, WithFileUploads;
 
     public bool $showForm = false;
 
@@ -64,7 +67,7 @@ class Leaves extends Component
 
     public function decide(int $id, string $decision): void
     {
-        Gate::authorize('setujui');
+        Gate::authorize('izin_cuti.setujui');
         $leave = StaffLeave::with('user')->findOrFail($id);
 
         // Pengaju tidak boleh menyetujui pengajuannya sendiri
@@ -94,15 +97,40 @@ class Leaves extends Component
         $this->toast('Keputusan disimpan.');
     }
 
+    /** Pengelola izin melihat semua pengajuan; pegawai lain hanya pengajuannya sendiri. */
+    protected function baseQuery(): Builder
+    {
+        $user = auth()->user();
+
+        return StaffLeave::with(['user', 'substitute', 'approver'])
+            ->when(! $user->can('izin_cuti.kelola'), fn ($q) => $q->where('user_id', $user->id));
+    }
+
+    protected function filters(): array
+    {
+        return array_values(array_filter([
+            Filter::select('status', 'Status', collect(StaffLeave::STATUSES)->map(fn ($status) => $status[0])),
+            Filter::select('jenis', 'Jenis', StaffLeave::TYPES, 'type'),
+            auth()->user()->can('izin_cuti.kelola')
+                ? Filter::relation('pegawai', 'Pegawai', 'user_id', fn () => User::staff()->orderBy('name')->pluck('name', 'id'))
+                : null,
+            Filter::dateRange('tanggal', 'Tanggal izin', 'start_date'),
+        ]));
+    }
+
+    protected function sortable(): array
+    {
+        return ['created_at' => 'Tanggal pengajuan', 'start_date' => 'Tanggal mulai'];
+    }
+
     public function render()
     {
         $user = auth()->user();
-        $canSeeAll = $user->hasRole('kepsek', 'tu');
+        $canSeeAll = $user->can('izin_cuti.kelola');
 
         return view('livewire.staff.leaves', [
-            'mine' => StaffLeave::where('user_id', $user->id)->latest()->take(20)->get(),
-            'pending' => $canSeeAll ? StaffLeave::with('user')->where('status', 'pending')->latest()->get() : collect(),
-            'recent' => $canSeeAll ? StaffLeave::with(['user', 'substitute', 'approver'])->where('status', '!=', 'pending')->latest('approved_at')->take(15)->get() : collect(),
+            'leaves' => $this->rows(),
+            'pending' => $canSeeAll ? StaffLeave::with('user')->where('status', 'pending')->oldest()->get() : collect(),
             'teachers' => User::role('guru')->where('is_active', true)->pluck('name', 'id'),
             'canSeeAll' => $canSeeAll,
         ]);

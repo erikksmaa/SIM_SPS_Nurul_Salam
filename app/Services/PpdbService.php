@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AcademicYear;
 use App\Models\ActivityLog;
 use App\Models\FeeType;
 use App\Models\Guardian;
@@ -9,7 +10,6 @@ use App\Models\Invoice;
 use App\Models\PpdbRegistration;
 use App\Models\Student;
 use App\Models\StudentGroupHistory;
-use App\Models\AcademicYear;
 use App\Models\User;
 use App\Support\Notifier;
 use App\Support\Numbering;
@@ -132,10 +132,10 @@ class PpdbService
                     'name' => $reg->mother_name ?: ($reg->father_name ?: 'Wali '.$reg->child_name),
                     'email' => $reg->contact_email,
                     'phone' => $reg->contact_phone,
-                    'role' => 'wali',
                     'password' => Hash::make($password),
                     'is_active' => true,
                 ]);
+                $user->assignRole('wali');
             }
 
             // Kasus saudara kandung: akun wali sudah ada → pakai data ayah/ibu yang sudah tercatat

@@ -10,10 +10,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    use HasFactory, LogsActivity, Notifiable;
+    use HasFactory, HasRoles, LogsActivity, Notifiable;
 
     public const ROLES = [
         'admin' => 'Administrator',
@@ -24,11 +25,11 @@ class User extends Authenticatable
         'wali' => 'Orang Tua / Wali',
     ];
 
-    /** Role yang termasuk pegawai sekolah */
+    /** Peran bawaan yang termasuk pegawai sekolah (peran custom buatan admin juga dihitung pegawai) */
     public const STAFF_ROLES = ['admin', 'kepsek', 'guru', 'tu', 'bendahara'];
 
     protected $fillable = [
-        'name', 'email', 'email_verified_at', 'password', 'role', 'phone', 'avatar', 'is_active', 'last_login_at', 'work_schedule_id',
+        'name', 'email', 'email_verified_at', 'password', 'phone', 'avatar', 'is_active', 'last_login_at', 'work_schedule_id',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -43,26 +44,48 @@ class User extends Authenticatable
         ];
     }
 
-    // ---------------------------------------------------------------- Role
+    // ---------------------------------------------------------------- Peran
+    // Hak akses fitur memakai izin (`$user->can('modul.aksi')`, lihat config/hak_akses.php).
+    // Pengecekan peran di bawah hanya untuk aturan yang sengaja dikunci di kode:
+    // pembatasan data guru/wali dan pemisahan portal orang tua.
 
-    public function hasRole(string ...$roles): bool
-    {
-        return in_array($this->role, $roles, true);
-    }
-
+    /** Pegawai: punya peran apa pun selain peran portal orang tua. */
     public function isStaff(): bool
     {
-        return in_array($this->role, self::STAFF_ROLES, true);
+        return $this->roles->contains(fn ($role) => $role->name !== 'wali');
     }
 
     public function isParent(): bool
     {
-        return $this->role === 'wali';
+        return $this->hasRole('wali');
+    }
+
+    /**
+     * Guru yang datanya dibatasi ke kelompok yang diampu. Peran pimpinan/administrasi bawaan
+     * membuka akses semua kelompok; peran custom tidak.
+     */
+    public function isLimitedToTaughtGroups(): bool
+    {
+        return $this->hasRole('guru') && ! $this->hasAnyRole('admin', 'kepsek', 'tu', 'bendahara');
+    }
+
+    /** Peran utama (untuk dashboard & label): peran pertama menurut config hak_akses.urutan_peran_utama. */
+    public function primaryRole(): ?string
+    {
+        $names = $this->roles->pluck('name');
+        $priority = array_flip(config('hak_akses.urutan_peran_utama'));
+
+        return $names->sortBy(fn (string $name) => $priority[$name] ?? count($priority))->first();
     }
 
     public function getRoleLabelAttribute(): string
     {
-        return self::ROLES[$this->role] ?? $this->role;
+        $priority = array_flip(config('hak_akses.urutan_peran_utama'));
+
+        return $this->roles
+            ->sortBy(fn ($role) => $priority[$role->name] ?? count($priority))
+            ->map(fn ($role) => $role->label ?: (self::ROLES[$role->name] ?? $role->name))
+            ->implode(', ') ?: '-';
     }
 
     public function getAvatarUrlAttribute(): ?string
@@ -126,19 +149,14 @@ class User extends Authenticatable
         return $this->hasOne(StaffQrCard::class)->whereNull('revoked_at')->latestOfMany('issued_at');
     }
 
-    /** Pegawai yang wajib presensi (admin tidak ikut rekap presensi) */
+    /** Pegawai yang wajib presensi: punya peran pegawai selain admin (admin tidak ikut rekap presensi) */
     public function scopeAttendanceRequired($query)
     {
-        return $query->whereIn('role', array_diff(self::STAFF_ROLES, ['admin']))->where('is_active', true);
+        return $query->whereHas('roles', fn ($q) => $q->whereNotIn('name', ['admin', 'wali']))->where('is_active', true);
     }
 
     public function scopeStaff($query)
     {
-        return $query->whereIn('role', self::STAFF_ROLES);
-    }
-
-    public function scopeRole($query, string ...$roles)
-    {
-        return $query->whereIn('role', $roles);
+        return $query->whereHas('roles', fn ($q) => $q->where('name', '!=', 'wali'));
     }
 }

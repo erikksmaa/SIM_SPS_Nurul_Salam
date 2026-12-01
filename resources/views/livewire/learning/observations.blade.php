@@ -10,7 +10,7 @@
                 @foreach ($students as $s)
                     @php $n = $coverage[$s->id] ?? 0; @endphp
                     <li>
-                        <button type="button" wire:click="$set('student', '{{ $student == $s->id ? '' : $s->id }}')" @class(['flex w-full items-center gap-3 px-5 py-2.5 text-left text-sm hover:bg-slate-50', 'bg-brand-50' => $student == $s->id])>
+                        <button type="button" wire:click="$set('filter.anak', '{{ $table->state['anak'] == $s->id ? '' : $s->id }}')" @class(['flex w-full items-center gap-3 px-5 py-2.5 text-left text-sm hover:bg-slate-50', 'bg-brand-50' => $table->state['anak'] == $s->id])>
                             <span class="min-w-0 flex-1 truncate font-medium">{{ $s->nickname ?: $s->name }}</span>
                             <span class="flex gap-0.5">@for ($i = 0; $i < count($aspects); $i++)<span @class(['size-2 rounded-full', 'bg-brand-500' => $i < $n, 'bg-slate-200' => $i >= $n])></span>@endfor</span>
                         </button>
@@ -21,11 +21,15 @@
 
         <div>
             <div class="mb-4 flex flex-wrap gap-2">
-                <button type="button" wire:click="$set('aspect', '')" @class(['rounded-full px-3.5 py-1.5 text-sm font-semibold', 'bg-brand-700 text-white' => $aspect === '', 'bg-white ring-1 ring-slate-200' => $aspect !== ''])>Semua aspek</button>
+                <button type="button" wire:click="$set('filter.aspek', '')" @class(['rounded-full px-3.5 py-1.5 text-sm font-semibold', 'bg-brand-700 text-white' => $table->state['aspek'] === '', 'bg-white ring-1 ring-slate-200' => $table->state['aspek'] !== ''])>Semua aspek</button>
                 @foreach ($aspects as $a)
-                    <button type="button" wire:click="$set('aspect', '{{ $a->id }}')" @class(['rounded-full px-3.5 py-1.5 text-sm font-semibold', 'bg-brand-700 text-white' => $aspect == $a->id, 'bg-white ring-1 ring-slate-200' => $aspect != $a->id])>{{ $a->code }}</button>
+                    <button type="button" wire:click="$set('filter.aspek', '{{ $a->id }}')" @class(['rounded-full px-3.5 py-1.5 text-sm font-semibold', 'bg-brand-700 text-white' => $table->state['aspek'] == $a->id, 'bg-white ring-1 ring-slate-200' => $table->state['aspek'] != $a->id])>{{ $a->code }}</button>
                 @endforeach
             </div>
+
+            <x-card :padding="false" class="mb-4">
+                <x-table.toolbar :table="$table" sort-menu :bordered="false" />
+            </x-card>
 
             <div class="space-y-3">
                 @forelse ($observations as $o)
@@ -46,10 +50,10 @@
                         @endif
                     </div>
                 @empty
-                    <x-card><x-empty icon="sparkles" title="Belum ada observasi" text="Observasi menjadi bahan utama draf laporan perkembangan semester." /></x-card>
+                    <x-card><x-table.empty :table="$table" :row="false" icon="sparkles" title="Belum ada observasi" text="Observasi menjadi bahan utama draf laporan perkembangan semester." /></x-card>
                 @endforelse
             </div>
-            <div class="mt-5">{{ $observations->links() }}</div>
+            @if ($observations->total())<x-card :padding="false" class="mt-5"><x-table.footer :rows="$observations" :bordered="false" /></x-card>@endif
         </div>
     </div>
 
@@ -84,7 +88,7 @@
                 </div>
             </div>
             <x-textarea label="Catatan observasi" wire:model="form.note" rows="3" placeholder="Tuliskan perilaku yang teramati secara objektif" class="sm:col-span-2" />
-            <x-file-input label="Foto hasil karya / bukti (opsional)" wire:model="photo" accept="image/*" class="sm:col-span-2" :preview="$photo?->temporaryUrl()" />
+            <x-file-input label="Foto hasil karya / bukti (opsional)" wire:model="photo" accept="image/jpeg,image/png,image/webp" hint="JPG, PNG atau WebP, maks. 4 MB" class="sm:col-span-2" :file="$photo" />
             <x-checkbox wire:model="form.in_portfolio" label="Masukkan ke portofolio digital anak" class="sm:col-span-2" />
         </form>
         <x-slot:footer><x-button variant="secondary" x-on:click="open = false">Batal</x-button><x-button type="submit" form="obs-form" wire:target="save,photo">Simpan</x-button></x-slot:footer>

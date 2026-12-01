@@ -1,6 +1,6 @@
 <div>
-    <h1 class="font-display text-3xl font-semibold text-tinta">Assalamu'alaikum</h1>
-    <p class="mt-2 text-slate-500">Masuk untuk guru, staf, dan orang tua.</p>
+    <h1 class="text-center font-display text-2xl font-semibold text-tinta">Assalamu'alaikum</h1>
+    <p class="mt-2 text-center text-sm text-slate-500">Masuk untuk guru, staf, dan orang tua.</p>
 
     @if (session('error'))<x-alert type="danger" class="mt-6">{{ session('error') }}</x-alert>@endif
     @if (session('status'))<x-alert type="success" class="mt-6">{{ session('status') }}</x-alert>@endif

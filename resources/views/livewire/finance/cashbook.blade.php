@@ -1,7 +1,6 @@
 <div>
     <x-page-header title="Kas & transaksi" :subtitle="'Periode '.tanggal($month.'-01', 'F Y').($closedUntil ? ' · Pembukuan ditutup s.d. '.tanggal($closedUntil, 'd M Y') : '')">
         <x-input type="month" wire:model.live="month" class="w-44" />
-        <x-button variant="secondary" icon="file-down" href="{{ route('exports.download', ['type' => 'cash', 'bulan' => $month]) }}">CSV</x-button>
         @if ($canManage)
             <x-button variant="secondary" icon="lock" wire:click="closeMonth" wire:confirm="Tutup pembukuan bulan ini? Transaksi pada periode ini tidak bisa ditambah lagi.">Tutup buku</x-button>
             <x-button variant="secondary" icon="plus" wire:click="create('in')">Pemasukan</x-button>
@@ -34,10 +33,23 @@
         </x-card>
     </div>
 
-    <x-card title="Buku kas" :padding="false">
+    <x-card title="Buku kas" :subtitle="$showBalance ? null : 'Saldo berjalan hanya tampil saat tanpa filter dan urut tanggal naik.'" :padding="false">
+        <x-table.toolbar :table="$table" sort-menu>
+            @can('kas.ekspor')
+                <x-button variant="secondary" icon="file-down" wire:click="export">Ekspor CSV</x-button>
+            @endcan
+        </x-table.toolbar>
         <div class="table-wrap">
             <table class="table">
-                <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th>Akun</th><th class="text-right">Masuk</th><th class="text-right">Keluar</th><th class="text-right">Saldo</th></tr></thead>
+                <thead>
+                    <tr>
+                        <x-table.th-sort :table="$table" column="date">Tanggal</x-table.th-sort>
+                        <th>Keterangan</th><th>Kategori</th><th>Akun</th>
+                        <th class="text-right">Masuk</th>
+                        <th class="text-right">Keluar</th>
+                        @if ($showBalance)<th class="text-right">Saldo</th>@endif
+                    </tr>
+                </thead>
                 <tbody>
                     @forelse ($transactions as $t)
                         <tr>
@@ -47,14 +59,15 @@
                             <td class="text-sm text-slate-500">{{ $t->account }}</td>
                             <td class="text-right text-emerald-700">{{ $t->type === 'in' ? rupiah($t->amount, false) : '' }}</td>
                             <td class="text-right text-rose-600">{{ $t->type === 'out' ? rupiah($t->amount, false) : '' }}</td>
-                            <td class="text-right font-semibold">{{ rupiah($t->balance, false) }}</td>
+                            @if ($showBalance)<td class="text-right font-semibold">{{ rupiah($t->balance, false) }}</td>@endif
                         </tr>
                     @empty
-                        <tr><td colspan="7"><x-empty icon="wallet" title="Belum ada transaksi bulan ini" /></td></tr>
+                        <x-table.empty :table="$table" colspan="7" icon="wallet" title="Belum ada transaksi bulan ini" />
                     @endforelse
                 </tbody>
             </table>
         </div>
+        <x-table.footer :rows="$transactions" />
     </x-card>
 
     <x-modal wire:model="showForm" :title="($form['type'] ?? '') === 'in' ? 'Catat pemasukan' : 'Catat pengeluaran'">

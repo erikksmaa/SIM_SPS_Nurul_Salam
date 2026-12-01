@@ -47,7 +47,7 @@ class Budgets extends Component
 
     public function createBudget(): void
     {
-        Gate::authorize('kelola-keuangan');
+        Gate::authorize('anggaran.kelola');
         $this->resetValidation();
         // Tahun anggaran mengikuti tahun ajaran: 1 Juli – 30 Juni
         $start = today()->month >= 7 ? today()->setDate(today()->year, 7, 1) : today()->setDate(today()->year - 1, 7, 1);
@@ -62,7 +62,7 @@ class Budgets extends Component
 
     public function saveBudget(): void
     {
-        Gate::authorize('kelola-keuangan');
+        Gate::authorize('anggaran.kelola');
         $data = $this->validate([
             'budgetForm.name' => 'required|string|max:255',
             'budgetForm.period_start' => 'required|date',
@@ -86,7 +86,7 @@ class Budgets extends Component
 
     public function createItem(string $type = 'out'): void
     {
-        Gate::authorize('kelola-keuangan');
+        Gate::authorize('anggaran.kelola');
         $this->ensureDraft();
         $this->resetValidation();
         $this->editingItemId = null;
@@ -96,7 +96,7 @@ class Budgets extends Component
 
     public function editItem(int $id): void
     {
-        Gate::authorize('kelola-keuangan');
+        Gate::authorize('anggaran.kelola');
         $this->ensureDraft();
         $item = BudgetItem::where('budget_id', $this->budgetId)->findOrFail($id);
         $this->resetValidation();
@@ -107,7 +107,7 @@ class Budgets extends Component
 
     public function saveItem(): void
     {
-        Gate::authorize('kelola-keuangan');
+        Gate::authorize('anggaran.kelola');
         $this->ensureDraft();
         $categories = ($this->itemForm['type'] ?? 'out') === 'in' ? CashTransaction::CATEGORIES_IN : CashTransaction::CATEGORIES_OUT;
 
@@ -128,7 +128,7 @@ class Budgets extends Component
 
     public function deleteItem(int $id): void
     {
-        Gate::authorize('kelola-keuangan');
+        Gate::authorize('anggaran.kelola');
         $this->ensureDraft();
         BudgetItem::where('budget_id', $this->budgetId)->findOrFail($id)->delete();
         $this->showItemForm = false;
@@ -137,7 +137,7 @@ class Budgets extends Component
 
     public function submit(): void
     {
-        Gate::authorize('kelola-keuangan');
+        Gate::authorize('anggaran.kelola');
         $budget = $this->ensureDraft();
         abort_if($budget->items->isEmpty(), 422, 'Tambahkan pos anggaran terlebih dahulu.');
 
@@ -148,9 +148,10 @@ class Budgets extends Component
 
     public function decide(string $decision): void
     {
-        Gate::authorize('setujui');
+        Gate::authorize('anggaran.setujui');
         $budget = $this->budget();
         abort_unless($budget && $budget->status === 'submitted' && in_array($decision, ['approved', 'draft'], true), 422);
+        abort_if($budget->created_by === auth()->id(), 403, 'Pengaju tidak dapat mengesahkan anggarannya sendiri.');
 
         $budget->update($decision === 'approved'
             ? ['status' => 'approved', 'approved_by' => auth()->id(), 'approved_at' => now()]
@@ -187,8 +188,8 @@ class Budgets extends Component
                 'actualOut' => $rows->where('type', 'out')->sum('actual'),
             ],
             'elapsed' => $elapsed,
-            'canManage' => auth()->user()->can('kelola-keuangan'),
-            'canApprove' => auth()->user()->can('setujui'),
+            'canManage' => auth()->user()->can('anggaran.kelola'),
+            'canApprove' => auth()->user()->can('anggaran.setujui'),
         ]);
     }
 }

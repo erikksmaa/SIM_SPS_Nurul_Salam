@@ -22,7 +22,7 @@ class PageController extends Controller
     {
         $stats = Cache::remember('public.stats', now()->addHour(), fn () => [
             'students' => Student::active()->count(),
-            'teachers' => Employee::whereHas('user', fn ($q) => $q->where('role', 'guru')->where('is_active', true))->count(),
+            'teachers' => Employee::whereHas('user', fn ($q) => $q->role('guru')->where('is_active', true))->count(),
             'groups' => ClassGroup::where('is_active', true)->count(),
         ]);
 
@@ -39,9 +39,9 @@ class PageController extends Controller
     public function about()
     {
         $teachers = Employee::with('user')
-            ->whereHas('user', fn ($q) => $q->whereIn('role', ['kepsek', 'guru'])->where('is_active', true))
+            ->whereHas('user', fn ($q) => $q->role(['kepsek', 'guru'])->where('is_active', true))
             ->get()
-            ->sortBy(fn ($e) => $e->user->role === 'kepsek' ? 0 : 1);
+            ->sortBy(fn ($e) => $e->user->hasRole('kepsek') ? 0 : 1);
 
         return view('public.about', compact('teachers'));
     }

@@ -1,6 +1,5 @@
 <div x-on:open-receipt.window="window.open($event.detail.url, '_blank')">
     <x-page-header title="Tagihan" subtitle="Tagihan SPP terbit otomatis setiap tanggal 1. Tagihan lain dapat dibuat per anak, per kelompok, atau massal.">
-        <x-button variant="secondary" icon="file-down" href="{{ route('exports.download', ['type' => 'invoices', 'status' => $status]) }}">Ekspor CSV</x-button>
         @if ($canManage)<x-button icon="plus" wire:click="create">Buat tagihan</x-button>@endif
     </x-page-header>
 
@@ -11,14 +10,22 @@
     </div>
 
     <x-card :padding="false">
-        <x-slot:actions>
-            <x-select wire:model.live="status" :options="['outstanding' => 'Belum lunas', 'overdue' => 'Lewat jatuh tempo', 'paid' => 'Lunas', 'cancelled' => 'Dibatalkan', '' => 'Semua']" class="w-44" />
-            <x-select wire:model.live="feeType" :options="$feeTypes" placeholder="Semua jenis" class="w-44" />
-            <x-search wire:model.live.debounce.400ms="search" placeholder="Nama / nomor..." class="w-56" />
-        </x-slot:actions>
+        <x-table.toolbar :table="$table">
+            @can('tagihan.ekspor')
+                <x-button variant="secondary" icon="file-down" wire:click="export">Ekspor CSV</x-button>
+            @endcan
+        </x-table.toolbar>
         <div class="table-wrap">
             <table class="table">
-                <thead><tr><th>Tagihan</th><th>Anak</th><th>Jatuh tempo</th><th class="text-right">Total</th><th class="text-right">Sisa</th><th>Status</th><th></th></tr></thead>
+                <thead>
+                    <tr>
+                        <x-table.th-sort :table="$table" column="number">Tagihan</x-table.th-sort>
+                        <th>Anak</th>
+                        <x-table.th-sort :table="$table" column="due_date">Jatuh tempo</x-table.th-sort>
+                        <x-table.th-sort :table="$table" column="amount" class="text-right">Total</x-table.th-sort>
+                        <th class="text-right">Sisa</th><th>Status</th><th></th>
+                    </tr>
+                </thead>
                 <tbody>
                     @forelse ($invoices as $inv)
                         <tr wire:key="inv-{{ $inv->id }}">
@@ -38,12 +45,12 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7"><x-empty icon="receipt" title="Tidak ada tagihan" text="Ubah filter untuk melihat tagihan lain." /></td></tr>
+                        <x-table.empty :table="$table" colspan="7" icon="receipt" title="Belum ada tagihan" />
                     @endforelse
                 </tbody>
             </table>
         </div>
-        <div class="px-5 py-4">{{ $invoices->links() }}</div>
+        <x-table.footer :rows="$invoices" />
     </x-card>
 
     <x-modal wire:model="showForm" title="Buat tagihan" max-width="max-w-2xl">

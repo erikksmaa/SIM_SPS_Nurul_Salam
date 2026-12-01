@@ -36,14 +36,14 @@ class RegistrationShow extends Component
 
     public function setDocumentStatus(int $docId, string $status): void
     {
-        Gate::authorize('kelola-ppdb');
+        Gate::authorize('ppdb.kelola');
         $this->registration->documents()->whereKey($docId)->update(['status' => $status]);
     }
 
     public function verify(): void
     {
         $service = app(PpdbService::class);
-        Gate::authorize('kelola-ppdb');
+        Gate::authorize('ppdb.kelola');
         $this->validate(['interviewAt' => 'nullable|date|after:now'], [], ['interviewAt' => 'jadwal observasi']);
         $service->verify($this->registration, $this->interviewAt ?: null);
         $this->toast('Pendaftar diverifikasi dan diteruskan ke kepala sekolah.');
@@ -52,7 +52,7 @@ class RegistrationShow extends Component
     public function requestRevision(): void
     {
         $service = app(PpdbService::class);
-        Gate::authorize('kelola-ppdb');
+        Gate::authorize('ppdb.kelola');
         $this->validate(['revisionNote' => 'required|string|min:5|max:500'], [], ['revisionNote' => 'catatan perbaikan']);
         $service->requestRevision($this->registration, $this->revisionNote);
         $this->revisionNote = '';
@@ -62,7 +62,7 @@ class RegistrationShow extends Component
     public function decide(string $decision): void
     {
         $service = app(PpdbService::class);
-        Gate::authorize('putuskan-ppdb');
+        Gate::authorize('ppdb.setujui');
         abort_unless(in_array($decision, ['accepted', 'waitlisted', 'rejected'], true), 422);
         abort_unless(in_array($this->registration->status, ['verified', 'interview', 'waitlisted'], true), 422);
 
@@ -78,7 +78,7 @@ class RegistrationShow extends Component
 
     public function markReenrolled(): void
     {
-        Gate::authorize('kelola-ppdb');
+        Gate::authorize('ppdb.kelola');
         abort_unless($this->registration->status === 'accepted', 422);
         $this->registration->update(['status' => 'reenrolled']);
         $this->toast('Ditandai sudah daftar ulang.');
@@ -87,7 +87,7 @@ class RegistrationShow extends Component
     public function convert(): void
     {
         $service = app(PpdbService::class);
-        Gate::authorize('kelola-ppdb');
+        Gate::authorize('ppdb.kelola');
         abort_unless(in_array($this->registration->status, ['accepted', 'reenrolled'], true), 422);
         $this->validate(['classGroupId' => 'required|exists:class_groups,id'], [], ['classGroupId' => 'kelompok']);
 

@@ -1,9 +1,9 @@
 <div>
     <x-page-header title="Kelompok belajar" subtitle="Kapasitas, guru pengampu, dan rasio guru : anak.">
-        @can('kelola-kelompok')<x-button icon="plus" wire:click="create">Kelompok baru</x-button>@endcan
+        @can('kelompok.kelola')<x-button icon="plus" wire:click="create">Kelompok baru</x-button>@endcan
     </x-page-header>
 
-    @if ($unassigned && auth()->user()->can('kelola-kelompok'))
+    @if ($unassigned && auth()->user()->can('kelompok.kelola'))
         <x-alert type="warning" class="mb-6">{{ $unassigned }} peserta didik aktif belum ditempatkan di kelompok. Buka salah satu kelompok lalu pilih <strong>Tambah anak</strong>.</x-alert>
     @endif
 
@@ -19,7 +19,7 @@
                             <a href="{{ route('groups.show', $group) }}" wire:navigate class="font-display text-xl font-semibold hover:text-brand-700">{{ $group->name }}</a>
                             <p class="text-sm text-slate-500">{{ $group->program }} · {{ $group->age_range }} · {{ $group->room ?? 'Ruang belum diatur' }}</p>
                         </div>
-                        @can('kelola-kelompok')<button type="button" class="btn-icon" wire:click="edit({{ $group->id }})" aria-label="Ubah"><x-icon name="pencil" class="size-4" /></button>@endcan
+                        @can('kelompok.kelola')<button type="button" class="btn-icon" wire:click="edit({{ $group->id }})" aria-label="Ubah"><x-icon name="pencil" class="size-4" /></button>@endcan
                     </div>
 
                     <div class="mt-5">

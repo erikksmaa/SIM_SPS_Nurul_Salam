@@ -22,6 +22,7 @@ Panduan ini membawa Anda dari folder kosong sampai aplikasi berjalan, lalu sampa
 12. Cakupan modul: Fase 1, Fase 2 & roadmap
 13. Mengatasi masalah umum
 14. Cadangan & pemulihan data
+15. Presensi pegawai dengan QR
 
 ---
 
@@ -63,7 +64,7 @@ Perintah ini mengunduh Laravel versi terbaru (13.x) beserta Vite dan Tailwind CS
 ```bash
 composer require livewire/livewire:^4.0
 npm install
-npm install chart.js @fontsource-variable/plus-jakarta-sans @fontsource-variable/fredoka
+npm install chart.js @fontsource-variable/plus-jakarta-sans @fontsource-variable/fredoka qrcode qr-scanner
 ```
 
 | Paket | Fungsi |
@@ -72,6 +73,8 @@ npm install chart.js @fontsource-variable/plus-jakarta-sans @fontsource-variable
 | `chart.js` | Grafik pertumbuhan anak, tren kehadiran, arus kas |
 | `@fontsource-variable/plus-jakarta-sans` | Huruf isi & antarmuka (karya desainer Indonesia) |
 | `@fontsource-variable/fredoka` | Huruf judul yang bulat dan ramah anak |
+| `qrcode` | Membuat gambar QR di layar kios presensi & kartu QR pegawai (di browser) |
+| `qr-scanner` | Pemindai QR lewat kamera (halaman pindai pegawai & mode “Pindai kartu” di kios) |
 
 Tidak ada paket berbayar. Font dipasang lokal (tidak bergantung CDN), jadi website tetap rapi meski koneksi internet sekolah lambat.
 
@@ -83,7 +86,7 @@ Ekstrak `sps-nurul-salam-kode.zip` lalu **salin seluruh isinya ke folder proyek*
 
 ```
 app/                 → Model, Livewire, Controller, Service, Middleware, helper
-bootstrap/app.php    → Mendaftarkan middleware role & active (MENIMPA bawaan)
+bootstrap/app.php    → Mendaftarkan middleware permission, role, staff & active (MENIMPA bawaan)
 database/migrations  → 6 file migrasi baru: 5 Fase 1 + 1 Fase 2 (file bawaan Laravel tetap dipakai)
 database/seeders     → Data inti + data demo (MENIMPA DatabaseSeeder)
 lang/id              → Pesan validasi Bahasa Indonesia
@@ -165,10 +168,29 @@ php artisan migrate
 php artisan optimize:clear
 ```
 
+**Menambah fitur Presensi Pegawai QR ke instalasi yang sudah berjalan?** Data lama tetap aman (3 tabel baru + kolom tambahan di `staff_attendances` dan `users`):
+
+```bash
+npm install                 # memasang paket qrcode & qr-scanner
+npm run build
+php artisan migrate         # jadwal kerja default (Sen–Sab, 07.15, pulang 11.30) dibuat otomatis
+php artisan optimize:clear
+php artisan db:seed --class=StaffAttendanceDemoSeeder   # opsional, HANYA di komputer uji: kios, kartu & presensi contoh
+```
+
 Ingin mengulang dari awal (hapus semua data)?
 
 ```bash
 php artisan migrate:fresh --seed
+```
+
+### Menjalankan tes otomatis
+
+Tes memakai database MySQL terpisah `sps_nurul_salam_test` (diatur di `phpunit.xml`) agar data pengembangan tidak terhapus. Buat sekali saja, lalu jalankan tes:
+
+```bash
+mysql -u root -e "CREATE DATABASE sps_nurul_salam_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+php artisan test
 ```
 
 ---
@@ -179,9 +201,9 @@ Kata sandi semua akun demo: **`password`** (tombol akun demo juga muncul di hala
 
 | Peran | Email | Yang bisa dicoba |
 |---|---|---|
-| Administrator | admin@sps.test | Pengguna & hak akses, pengaturan sekolah, audit, cadangan data |
+| Administrator | admin@sps.test | Pengguna (bisa lebih dari satu peran), **Peran & Hak Akses** (matriks izin), pengaturan sekolah, audit, cadangan data |
 | Kepala Sekolah | kepsek@sps.test | Pusat persetujuan, keputusan PPDB, pengesahan laporan, surat, RPPM/RPPH, RAPBS |
-| Guru | guru@sps.test (Kelompok A), guru3@sps.test (Kelompok Bermain) | Presensi, kegiatan, observasi, buku penghubung, laporan, RPPM/RPPH, pesan wali |
+| Guru | guru@sps.test (Kelompok A), guru3@sps.test (Kelompok Bermain) | Presensi, kegiatan, observasi, buku penghubung, laporan, RPPM/RPPH, pesan wali. guru3 juga berperan **Koordinator Kurikulum** (contoh peran custom & peran ganda): bisa meninjau RPPM/RPPH guru lain |
 | Tata Usaha | tu@sps.test | PPDB, data anak, kelompok, pegawai, website, surat, arsip, jadwal harian |
 | Bendahara | bendahara@sps.test | Tagihan, verifikasi pembayaran, kas, RAPBS |
 | Orang Tua | wali@sps.test | Portal wali — akun ini terhubung ke **dua anak** (Kelompok A & Kelompok Bermain) |
@@ -257,6 +279,22 @@ Kata sandi semua akun demo: **`password`** (tombol akun demo juga muncul di hala
 1. **admin@sps.test** → Cadangan Data → *Buat cadangan sekarang* → *Unduh* ZIP. Isinya `database.sql` dan folder `berkas/`.
 2. Lewat terminal: `php artisan sps:backup` (tambah `--tanpa-berkas` untuk database saja).
 
+### Skenario uji Presensi Pegawai QR (±15 menit)
+
+Butuh **HTTPS** agar kamera & lokasi di HP berfungsi — lihat bagian 15 untuk cara uji dari HP lewat tunnel. Tanpa HP, langkah 1–3 dan 6–8 tetap bisa dicoba di laptop.
+
+**M. Kios & presensi dari HP**
+1. **tu@sps.test** → Kepegawaian → **Kios Presensi** → *Kios baru* (mis. *Kios Ruang Guru*) → *Link aktivasi*.
+2. Buka link itu **di tablet/HP kios** (atau pindai QR link-nya) → *Aktifkan perangkat ini*. Layar penuh menampilkan jam, QR, dan hitung mundur; QR berganti tiap 30 detik.
+3. **tu@sps.test** → **Jam Kerja**: periksa jadwal default (Sen–Sab, masuk 07.15, toleransi 10 menit, pulang 11.30), buat jadwal khusus bila perlu lalu tetapkan ke pegawai.
+4. Di HP **guru@sps.test**: pindai QR kios dengan kamera bawaan → (login bila diminta, tanpa perlu memindai ulang) → *Presensi datang tercatat 07.12 — Tepat waktu* / *Terlambat 14 menit*. Layar kios menampilkan konfirmasi ±3 detik dan daftar 5 presensi terakhir.
+5. Pindai lagi sebelum jam pulang → muncul *Pulang lebih awal?* + alasan wajib. Pindai ketiga kalinya → *Presensi hari ini sudah lengkap*. Screenshot QR yang sudah lewat 1 menit → *QR sudah kedaluwarsa*.
+6. Pegawai tanpa smartphone: **tu@sps.test** → **Kartu QR Pegawai** → *Terbitkan* → *Cetak* (10 kartu per A4). Di kios tekan *Pindai kartu (tanpa HP)* lalu tunjukkan kartu ke kamera tablet. *Cabut* kartu → kartu itu ditolak.
+7. **kepsek@sps.test** → Dashboard: kartu *Pegawai hadir hari ini x/y*, daftar yang belum presensi & yang terlambat. → **Presensi Pegawai**: rekap bulanan dengan kolom terlambat (kali/menit), pulang cepat, tanpa pulang; klik sel → detail jam, metode, lokasi (peta), lalu *Koreksi / input manual* (alasan wajib, tercatat di Audit Aktivitas dan bertanda **M**). *Ekspor CSV* untuk arsip.
+8. **guru@sps.test** → **Presensi Saya**: status hari ini, riwayat & total bulan ini, unduh kartu QR pribadi.
+9. **admin@sps.test** → Pengaturan Sekolah → tab **Presensi pegawai**: wajib QR, durasi QR, geofence (*Nonaktif / Catat lokasi saja / Tolak jika di luar radius*) + koordinat sekolah (*Pakai lokasi saya sekarang*) + radius, rekap pagi ke kepsek.
+10. Tutup hari secara manual (biasanya otomatis pukul 23.00): `php artisan sps:tutup-presensi-pegawai --tanggal=2026-12-07` → pegawai tanpa presensi di hari kerja menjadi **A**.
+
 ---
 
 ## 8. Memahami struktur proyek
@@ -266,9 +304,10 @@ app/
 ├── Console/Commands/          Tugas otomatis: tagihan SPP bulanan, pengingat jatuh tempo, cadangan data
 ├── Http/
 │   ├── Controllers/           Halaman non-interaktif: website publik, cetak, ekspor, berkas privat
-│   └── Middleware/            EnsureRole (RBAC), EnsureUserIsActive
+│   └── Middleware/            EnsureStaff (khusus pegawai), EnsureUserIsActive
 ├── Livewire/                  Semua halaman interaktif, dikelompokkan per modul
-│   ├── Concerns/              Trait bersama: Toasts, ScopesTeacherGroups, InteractsWithChild, HandlesMessages
+│   ├── Concerns/              Trait bersama: Toasts, ScopesTeacherGroups, InteractsWithChild, HandlesMessages,
+│   │                          WithDataTable (cari, filter, urut, jumlah baris, ekspor CSV di halaman daftar)
 │   ├── Admin/ Master/ Cms/    Sistem (termasuk Backups), data master, konten website
 │   ├── Ppdb/ Students/ Groups/ Staff/
 │   ├── Attendance/ Learning/ Reports/   Learning/LessonPlans = RPPM/RPPH
@@ -279,12 +318,15 @@ app/
 ├── Models/                    Satu model per tabel + Concerns/LogsActivity (audit otomatis)
 ├── Notifications/             SystemNotification (database + email)
 ├── Services/                  Logika bisnis lintas modul: PpdbService, BillingService, ReportService,
-│                              LetterService (alur & arsip surat), BackupService (cadangan ZIP)
-├── Support/                   Menu sidebar, Numbering (penomoran), Notifier, Icon
+│                              LetterService (alur & arsip surat), BackupService (cadangan ZIP),
+│                              RoleManager (ubah peran & izin + aturan terkunci), AccessSyncService
+├── Support/                   Menu sidebar, Numbering (penomoran), Notifier, Icon,
+│                              Table/Filter (definisi filter tabel), Exports/* (kolom CSV tiap laporan)
 └── helpers.php                rupiah(), tanggal(), umur(), setting(), initials()
 
 resources/views/
 ├── components/                Komponen UI: x-button, x-input, x-card, x-modal, x-stat, …
+│   ├── table/                 x-table.toolbar, filters, active-filters, th-sort, per-page, footer, empty
 │   └── layouts/               app (back office & portal), public (website), guest (login)
 ├── livewire/                  Tampilan tiap komponen Livewire
 ├── public/                    Halaman website publik
@@ -295,8 +337,11 @@ resources/views/
 
 - **Satu sumber data.** Anak, keluarga, pegawai, kelompok, dan tahun ajaran dipakai bersama oleh semua modul — tidak ada input ganda.
 - **Logika bisnis di Service**, bukan di tampilan. Contoh: `BillingService::verify()` memperbarui tagihan, kuitansi, kas, status PPDB, dan notifikasi dalam satu transaksi database.
-- **Hak akses berlapis.** (1) middleware `role:` di rute, (2) `Gate` per kemampuan di `AppServiceProvider`, (3) pembatasan data: guru hanya melihat kelompok yang diampu, wali hanya anaknya sendiri (`Student::isAccessibleBy()`).
-- **Pengaju tidak menyetujui pengajuannya sendiri** (cuti pegawai, laporan perkembangan, surat keluar, RPPM/RPPH).
+- **Hak akses: matriks peran × izin** (`spatie/laravel-permission`). Setiap izin berformat `<modul>.<aksi>` — aksi: `lihat`, `kelola` (tambah/ubah), `hapus`, `setujui`, `ekspor` — dan didefinisikan di `config/hak_akses.php` beserta peran bawaan yang mendapatkannya. Admin mengatur izin tiap peran di **Sistem → Peran & Hak Akses** (tambah/salin peran, centang per modul). Di kode dipakai lewat middleware `permission:modul.aksi` di rute, `@can('modul.aksi')` / `Gate::authorize('modul.aksi')` di komponen; menu sidebar tampil otomatis berdasarkan izin `.lihat`. Satu pengguna boleh punya beberapa peran (menu & izin digabung), tetapi **dashboard memakai satu peran utama** menurut `urutan_peran_utama` di config.
+- **Aturan yang dikunci di kode** (tidak bisa diubah dari matriks): guru hanya melihat kelompok yang diampu (`User::isLimitedToTaughtGroups()`), wali hanya anaknya sendiri dan hanya lewat portal (`role:wali`; peran wali tidak bisa digabung dengan peran pegawai), data kesehatan anak, pengaju tidak menyetujui pengajuannya sendiri, dan admin tidak bisa mencabut izin `pengguna.*` / `hak_akses.*` dari dirinya sendiri (`RoleManager`).
+- **Perilaku hak akses dijaga tes.** `tests/Fixtures/akses-sebelum-migrasi.json` merekam akses setiap peran bawaan sebelum matriks dipasang; `AccessEquivalenceTest` memastikan peta izin bawaan tetap identik.
+- **Pengaju tidak menyetujui pengajuannya sendiri** (cuti pegawai, laporan perkembangan, surat keluar, RPPM/RPPH, RAPBS).
+- **Halaman daftar memakai satu pola tabel data** (`WithDataTable`). Komponen cukup mendefinisikan `baseQuery()` — tempat pembatasan data yang dikunci (mis. guru hanya kelompoknya) diterapkan *sebelum* filter —, `filters()` (`Filter::search/select/relation/dateRange/numberRange/boolean/age`), dan `sortable()`. Semua state tersimpan di URL dengan nama pendek (`?cari=…&status=…&urut=name&arah=asc&baris=50`) sehingga tautan bisa dibagikan; nilai URL yang tidak dikenal diabaikan, dan kolom urut hanya diterima bila terdaftar di `sortable()`. Urutan bawaan: terbaru di atas, kecuali daftar yang lebih wajar urut nama (peserta didik, pegawai, pengguna, anggota kelompok, laporan perkembangan, rekap presensi) atau urut tanggal naik (buku kas). Tombol **Ekspor CSV** di halaman daftar mengunduh tepat baris yang sedang terfilter & terurut.
 - **Berkas pribadi di disk privat.** Akta, KK, bukti transfer, surat dokter, pindaian surat, arsip, lampiran pesan, dan berkas cadangan disimpan di `storage/app/private` dan hanya bisa dibuka lewat rute `/app/berkas/...` yang memeriksa hak akses. Foto kegiatan/galeri di disk publik.
 - **Audit otomatis.** Model yang memakai trait `LogsActivity` mencatat siapa mengubah apa, nilai lama dan baru.
 - **Bahasa Indonesia penuh**, termasuk pesan validasi (`lang/id`).
@@ -337,6 +382,11 @@ resources/views/
 | Transaksi kas dicatat | Realisasi RAPBS per kategori ikut berubah | `Budget::realization()` |
 | Pesan guru/wali dikirim | Notifikasi ke peserta percakapan, penanda belum dibaca | `HandlesMessages` |
 | Setiap hari 01.00 | Cadangan database + berkas, cadangan lama dihapus | `sps:backup` |
+| Pegawai memindai QR kios / kartu | Presensi datang/pulang, hitung terlambat & pulang cepat dari jam kerja, tampil di kios & dashboard | `StaffAttendanceService::record()` |
+| Cuti/izin pegawai disetujui | Presensi I/S/C terisi pada hari kerja (jam kerja + agenda libur); scan QR di tanggal itu ditolak dengan sopan | `Staff\Leaves`, `WorkCalendar` |
+| Agenda bertanda libur | Tidak dihitung hari kerja di rekap, scan ditolak, tidak ditandai alpa | `WorkCalendar::holidayOn()` |
+| Setiap hari 09.00 | Rekap kehadiran pegawai ke kepala sekolah (bisa dimatikan) | `sps:rekap-presensi-pagi` |
+| Setiap hari 23.00 | Pegawai tanpa presensi di hari kerja → A; hanya presensi datang → tanpa presensi pulang | `sps:tutup-presensi-pegawai` |
 
 ---
 
@@ -386,21 +436,74 @@ php artisan make:livewire Inventory/Index --class
 
 Contek pola dari `app/Livewire/Master/FeeTypes.php` (daftar + modal tambah/ubah). Tambahkan atribut `#[Layout('components.layouts.app')]` dan `#[Title('Inventaris')]` di atas kelas.
 
-**3. Rute** di `routes/web.php`, di dalam grup `/app`:
+Untuk daftar dengan cari, filter, urut, dan jumlah baris, pakai trait `WithDataTable`:
 
 ```php
-Route::get('/inventaris', Livewire\Inventory\Index::class)->middleware('role:tu,kepsek')->name('inventory.index');
+use App\Livewire\Concerns\WithDataTable;
+use App\Support\Table\Filter;
+
+class Index extends Component
+{
+    use WithDataTable;
+
+    protected function baseQuery(): Builder
+    {
+        return InventoryItem::query();          // pembatasan data yang dikunci diletakkan di sini
+    }
+
+    protected function filters(): array
+    {
+        return [
+            Filter::search('cari', ['name', 'location']),
+            Filter::select('kategori', 'Kategori', ['APE' => 'APE', 'Mebel' => 'Mebel'], 'category'),
+            Filter::select('kondisi', 'Kondisi', ['baik' => 'Baik', 'rusak' => 'Rusak'], 'condition'),
+            Filter::numberRange('jumlah', 'Jumlah', 'quantity', prefix: null),
+        ];
+    }
+
+    protected function sortable(): array
+    {
+        return ['created_at' => 'Terbaru', 'name' => 'Nama', 'quantity' => 'Jumlah'];
+    }
+
+    public function render()
+    {
+        return view('livewire.inventory.index', ['items' => $this->rows()]);
+    }
+}
 ```
 
-**4. Menu sidebar** di `app/Support/Menu.php`, tambahkan baris pada bagian yang sesuai:
+Di tampilan: `<x-table.toolbar :table="$table" />` di atas tabel, `<x-table.th-sort :table="$table" column="name">Nama</x-table.th-sort>` untuk judul kolom yang bisa diurutkan, `<x-table.empty :table="$table" colspan="4" />` di `@empty`, dan `<x-table.footer :rows="$items" />` di bawah tabel. Untuk ekspor CSV, isi `csvExport()` (lihat `Students/Index`) lalu pasang tombol `wire:click="export"` di slot toolbar.
+
+**3. Izin** di `config/hak_akses.php`, tambahkan modul beserta peran bawaannya, lalu pasang izinnya:
 
 ```php
-['Inventaris', 'inventory.index', 'package', ['tu', 'kepsek'], 'inventory.*'],
+'inventaris' => ['label' => 'Inventaris', 'grup' => 'administrasi', 'aksi' => [
+    'lihat' => ['tu', 'kepsek'], 'kelola' => ['tu'], 'hapus' => ['tu'],
+]],
 ```
 
-**5. Ikon**: jika ikon belum ada di `resources/svg/icons`, unduh SVG dari [lucide.dev](https://lucide.dev) dan simpan dengan nama yang sama (`package.svg`).
+```bash
+php artisan hak-akses:sinkron   # izin baru dibuat & diberikan ke peran bawaan; izin lama tidak diubah
+```
 
-Selesai — menu langsung muncul untuk TU & kepala sekolah.
+Di komponen, lindungi aksi tulis dengan `Gate::authorize('inventaris.kelola')`.
+
+**4. Rute** di `routes/web.php`, di dalam grup `/app`:
+
+```php
+Route::get('/inventaris', Livewire\Inventory\Index::class)->middleware('permission:inventaris.lihat')->name('inventory.index');
+```
+
+**5. Menu sidebar** di `app/Support/Menu.php`, tambahkan baris pada bagian yang sesuai (kolom ke-4 = izin yang dibutuhkan):
+
+```php
+['Inventaris', 'inventory.index', 'package', 'inventaris.lihat', 'inventory.*'],
+```
+
+**6. Ikon**: jika ikon belum ada di `resources/svg/icons`, unduh SVG dari [lucide.dev](https://lucide.dev) dan simpan dengan nama yang sama (`package.svg`).
+
+Selesai — menu langsung muncul untuk TU & kepala sekolah, dan admin bisa memberikannya ke peran lain dari halaman **Peran & Hak Akses**.
 
 ---
 
@@ -447,6 +550,7 @@ APP_DEBUG=false
 APP_URL=https://spsnurulsalam.sch.id
 MAIL_MAILER=smtp        # isi kredensial SMTP (email hosting / Gmail App Password)
 SESSION_SECURE_COOKIE=true
+# TRUSTED_PROXIES=*    # hanya bila aplikasi berada di balik proxy/load balancer/Cloudflare yang meneruskan HTTPS
 ```
 
 ### Daftar periksa keamanan sebelum online
@@ -471,7 +575,7 @@ SESSION_SECURE_COOKIE=true
 | 04 | Peserta didik & keluarga | ✓ | NIS otomatis, ayah/ibu/wali, satu akun banyak anak, status, riwayat, buku induk CSV. ○ impor Excel, pengajuan ubah biodata oleh wali |
 | 05 | Kesehatan & tumbuh kembang | ✓ | Riwayat, alergi, imunisasi, grafik BB/TB, insiden + notifikasi wali, akses terbatas |
 | 06 | Kelompok & kapasitas | ✓ | Kapasitas, guru utama/pendamping, rasio, penempatan, pindah/naik, kelulusan massal |
-| 07 | Guru & kepegawaian | ✓ | Biodata, presensi mandiri, izin/sakit/cuti + persetujuan, guru pengganti. ○ analisis beban kerja |
+| 07 | Guru & kepegawaian | ✓ | Biodata, presensi QR (kios QR dinamis, kartu QR, geofence opsional, jam kerja, koreksi manual beralasan, rekap terlambat/pulang cepat), izin/sakit/cuti + persetujuan, guru pengganti. ○ analisis beban kerja, swafoto presensi |
 | 08 | Jadwal & kalender | ✓ (F2) | Tahun ajaran/semester, kalender agenda, jadwal harian per kelompok/ruang/guru, deteksi bentrok, salin hari, jadwal hari ini di portal wali |
 | 09 | Presensi anak | ✓ | H/S/I/A, jam datang/pulang, terlambat, tandai semua hadir, izin wali, koreksi beralasan, notifikasi alpa, rekap bulanan |
 | 10 | Kurikulum & perencanaan | ✓ (F2) | Aspek & indikator, RPPM mingguan & RPPH harian, tema/subtema, templat & duplikat, tinjauan kepsek, cetak |
@@ -518,6 +622,11 @@ SESSION_SECURE_COOKIE=true
 | *Cadangan otomatis belum berjalan dalam 2 hari* | Cron `schedule:run` belum aktif — lihat bagian 11 |
 | Surat tidak bisa diubah | Surat yang sudah diajukan/disahkan terkunci; minta kepsek memberi *Revisi* agar bisa diubah lagi |
 | Jadwal tidak bisa disimpan | Ada bentrok ruang, kelompok, atau guru di jam yang sama — detailnya tampil di formulir |
+| Kamera / lokasi tidak mau terbuka di HP | Situs harus dibuka lewat **HTTPS** (bagian 15). Izinkan Kamera/Lokasi di pengaturan situs browser |
+| Kios menampilkan *Perangkat belum diaktifkan* | Cookie browser kios terhapus atau perangkat dicabut. Buat link aktivasi baru di **Kios Presensi** |
+| Semua scan *QR sudah kedaluwarsa* | Jam server tidak tepat. Pastikan `APP_TIMEZONE=Asia/Jakarta` dan jam server tersinkron (NTP) |
+| *Di luar area sekolah* padahal di sekolah | Periksa koordinat sekolah & radius di Pengaturan → Presensi pegawai; GPS dalam ruangan bisa meleset, naikkan radius atau pakai mode *Catat lokasi saja* |
+| Tombol *Presensi datang* di dashboard hilang | Normal bila *Wajib presensi lewat QR* aktif — gunakan *Pindai QR* |
 
 Jika muncul error lain, salin **pesan error lengkap** (halaman merah Laravel atau isi `storage/logs/laravel.log`) beserta langkah yang Anda lakukan — dengan itu masalah biasanya bisa ditemukan dengan cepat.
 

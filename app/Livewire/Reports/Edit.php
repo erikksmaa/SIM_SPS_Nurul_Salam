@@ -32,7 +32,7 @@ class Edit extends Component
     public function mount(DevelopmentReport $report): void
     {
         $user = auth()->user();
-        $allowed = $user->hasRole('kepsek', 'tu') || ($user->hasRole('guru') && $report->classGroup?->isTaughtBy($user));
+        $allowed = $user->can('laporan_perkembangan.lihat') && (! $user->isLimitedToTaughtGroups() || $report->classGroup?->isTaughtBy($user));
         abort_unless($allowed, 403);
 
         $this->report = $report;
@@ -43,7 +43,7 @@ class Edit extends Component
 
     protected function canEdit(): bool
     {
-        return auth()->user()->hasRole('guru') && in_array($this->report->status, ['draft', 'revision'], true);
+        return auth()->user()->can('laporan_perkembangan.kelola') && in_array($this->report->status, ['draft', 'revision'], true);
     }
 
     public function save(bool $submit = false): void
@@ -83,7 +83,7 @@ class Edit extends Component
 
     public function approve(): void
     {
-        abort_unless(auth()->user()->hasRole('kepsek') && $this->report->status === 'submitted', 403);
+        abort_unless(auth()->user()->can('laporan_perkembangan.setujui') && $this->report->status === 'submitted', 403);
         abort_if($this->report->teacher_id === auth()->id(), 403, 'Pengaju tidak dapat mengesahkan laporannya sendiri.');
 
         $this->report->update(['status' => 'approved', 'approved_by' => auth()->id(), 'approved_at' => now()]);
@@ -93,7 +93,7 @@ class Edit extends Component
 
     public function requestRevision(): void
     {
-        abort_unless(auth()->user()->hasRole('kepsek') && $this->report->status === 'submitted', 403);
+        abort_unless(auth()->user()->can('laporan_perkembangan.setujui') && $this->report->status === 'submitted', 403);
         $this->validate(['revisionNote' => 'required|string|min:5|max:1000'], [], ['revisionNote' => 'catatan revisi']);
 
         $this->report->update(['status' => 'revision', 'revision_note' => $this->revisionNote]);
@@ -104,7 +104,7 @@ class Edit extends Component
 
     public function publish(): void
     {
-        abort_unless(auth()->user()->hasRole('kepsek', 'guru') && $this->report->status === 'approved', 403);
+        abort_unless((auth()->user()->can('laporan_perkembangan.setujui') || auth()->user()->can('laporan_perkembangan.kelola')) && $this->report->status === 'approved', 403);
 
         $this->report->update(['status' => 'published', 'published_at' => now()]);
         ActivityLog::record('published', $this->report);

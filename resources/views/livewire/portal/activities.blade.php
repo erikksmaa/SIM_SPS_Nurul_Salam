@@ -11,7 +11,7 @@
             @forelse ($notes as $n)
                 <x-card wire:key="note-{{ $n->id }}" :title="tanggal($n->date, 'l, d F Y')" :subtitle="$n->teacher?->name">
                     <div class="flex flex-wrap gap-2 text-sm">
-                        @if ($n->mood)<x-badge color="amber">{{ \App\Models\DailyNote::MOODS[$n->mood] }}</x-badge>@endif
+                        @if ($n->mood)<x-badge color="amber"><x-icon :name="\App\Models\DailyNote::MOOD_ICONS[$n->mood] ?? 'smile'" class="size-3.5" /> {{ \App\Models\DailyNote::MOODS[$n->mood] ?? $n->mood }}</x-badge>@endif
                         @if ($n->meal)<x-badge color="brand">Makan: {{ \App\Models\DailyNote::MEALS[$n->meal] }}</x-badge>@endif
                         @if ($n->drink)<x-badge color="sky">Minum: {{ $n->drink }}</x-badge>@endif
                         @if ($n->rest)<x-badge color="pink">{{ \App\Models\DailyNote::RESTS[$n->rest] }}</x-badge>@endif

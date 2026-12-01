@@ -23,7 +23,7 @@ class QrCards extends Component
 
     public function boot(): void
     {
-        Gate::authorize('kelola-kartu-qr');
+        Gate::authorize('kartu_qr.kelola');
     }
 
     public function issue(int $userId): void

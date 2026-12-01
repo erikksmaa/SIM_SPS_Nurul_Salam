@@ -49,16 +49,14 @@
             </x-card>
         @else
             <x-card :padding="false">
-                <x-slot:actions>
-                    <x-search wire:model.live.debounce.400ms="search" placeholder="Perihal / nomor / pihak..." class="w-64" />
-                </x-slot:actions>
+                <x-table.toolbar :table="$table" />
                 <div class="table-wrap">
                     <table class="table">
                         <thead>
                             <tr>
-                                <th>Nomor & perihal</th>
+                                <x-table.th-sort :table="$table" column="number">Nomor & perihal</x-table.th-sort>
                                 <th>{{ $tab === 'keluar' ? 'Tujuan' : 'Pengirim' }}</th>
-                                <th>Tanggal</th>
+                                <x-table.th-sort :table="$table" column="letter_date">Tanggal</x-table.th-sort>
                                 <th>Status</th>
                                 <th></th>
                             </tr>
@@ -108,12 +106,12 @@
                                     </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="5"><x-empty icon="mail" title="Belum ada surat" :text="$tab === 'disposisi' ? 'Disposisi dari kepala sekolah akan tampil di sini.' : null" /></td></tr>
+                                <x-table.empty :table="$table" colspan="5" icon="mail" title="Belum ada surat" :text="$tab === 'disposisi' ? 'Disposisi dari kepala sekolah akan tampil di sini.' : null" />
                             @endforelse
                         </tbody>
                     </table>
                 </div>
-                <div class="px-5 py-4">{{ $letters->links() }}</div>
+                <x-table.footer :rows="$letters" />
             </x-card>
         @endif
     </div>

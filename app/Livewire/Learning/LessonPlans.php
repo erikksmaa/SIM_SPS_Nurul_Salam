@@ -4,33 +4,25 @@ namespace App\Livewire\Learning;
 
 use App\Livewire\Concerns\ScopesTeacherGroups;
 use App\Livewire\Concerns\Toasts;
+use App\Livewire\Concerns\WithDataTable;
 use App\Models\AcademicYear;
 use App\Models\ActivityLog;
 use App\Models\DevelopmentAspect;
 use App\Models\LessonPlan;
 use App\Support\Notifier;
+use App\Support\Table\Filter;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
-use Livewire\Attributes\Url;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 /** Perencanaan pembelajaran RPPM/RPPH: tema, indikator, langkah kegiatan, templat, tinjauan kepsek */
 #[Layout('components.layouts.app')]
 #[Title('Perencanaan Pembelajaran')]
 class LessonPlans extends Component
 {
-    use ScopesTeacherGroups, Toasts, WithPagination;
-
-    #[Url(as: 'kelompok')]
-    public string $group = '';
-
-    #[Url(as: 'jenis')]
-    public string $type = '';
-
-    #[Url(as: 'status')]
-    public string $status = '';
+    use ScopesTeacherGroups, Toasts, WithDataTable;
 
     public bool $showForm = false;
 
@@ -44,16 +36,37 @@ class LessonPlans extends Component
 
     public string $reviewNote = '';
 
-    public function updated(string $property): void
+    /** Hanya rencana di kelompok yang boleh diakses (guru: kelompok yang diampu). */
+    protected function baseQuery(): Builder
     {
-        if (in_array($property, ['group', 'type', 'status'], true)) {
-            $this->resetPage();
-        }
+        return LessonPlan::with(['classGroup', 'creator', 'parent'])->withCount('dailyPlans')
+            ->whereIn('class_group_id', $this->accessibleGroups()->pluck('id'));
+    }
+
+    protected function filters(): array
+    {
+        return [
+            Filter::search('cari', ['theme', 'sub_theme'], 'Cari tema / subtema...'),
+            Filter::relation('kelompok', 'Kelompok', 'class_group_id', fn () => $this->accessibleGroups()->pluck('name', 'id')),
+            Filter::select('jenis', 'Jenis', ['rppm' => 'RPPM', 'rpph' => 'RPPH'], 'type'),
+            Filter::select('status', 'Status', collect(LessonPlan::STATUSES)->map(fn ($s) => $s[0])),
+            Filter::dateRange('tanggal', 'Periode', 'start_date'),
+        ];
+    }
+
+    protected function sortable(): array
+    {
+        return ['start_date' => 'Periode', 'theme' => 'Tema', 'created_at' => 'Waktu dibuat'];
+    }
+
+    protected function defaultSort(): array
+    {
+        return ['start_date', 'desc'];
     }
 
     public function create(string $type = 'rppm', ?int $parentId = null, ?int $templateId = null): void
     {
-        Gate::authorize('kelola-pembelajaran');
+        Gate::authorize('perencanaan.kelola');
         $this->resetValidation();
         $this->editingId = null;
 
@@ -67,7 +80,7 @@ class LessonPlans extends Component
         $this->form = [
             'type' => $source && $templateId ? $source->type : $type,
             'parent_id' => $parentId,
-            'class_group_id' => $source?->class_group_id ?? $this->group ?: $this->accessibleGroups()->first()?->id,
+            'class_group_id' => $source?->class_group_id ?? ((int) $this->filterValue('kelompok') ?: $this->accessibleGroups()->first()?->id),
             'theme' => $source?->theme ?? '',
             'sub_theme' => $source?->sub_theme ?? '',
             'week_number' => $source?->week_number,
@@ -83,7 +96,7 @@ class LessonPlans extends Component
             'is_template' => false,
         ];
         if ($templateId) {
-            $this->form['class_group_id'] = $this->group ?: $this->accessibleGroups()->first()?->id;
+            $this->form['class_group_id'] = (int) $this->filterValue('kelompok') ?: $this->accessibleGroups()->first()?->id;
         }
         $this->showDetail = false;
         $this->showForm = true;
@@ -91,7 +104,7 @@ class LessonPlans extends Component
 
     public function edit(int $id): void
     {
-        Gate::authorize('kelola-pembelajaran');
+        Gate::authorize('perencanaan.kelola');
         $plan = LessonPlan::findOrFail($id);
         $this->ensureGroupAccess($plan->class_group_id);
         abort_unless($plan->isEditable(), 422, 'Rencana yang sedang ditinjau atau sudah disetujui tidak dapat diubah.');
@@ -109,7 +122,7 @@ class LessonPlans extends Component
 
     public function save(bool $submit = false): void
     {
-        Gate::authorize('kelola-pembelajaran');
+        Gate::authorize('perencanaan.kelola');
         $data = $this->validate([
             'form.type' => 'required|in:rppm,rpph',
             'form.parent_id' => 'nullable|exists:lesson_plans,id',
@@ -157,7 +170,7 @@ class LessonPlans extends Component
 
     public function submit(int $id): void
     {
-        Gate::authorize('kelola-pembelajaran');
+        Gate::authorize('perencanaan.kelola');
         $plan = LessonPlan::findOrFail($id);
         $this->ensureGroupAccess($plan->class_group_id);
         $this->submitPlan($plan);
@@ -174,7 +187,7 @@ class LessonPlans extends Component
     public function show(int $id): void
     {
         $plan = LessonPlan::findOrFail($id);
-        if (auth()->user()->hasRole('guru') && ! $plan->is_template) {
+        if (auth()->user()->isLimitedToTaughtGroups() && ! $plan->is_template) {
             $this->ensureGroupAccess($plan->class_group_id);
         }
         $this->detailId = $plan->id;
@@ -184,7 +197,7 @@ class LessonPlans extends Component
 
     public function review(string $decision): void
     {
-        Gate::authorize('setujui');
+        Gate::authorize('perencanaan.setujui');
         $plan = LessonPlan::with('creator')->findOrFail($this->detailId);
         abort_unless($plan->status === 'submitted' && in_array($decision, ['approved', 'revision'], true), 422);
         abort_if($plan->created_by === auth()->id(), 403);
@@ -205,7 +218,7 @@ class LessonPlans extends Component
 
     public function delete(int $id): void
     {
-        Gate::authorize('kelola-pembelajaran');
+        Gate::authorize('perencanaan.kelola');
         $plan = LessonPlan::findOrFail($id);
         $this->ensureGroupAccess($plan->class_group_id);
         abort_unless($plan->isEditable() && $plan->created_by === auth()->id(), 403);
@@ -214,18 +227,16 @@ class LessonPlans extends Component
         $this->toast('Rencana dihapus.');
     }
 
+    protected function writePermission(): string
+    {
+        return 'perencanaan.kelola';
+    }
+
     public function render()
     {
         $groups = $this->accessibleGroups();
 
-        $plans = LessonPlan::with(['classGroup', 'creator', 'parent'])
-            ->withCount('dailyPlans')
-            ->whereIn('class_group_id', $groups->pluck('id'))
-            ->when($this->group, fn ($q, $g) => $q->where('class_group_id', $g))
-            ->when($this->type, fn ($q, $t) => $q->where('type', $t))
-            ->when($this->status, fn ($q, $s) => $q->where('status', $s))
-            ->latest('start_date')->latest('id')
-            ->paginate(15);
+        $plans = $this->rows();
 
         return view('livewire.learning.lesson-plans', [
             'plans' => $plans,
@@ -238,7 +249,7 @@ class LessonPlans extends Component
             'aspects' => DevelopmentAspect::with(['indicators' => fn ($q) => $q->where('is_active', true)])->orderBy('sort')->get(),
             'detail' => $this->showDetail && $this->detailId ? LessonPlan::with(['classGroup', 'creator', 'reviewer', 'parent', 'dailyPlans'])->find($this->detailId) : null,
             'canWrite' => $this->canWrite(),
-            'canReview' => auth()->user()->can('setujui'),
+            'canReview' => auth()->user()->can('perencanaan.setujui'),
         ]);
     }
 }

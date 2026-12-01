@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Attendance;
 use App\Models\CashTransaction;
 use App\Models\ClassGroup;
 use App\Models\Invoice;
@@ -10,7 +9,14 @@ use App\Models\PpdbRegistration;
 use App\Models\StaffAttendance;
 use App\Models\Student;
 use App\Models\User;
-use Carbon\CarbonPeriod;
+use App\Support\Exports\AttendanceRecapCsv;
+use App\Support\Exports\CashCsv;
+use App\Support\Exports\Csv;
+use App\Support\Exports\InvoicesCsv;
+use App\Support\Exports\PpdbCsv;
+use App\Support\Exports\StaffAttendanceCsv;
+use App\Support\Exports\StaffCsv;
+use App\Support\Exports\StudentsCsv;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -18,18 +24,19 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Pelaporan & ekspor data ke CSV (dapat dibuka langsung di Excel / Google Sheets).
+ * Kolom tiap laporan didefinisikan di App\Support\Exports agar sama dengan ekspor dari halaman daftar.
  */
 class ExportController extends Controller
 {
     /** Jenis laporan beserta role yang boleh mengunduh */
     public const REPORTS = [
-        'students' => ['Buku induk peserta didik', 'Biodata lengkap anak & orang tua', ['tu', 'kepsek', 'admin']],
-        'ppdb' => ['Rekap pendaftar PPDB', 'Seluruh pendaftar beserta status', ['tu', 'kepsek']],
-        'attendance' => ['Rekap presensi bulanan', 'Per kelompok, per bulan', ['tu', 'kepsek', 'guru']],
-        'staff' => ['Data kepegawaian', 'Pendidik & tenaga kependidikan', ['tu', 'kepsek']],
-        'staff-attendance' => ['Presensi pegawai bulanan', 'Jam datang/pulang, terlambat, metode, koreksi manual', ['tu', 'kepsek']],
-        'invoices' => ['Tagihan & tunggakan', 'Status pembayaran setiap tagihan', ['bendahara', 'kepsek', 'tu']],
-        'cash' => ['Buku kas bulanan', 'Pemasukan & pengeluaran', ['bendahara', 'kepsek']],
+        'students' => ['Buku induk peserta didik', 'Biodata lengkap anak & orang tua', 'peserta_didik.ekspor'],
+        'ppdb' => ['Rekap pendaftar PPDB', 'Seluruh pendaftar beserta status', 'ppdb.ekspor'],
+        'attendance' => ['Rekap presensi bulanan', 'Per kelompok, per bulan', 'rekap_presensi.ekspor'],
+        'staff' => ['Data kepegawaian', 'Pendidik & tenaga kependidikan', 'pegawai.ekspor'],
+        'staff-attendance' => ['Presensi pegawai bulanan', 'Jam datang/pulang, terlambat, metode, koreksi manual', 'presensi_pegawai.ekspor'],
+        'invoices' => ['Tagihan & tunggakan', 'Status pembayaran setiap tagihan', 'tagihan.ekspor'],
+        'cash' => ['Buku kas bulanan', 'Pemasukan & pengeluaran', 'kas.ekspor'],
     ];
 
     public function index(Request $request)
@@ -37,103 +44,64 @@ class ExportController extends Controller
         $user = $request->user();
 
         return view('exports.index', [
-            'reports' => collect(self::REPORTS)->filter(fn ($r) => $user->hasRole(...$r[2])),
-            'groups' => $user->hasRole('guru') ? $user->teachingGroups()->get() : ClassGroup::where('is_active', true)->get(),
+            'reports' => collect(self::REPORTS)->filter(fn ($r) => $user->can($r[2])),
+            'groups' => $user->isLimitedToTaughtGroups() ? $user->teachingGroups()->get() : ClassGroup::where('is_active', true)->get(),
         ]);
     }
 
     public function download(Request $request, string $type): StreamedResponse
     {
-        abort_unless(isset(self::REPORTS[$type]) && $request->user()->hasRole(...self::REPORTS[$type][2]), 403);
+        abort_unless(isset(self::REPORTS[$type]) && $request->user()->can(self::REPORTS[$type][2]), 403);
 
         [$headers, $rows] = $this->{Str::camel($type)}($request);
-        $filename = $type.'-'.now()->format('Ymd-His').'.csv';
 
-        return response()->streamDownload(function () use ($headers, $rows) {
-            $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF"); // BOM agar Excel membaca UTF-8 dengan benar
-            fputcsv($out, $headers, ';');
-            foreach ($rows as $row) {
-                fputcsv($out, $row, ';');
-            }
-            fclose($out);
-        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+        return Csv::download($type, $headers, $rows);
     }
 
+    /** Guru hanya mengunduh anak di kelompok yang diampu (aturan data yang dikunci di kode). */
     protected function students(Request $request): array
     {
-        $rows = Student::with(['classGroup', 'guardians'])->orderBy('name')->lazy()->map(function ($s) {
-            $ayah = $s->guardians->firstWhere('relation', 'ayah');
-            $ibu = $s->guardians->firstWhere('relation', 'ibu');
+        $user = $request->user();
+        $rows = Student::with(StudentsCsv::WITH)
+            ->when($user->isLimitedToTaughtGroups(), fn ($q) => $q->whereIn('class_group_id', $user->teachingGroups()->pluck('id')))
+            ->orderBy('name')->lazy()->map(StudentsCsv::row(...));
 
-            return [$s->nis, $s->nisn, $s->nik, $s->name, $s->nickname, $s->gender, $s->birth_place, $s->birth_date?->format('Y-m-d'),
-                $s->religion, $s->classGroup?->name, $s->status_label, $s->enrolled_at?->format('Y-m-d'), $s->address,
-                $ayah?->name, $ayah?->phone, $ayah?->occupation, $ibu?->name, $ibu?->phone, $ibu?->occupation];
-        });
-
-        return [['NIS', 'NISN', 'NIK', 'Nama', 'Panggilan', 'L/P', 'Tempat lahir', 'Tanggal lahir', 'Agama', 'Kelompok', 'Status', 'Tanggal masuk', 'Alamat',
-            'Nama ayah', 'HP ayah', 'Pekerjaan ayah', 'Nama ibu', 'HP ibu', 'Pekerjaan ibu'], $rows];
+        return [StudentsCsv::headers(), $rows];
     }
 
     protected function ppdb(Request $request): array
     {
-        $rows = PpdbRegistration::with('period')->latest()->lazy()->map(fn ($r) => [
-            $r->registration_number, $r->period->name, $r->child_name, $r->gender, $r->birth_date->format('Y-m-d'), umur($r->birth_date),
-            $r->father_name, $r->mother_name, $r->contact_phone, $r->contact_email, $r->status_label, $r->created_at->format('Y-m-d H:i'),
-        ]);
-
-        return [['No. daftar', 'Periode', 'Nama anak', 'L/P', 'Tgl lahir', 'Usia', 'Ayah', 'Ibu', 'WhatsApp', 'Email', 'Status', 'Tanggal daftar'], $rows];
+        return [PpdbCsv::headers(), PpdbRegistration::with(PpdbCsv::WITH)->latest()->lazy()->map(PpdbCsv::row(...))];
     }
 
     protected function attendance(Request $request): array
     {
         $user = $request->user();
-        $groupId = (int) $request->query('kelompok');
-        $group = ClassGroup::findOrFail($groupId);
-        abort_if($user->hasRole('guru') && ! $group->isTaughtBy($user), 403);
+        $group = ClassGroup::findOrFail((int) $request->query('kelompok'));
+        abort_if($user->isLimitedToTaughtGroups() && ! $group->isTaughtBy($user), 403);
 
-        $start = Carbon::createFromFormat('Y-m-d', ($request->query('bulan') ?: now()->format('Y-m')).'-01');
-        $end = $start->copy()->endOfMonth();
-        $days = collect(CarbonPeriod::create($start, $end))->reject->isSunday()->values();
+        $month = Carbon::createFromFormat('Y-m-d', ($request->query('bulan') ?: now()->format('Y-m')).'-01');
 
-        $students = $group->students()->orderBy('name')->get();
-        $records = Attendance::whereIn('student_id', $students->pluck('id'))->whereBetween('date', [$start, $end])->get()
-            ->groupBy('student_id')->map(fn ($r) => $r->keyBy(fn ($a) => $a->date->toDateString()));
-
-        $rows = $students->map(function ($s) use ($days, $records) {
-            $r = $records[$s->id] ?? collect();
-            $counts = $r->countBy('status');
-
-            return [$s->nis, $s->name, ...$days->map(fn ($d) => $r[$d->toDateString()]->status ?? '')->all(),
-                $counts['H'] ?? 0, $counts['S'] ?? 0, $counts['I'] ?? 0, $counts['A'] ?? 0];
-        });
-
-        return [['NIS', 'Nama', ...$days->map(fn ($d) => $d->format('d'))->all(), 'Hadir', 'Sakit', 'Izin', 'Alpa'], $rows];
+        return AttendanceRecapCsv::build($month, $group->students()->orderBy('name')->get());
     }
 
     protected function staff(Request $request): array
     {
-        $rows = User::staff()->where('role', '!=', 'admin')->with('employee')->orderBy('name')->get()->map(fn ($u) => [
-            $u->employee?->nip, $u->name, $u->role_label, $u->employee?->position, $u->employee?->employment_status, $u->employee?->gender,
-            $u->employee?->education, $u->employee?->joined_at?->format('Y-m-d'), $u->email, $u->phone, $u->is_active ? 'Aktif' : 'Nonaktif',
-        ]);
+        $rows = User::whereHas('roles', fn ($q) => $q->whereNotIn('name', ['admin', 'wali']))->with(StaffCsv::WITH)->orderBy('name')->get()->map(StaffCsv::row(...));
 
-        return [['NIP/NUPTK', 'Nama', 'Peran', 'Jabatan', 'Status kepegawaian', 'L/P', 'Pendidikan', 'Mulai bertugas', 'Email', 'HP', 'Akun'], $rows];
+        return [StaffCsv::headers(), $rows];
     }
 
     protected function invoices(Request $request): array
     {
         $status = $request->query('status');
-        $rows = Invoice::with(['student.classGroup', 'registration', 'feeType'])
+        $rows = Invoice::with(InvoicesCsv::WITH)
             ->when($status === 'outstanding', fn ($q) => $q->outstanding())
             ->when($status === 'overdue', fn ($q) => $q->outstanding()->whereDate('due_date', '<', today()))
             ->when(in_array($status, ['paid', 'cancelled']), fn ($q) => $q->where('status', $status))
-            ->latest()->lazy()->map(fn ($i) => [
-                $i->number, $i->payer_name, $i->student?->classGroup?->name, $i->feeType->name, $i->title, $i->period,
-                $i->amount, $i->discount, $i->paid_amount, $i->remaining, $i->due_date?->format('Y-m-d'), $i->status_label,
-            ]);
+            ->latest()->lazy()->map(InvoicesCsv::row(...));
 
-        return [['No. tagihan', 'Nama', 'Kelompok', 'Jenis', 'Judul', 'Periode', 'Nominal', 'Potongan', 'Terbayar', 'Sisa', 'Jatuh tempo', 'Status'], $rows];
+        return [InvoicesCsv::headers(), $rows];
     }
 
     /** Satu baris per pegawai per tanggal yang tercatat */
@@ -141,29 +109,20 @@ class ExportController extends Controller
     {
         $start = Carbon::createFromFormat('Y-m-d', ($request->query('bulan') ?: now()->format('Y-m')).'-01')->startOfMonth();
 
-        $rows = StaffAttendance::with(['user.employee', 'recorder'])
+        $rows = StaffAttendance::with(StaffAttendanceCsv::WITH)
             ->whereBetween('date', [$start->toDateString(), $start->copy()->endOfMonth()->toDateString()])
             ->orderBy('date')->get()
             ->sortBy(fn ($r) => $r->date->toDateString().'|'.$r->user?->name)
-            ->map(fn (StaffAttendance $r) => [
-                $r->date->format('Y-m-d'), $r->user?->name, $r->user?->employee?->position, $r->status_label,
-                $r->check_in ? substr($r->check_in, 0, 5) : '', $r->check_in_method ? StaffAttendance::methodLabel($r->check_in_method) : '', $r->late_minutes,
-                $r->check_out ? substr($r->check_out, 0, 5) : '', $r->check_out_method ? StaffAttendance::methodLabel($r->check_out_method) : '', $r->early_leave_minutes,
-                $r->early_leave_reason, $r->no_check_out ? 'Ya' : '', $r->check_in_distance, $r->is_manual ? 'Ya' : '', $r->manual_reason, $r->recorder?->name, $r->note,
-            ]);
+            ->map(StaffAttendanceCsv::row(...));
 
-        return [['Tanggal', 'Nama', 'Jabatan', 'Status', 'Datang', 'Metode datang', 'Terlambat (menit)', 'Pulang', 'Metode pulang', 'Pulang cepat (menit)',
-            'Alasan pulang cepat', 'Tanpa presensi pulang', 'Jarak datang (m)', 'Manual', 'Alasan koreksi', 'Dikoreksi oleh', 'Catatan'], $rows];
+        return [StaffAttendanceCsv::headers(), $rows];
     }
 
     protected function cash(Request $request): array
     {
         $start = Carbon::createFromFormat('Y-m-d', ($request->query('bulan') ?: now()->format('Y-m')).'-01');
-        $rows = CashTransaction::whereBetween('date', [$start, $start->copy()->endOfMonth()])->orderBy('date')->get()->map(fn ($t) => [
-            $t->date->format('Y-m-d'), $t->description, $t->category, $t->account,
-            $t->type === 'in' ? $t->amount : 0, $t->type === 'out' ? $t->amount : 0,
-        ]);
+        $rows = CashTransaction::whereBetween('date', [$start, $start->copy()->endOfMonth()])->orderBy('date')->get()->map(CashCsv::row(...));
 
-        return [['Tanggal', 'Keterangan', 'Kategori', 'Akun', 'Masuk', 'Keluar'], $rows];
+        return [CashCsv::headers(), $rows];
     }
 }

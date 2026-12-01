@@ -4,24 +4,24 @@ namespace App\Livewire\Learning;
 
 use App\Livewire\Concerns\ScopesTeacherGroups;
 use App\Livewire\Concerns\Toasts;
+use App\Livewire\Concerns\WithDataTable;
 use App\Models\DailyActivity;
+use App\Models\User;
 use App\Support\Notifier;
+use App\Support\Table\Filter;
+use App\Support\UploadPreview;
+use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
-use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Livewire\WithPagination;
 
 /** Kegiatan harian & jurnal pembelajaran guru; dipublikasikan ke portal wali */
 #[Layout('components.layouts.app')]
 #[Title('Kegiatan & Jurnal')]
 class Activities extends Component
 {
-    use ScopesTeacherGroups, Toasts, WithFileUploads, WithPagination;
-
-    #[Url(as: 'kelompok')]
-    public ?int $groupId = null;
+    use ScopesTeacherGroups, Toasts, WithDataTable, WithFileUploads;
 
     public bool $showForm = false;
 
@@ -31,23 +31,13 @@ class Activities extends Component
 
     public $photo;
 
-    public function mount(): void
-    {
-        $this->groupId ??= $this->accessibleGroups()->first()?->id;
-    }
-
-    public function updatedGroupId(): void
-    {
-        $this->resetPage();
-    }
-
     public function create(): void
     {
         abort_unless($this->canWrite(), 403);
         $this->resetValidation();
         $this->editingId = null;
         $this->photo = null;
-        $this->form = ['class_group_id' => $this->groupId, 'date' => today()->toDateString(), 'title' => '', 'category' => 'bermain', 'description' => '',
+        $this->form = ['class_group_id' => (int) $this->filterValue('kelompok') ?: $this->accessibleGroups()->first()?->id, 'date' => today()->toDateString(), 'title' => '', 'category' => 'bermain', 'description' => '',
             'reflection' => '', 'obstacles' => '', 'follow_up' => '', 'home_activity' => '', 'is_published' => true];
         $this->showForm = true;
     }
@@ -78,7 +68,7 @@ class Activities extends Component
             'form.follow_up' => 'nullable|string|max:2000',
             'form.home_activity' => 'nullable|string|max:1000',
             'form.is_published' => 'boolean',
-            'photo' => 'nullable|image|max:4096',
+            'photo' => 'nullable|image|mimes:'.UploadPreview::BROWSER_IMAGE_MIMES.'|max:4096',
         ], [], ['form.title' => 'judul kegiatan', 'form.description' => 'deskripsi'])['form'];
 
         $this->ensureGroupAccess((int) $data['class_group_id']);
@@ -90,7 +80,7 @@ class Activities extends Component
         $activity = DailyActivity::updateOrCreate(['id' => $this->editingId], $data + ['teacher_id' => auth()->id()]);
 
         if (! $this->editingId && $activity->is_published) {
-            $parents = \App\Models\User::whereHas('guardian.students', fn ($q) => $q->where('class_group_id', $activity->class_group_id)->where('status', 'aktif'))->get();
+            $parents = User::whereHas('guardian.students', fn ($q) => $q->where('class_group_id', $activity->class_group_id)->where('status', 'aktif'))->get();
             Notifier::users($parents, 'Kegiatan baru di '.$activity->classGroup->name, $activity->title, route('parent.activities'), 'palette');
         }
 
@@ -107,13 +97,47 @@ class Activities extends Component
         $this->toast('Kegiatan dihapus.');
     }
 
+    protected function writePermission(): string
+    {
+        return 'kegiatan.kelola';
+    }
+
+    /** Hanya kelompok yang boleh diakses (guru: kelompok yang diampu). */
+    protected function baseQuery(): Builder
+    {
+        return DailyActivity::with(['teacher', 'classGroup'])->whereIn('class_group_id', $this->accessibleGroups()->pluck('id'));
+    }
+
+    protected function filters(): array
+    {
+        $groups = $this->accessibleGroups();
+
+        return [
+            Filter::search('cari', ['title', 'description'], 'Cari judul / deskripsi...'),
+            Filter::relation('kelompok', 'Kelompok', 'class_group_id', $groups->pluck('name', 'id'))->default((string) $groups->first()?->id),
+            Filter::select('kategori', 'Kategori', collect(DailyActivity::CATEGORIES)->map(fn ($c) => $c[0]), 'category'),
+            Filter::select('terbit', 'Status', ['1' => 'Terbit ke wali', '0' => 'Draf'], 'is_published'),
+            Filter::dateRange('tanggal', 'Tanggal kegiatan', 'date'),
+            Filter::boolean('foto', 'Ada foto', fn (Builder $q) => $q->whereNotNull('photo')),
+        ];
+    }
+
+    protected function sortable(): array
+    {
+        return ['date' => 'Tanggal kegiatan', 'title' => 'Judul'];
+    }
+
+    /** Kegiatan terbaru (tanggal kegiatan) di atas. */
+    protected function defaultSort(): array
+    {
+        return ['date', 'desc'];
+    }
+
     public function render()
     {
         return view('livewire.learning.activities', [
             'groups' => $this->accessibleGroups(),
-            'activities' => DailyActivity::with(['teacher', 'classGroup'])
-                ->where('class_group_id', $this->groupId)
-                ->latest('date')->latest()->paginate(12),
+            'activities' => $this->rows(),
             'canWrite' => $this->canWrite(),
         ]);
     }

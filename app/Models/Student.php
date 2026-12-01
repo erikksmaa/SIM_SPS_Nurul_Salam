@@ -130,14 +130,16 @@ class Student extends Model
         return $this->guardians->firstWhere('pivot.is_primary', true) ?? $this->guardians->first();
     }
 
-    /** Apakah user boleh melihat data anak ini (pembatasan berbasis hubungan) */
+    /**
+     * Apakah user boleh melihat data anak ini. Pembatasan data dikunci di kode: wali hanya anaknya,
+     * guru hanya kelompok yang diampu; pegawai lain sesuai izin peserta_didik.lihat.
+     */
     public function isAccessibleBy(User $user): bool
     {
         return match (true) {
-            $user->hasRole('admin', 'kepsek', 'tu', 'bendahara') => true,
-            $user->hasRole('guru') => (bool) $this->classGroup?->isTaughtBy($user),
-            $user->hasRole('wali') => $this->guardians()->where('user_id', $user->id)->exists(),
-            default => false,
+            $user->isParent() => $this->guardians()->where('user_id', $user->id)->exists(),
+            $user->isLimitedToTaughtGroups() => (bool) $this->classGroup?->isTaughtBy($user),
+            default => $user->can('peserta_didik.lihat'),
         };
     }
 

@@ -4,24 +4,30 @@
     </x-page-header>
 
     <div class="mb-6 flex flex-wrap gap-2">
-        <button type="button" wire:click="$set('category', '')" @class(['rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 ring-inset', 'bg-brand-700 text-white ring-brand-700' => $category === '', 'bg-white text-slate-600 ring-slate-200 hover:ring-brand-300' => $category !== ''])>
+        <button type="button" wire:click="$set('filter.kategori', '')" @class(['rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 ring-inset', 'bg-brand-700 text-white ring-brand-700' => $table->state['kategori'] === '', 'bg-white text-slate-600 ring-slate-200 hover:ring-brand-300' => $table->state['kategori'] !== ''])>
             Semua <span class="opacity-70">{{ $counts->sum() }}</span>
         </button>
         @foreach (\App\Models\Archive::CATEGORIES as $key => $label)
-            <button type="button" wire:click="$set('category', '{{ $key }}')" @class(['rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 ring-inset', 'bg-brand-700 text-white ring-brand-700' => $category === $key, 'bg-white text-slate-600 ring-slate-200 hover:ring-brand-300' => $category !== $key])>
+            <button type="button" wire:click="$set('filter.kategori', '{{ $key }}')" @class(['rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 ring-inset', 'bg-brand-700 text-white ring-brand-700' => $table->state['kategori'] === $key, 'bg-white text-slate-600 ring-slate-200 hover:ring-brand-300' => $table->state['kategori'] !== $key])>
                 {{ $label }} <span class="opacity-70">{{ $counts[$key] ?? 0 }}</span>
             </button>
         @endforeach
     </div>
 
     <x-card :padding="false" :subtitle="$archives->total().' dokumen · '.number_format($totalSize / 1048576, 1, ',', '.').' MB'" title="Daftar arsip">
-        <x-slot:actions>
-            <x-select wire:model.live="year" :options="$years" placeholder="Semua tahun" class="w-36" />
-            <x-search wire:model.live.debounce.400ms="search" placeholder="Judul, kata kunci, nomor..." class="w-64" />
-        </x-slot:actions>
+        <x-table.toolbar :table="$table" />
         <div class="table-wrap">
             <table class="table">
-                <thead><tr><th>Dokumen</th><th>Kategori</th><th>Tanggal</th><th>Akses</th><th>Diunggah</th><th></th></tr></thead>
+                <thead>
+                    <tr>
+                        <x-table.th-sort :table="$table" column="title">Dokumen</x-table.th-sort>
+                        <th>Kategori</th>
+                        <x-table.th-sort :table="$table" column="document_date">Tanggal</x-table.th-sort>
+                        <th>Akses</th>
+                        <x-table.th-sort :table="$table" column="created_at">Diunggah</x-table.th-sort>
+                        <th></th>
+                    </tr>
+                </thead>
                 <tbody>
                     @forelse ($archives as $a)
                         <tr wire:key="a-{{ $a->id }}">
@@ -51,18 +57,18 @@
                                 @if ($a->source_type === $letterClass && $a->source?->direction === 'out')
                                     <a href="{{ route('letters.print', $a->source_id) }}" target="_blank" class="btn-icon" title="Cetak surat"><x-icon name="printer" class="size-4" /></a>
                                 @endif
-                                @if ($canManage && ! $a->source_type && ($a->uploaded_by === auth()->id() || auth()->user()->hasRole('admin', 'kepsek')))
+                                @if ($canManage && ! $a->source_type && ($a->uploaded_by === auth()->id() || auth()->user()->can('arsip.hapus')))
                                     <button type="button" class="btn-icon hover:text-rose-600" wire:click="delete({{ $a->id }})" wire:confirm="Hapus arsip ini secara permanen?" title="Hapus"><x-icon name="trash-2" class="size-4" /></button>
                                 @endif
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6"><x-empty icon="folder-heart" title="Belum ada arsip" text="Unggah SK, akta pendirian, izin operasional, notulen, dan dokumen penting lainnya." /></td></tr>
+                        <x-table.empty :table="$table" colspan="6" icon="folder-heart" title="Belum ada arsip" text="Unggah SK, akta pendirian, izin operasional, notulen, dan dokumen penting lainnya." />
                     @endforelse
                 </tbody>
             </table>
         </div>
-        <div class="px-5 py-4">{{ $archives->links() }}</div>
+        <x-table.footer :rows="$archives" />
     </x-card>
 
     <x-modal wire:model="showForm" title="Unggah dokumen ke arsip" max-width="max-w-2xl">

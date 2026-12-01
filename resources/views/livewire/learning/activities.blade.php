@@ -1,8 +1,11 @@
 <div>
     <x-page-header title="Kegiatan & jurnal" subtitle="Catat kegiatan bermain, refleksi, dan saran kegiatan di rumah untuk wali.">
-        <x-select wire:model.live="groupId" class="w-48">@foreach ($groups as $g)<option value="{{ $g->id }}">{{ $g->name }}</option>@endforeach</x-select>
         @if ($canWrite)<x-button icon="plus" wire:click="create">Catat kegiatan</x-button>@endif
     </x-page-header>
+
+    <x-card :padding="false" class="mb-5">
+        <x-table.toolbar :table="$table" sort-menu :bordered="false" />
+    </x-card>
 
     <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         @forelse ($activities as $a)
@@ -32,10 +35,10 @@
                 </div>
             </article>
         @empty
-            <x-card class="md:col-span-3"><x-empty icon="palette" title="Belum ada kegiatan dicatat" text="Kegiatan yang diterbitkan akan langsung tampil di portal orang tua." /></x-card>
+            <x-card class="md:col-span-3"><x-table.empty :table="$table" :row="false" icon="palette" title="Belum ada kegiatan dicatat" text="Kegiatan yang diterbitkan akan langsung tampil di portal orang tua." /></x-card>
         @endforelse
     </div>
-    <div class="mt-6">{{ $activities->links() }}</div>
+    @if ($activities->total())<x-card :padding="false" class="mt-6"><x-table.footer :rows="$activities" :bordered="false" /></x-card>@endif
 
     <x-modal wire:model="showForm" :title="$editingId ? 'Ubah kegiatan' : 'Catat kegiatan'" max-width="max-w-2xl">
         <form wire:submit="save" id="activity-form" class="grid gap-4 sm:grid-cols-2">
@@ -44,7 +47,7 @@
             <x-input label="Judul kegiatan" wire:model="form.title" class="sm:col-span-2" required />
             <x-select label="Kategori" wire:model="form.category" :options="collect(\App\Models\DailyActivity::CATEGORIES)->map(fn ($c) => $c[0])->all()" class="sm:col-span-2" />
             <x-textarea label="Deskripsi & keterlibatan anak" wire:model="form.description" rows="3" class="sm:col-span-2" required />
-            <x-file-input label="Foto dokumentasi" wire:model="photo" accept="image/*" hint="Pastikan wali anak di foto mengizinkan publikasi" class="sm:col-span-2" :preview="$photo?->temporaryUrl()" />
+            <x-file-input label="Foto dokumentasi" wire:model="photo" accept="image/*" hint="Pastikan wali anak di foto mengizinkan publikasi" class="sm:col-span-2" :file="$photo" />
             <x-textarea label="Refleksi guru" wire:model="form.reflection" rows="2" />
             <x-textarea label="Kendala" wire:model="form.obstacles" rows="2" />
             <x-textarea label="Tindak lanjut" wire:model="form.follow_up" rows="2" />

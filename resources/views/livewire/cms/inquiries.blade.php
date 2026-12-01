@@ -1,6 +1,9 @@
 <div>
     <x-page-header title="Pesan masuk" subtitle="Balas melalui WhatsApp, lalu catat ringkasan balasan di sini." />
     <div class="mx-auto max-w-3xl space-y-3">
+        <x-card :padding="false">
+            <x-table.toolbar :table="$table" sort-menu :bordered="false" />
+        </x-card>
         @forelse ($inquiries as $q)
             @php $wa = preg_replace('/^0/', '62', preg_replace('/\D/', '', (string) $q->phone)); @endphp
             <div class="card p-5" wire:key="q-{{ $q->id }}">
@@ -20,8 +23,8 @@
                 @endif
             </div>
         @empty
-            <x-card><x-empty icon="inbox" title="Belum ada pesan" /></x-card>
+            <x-card><x-table.empty :table="$table" :row="false" icon="inbox" title="Belum ada pesan" /></x-card>
         @endforelse
-        <div>{{ $inquiries->links() }}</div>
+        @if ($inquiries->total())<x-card :padding="false"><x-table.footer :rows="$inquiries" :bordered="false" /></x-card>@endif
     </div>
 </div>

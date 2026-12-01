@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Livewire\Concerns\Toasts;
 use App\Models\Setting;
+use App\Support\UploadPreview;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -39,7 +40,7 @@ class Settings extends Component
         'kontak' => [
             'phone' => ['Telepon', 'input'], 'whatsapp' => ['WhatsApp (format 628…)', 'input'], 'email' => ['Email', 'input'],
             'opening_hours' => ['Jam layanan', 'input'], 'instagram' => ['URL Instagram', 'input'], 'facebook' => ['URL Facebook', 'input'],
-            'youtube' => ['URL YouTube', 'input'], 'maps_embed' => ['URL embed Google Maps', 'textarea'],
+            'youtube' => ['URL YouTube', 'input'], 'tiktok' => ['URL TikTok', 'input'], 'maps_embed' => ['URL embed Google Maps', 'textarea'],
         ],
         'keuangan' => [
             'bank_name' => ['Nama bank', 'input'], 'bank_account' => ['Nomor rekening', 'input'], 'bank_holder' => ['Atas nama', 'input'],
@@ -83,7 +84,7 @@ class Settings extends Component
     {
         $this->validate([
             's.school_name' => 'required|max:80', 's.email' => 'nullable|email', 's.spp_due_day' => 'nullable|integer|between:1,28',
-            's.late_after' => 'nullable|date_format:H:i', 'logo' => 'nullable|image|max:1024',
+            's.late_after' => 'nullable|date_format:H:i', 'logo' => 'nullable|image|mimes:'.UploadPreview::BROWSER_IMAGE_MIMES.'|max:1024',
             's.staff_qr_ttl' => 'required|integer|between:15,120', 's.staff_checkout_gap' => 'required|integer|between:0,240',
             's.staff_geofence' => 'required|in:off,log,reject', 's.staff_geofence_radius' => 'required|integer|between:10,5000',
             's.school_lat' => 'nullable|required_unless:s.staff_geofence,off|numeric|between:-90,90',

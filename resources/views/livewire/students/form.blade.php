@@ -8,8 +8,8 @@
                 <div class="md:row-span-3">
                     <span class="form-label">Foto</span>
                     <label class="flex aspect-square cursor-pointer items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed border-slate-200 bg-slate-50 hover:border-brand-300">
-                        @if ($photo)
-                            <img src="{{ $photo->temporaryUrl() }}" class="size-full object-cover" alt="">
+                        @if ($photoPreview = \App\Support\UploadPreview::url($photo))
+                            <img src="{{ $photoPreview }}" class="size-full object-cover" alt="">
                         @elseif ($student?->photo_url)
                             <img src="{{ $student->photo_url }}" class="size-full object-cover" alt="">
                         @else

@@ -1,6 +1,6 @@
 <div>
-    <h1 class="font-display text-3xl font-semibold text-tinta">Lupa kata sandi</h1>
-    <p class="mt-2 text-slate-500">Masukkan email akun Anda. Kami akan mengirim tautan untuk membuat kata sandi baru.</p>
+    <h1 class="text-center font-display text-2xl font-semibold text-tinta">Lupa kata sandi</h1>
+    <p class="mt-2 text-center text-sm text-slate-500">Masukkan email akun Anda. Kami akan mengirim tautan untuk membuat kata sandi baru.</p>
 
     @if ($sent)
         <x-alert type="success" class="mt-6">Jika email tersebut terdaftar, tautan reset kata sandi sudah dikirim. Periksa kotak masuk atau folder spam.</x-alert>

@@ -9,7 +9,14 @@
         <x-button variant="secondary" wire:click="applySupplies">Terapkan ke semua</x-button>
     </div>
 
+    <x-card :padding="false" class="mb-5">
+        <x-table.toolbar :table="$table" :per-page="false" :bordered="false" />
+    </x-card>
+
     <form wire:submit="save" class="space-y-3">
+        @if ($students->isEmpty())
+            <x-card><x-table.empty :table="$table" :row="false" icon="notebook-pen" title="Belum ada anak di kelompok ini" /></x-card>
+        @endif
         @foreach ($students as $id => $s)
             @php $n = $notes[$id] ?? null; @endphp
             @if ($n)
@@ -22,7 +29,7 @@
                         <div class="space-y-3">
                             <div class="flex flex-wrap gap-1.5">
                                 @foreach (\App\Models\DailyNote::MOODS as $key => $label)
-                                    <button type="button" wire:click="$set('notes.{{ $id }}.mood', '{{ $key }}')" @class(['rounded-full px-3 py-1 text-sm transition', 'bg-mentari text-tinta font-semibold' => $n['mood'] === $key, 'bg-slate-100 text-slate-600 hover:bg-slate-200' => $n['mood'] !== $key])>{{ $label }}</button>
+                                    <button type="button" wire:click="$set('notes.{{ $id }}.mood', '{{ $key }}')" @class(['inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm transition', 'bg-mentari text-tinta font-semibold' => $n['mood'] === $key, 'bg-slate-100 text-slate-600 hover:bg-slate-200' => $n['mood'] !== $key])><x-icon :name="\App\Models\DailyNote::MOOD_ICONS[$key]" class="size-4" /> {{ $label }}</button>
                                 @endforeach
                             </div>
                             <div class="grid gap-3 sm:grid-cols-4">

@@ -4,6 +4,9 @@
     </x-page-header>
 
     <div class="mx-auto max-w-3xl space-y-3">
+        <x-card :padding="false">
+            <x-table.toolbar :table="$table" sort-menu :bordered="false" />
+        </x-card>
         @forelse ($announcements as $a)
             @php $read = $a->isReadBy(auth()->user()); @endphp
             <article wire:key="ann-{{ $a->id }}" @class(['card overflow-hidden transition', 'ring-2 ring-rose-200' => $a->is_urgent])>
@@ -26,7 +29,7 @@
                         @if ($canManage)
                             <div class="mt-4 flex items-center justify-between text-xs text-slate-500">
                                 <span><x-icon name="eye" class="inline size-3.5" /> Dibaca {{ $a->reads_count }} orang</span>
-                                @if ($a->created_by === auth()->id() || auth()->user()->hasRole('admin', 'kepsek'))
+                                @if ($a->created_by === auth()->id() || auth()->user()->can('pengumuman.hapus'))
                                     <button type="button" wire:click="delete({{ $a->id }})" wire:confirm="Hapus pengumuman ini?" class="font-semibold text-rose-600">Hapus</button>
                                 @endif
                             </div>
@@ -35,9 +38,9 @@
                 @endif
             </article>
         @empty
-            <x-card><x-empty icon="megaphone" title="Belum ada pengumuman" /></x-card>
+            <x-card><x-table.empty :table="$table" :row="false" icon="megaphone" title="Belum ada pengumuman" /></x-card>
         @endforelse
-        <div>{{ $announcements->links() }}</div>
+        @if ($announcements->total())<x-card :padding="false"><x-table.footer :rows="$announcements" :bordered="false" /></x-card>@endif
     </div>
 
     <x-modal wire:model="showForm" title="Pengumuman baru" max-width="max-w-2xl">
@@ -50,7 +53,7 @@
             @endif
             <x-input label="Waktu terbit" type="datetime-local" wire:model="form.published_at" hint="Atur waktu mendatang untuk jadwal publikasi" />
             <x-checkbox wire:model="form.is_urgent" label="Pengumuman darurat" description="Ditandai merah dan dikirim juga lewat email" />
-            @unless (auth()->user()->hasRole('guru'))
+            @unless (auth()->user()->isLimitedToTaughtGroups())
                 <x-checkbox wire:model="form.is_public" label="Tampilkan juga di website sekolah" />
             @endunless
         </form>

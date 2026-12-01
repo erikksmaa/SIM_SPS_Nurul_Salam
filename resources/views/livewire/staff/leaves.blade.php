@@ -16,7 +16,7 @@
                                 <p class="mt-1 text-sm">{{ $leave->reason }}</p>
                             </div>
                         </div>
-                        @can('setujui')
+                        @can('izin_cuti.setujui')
                             @if ($leave->user_id !== auth()->id())
                                 <div class="flex flex-wrap items-end gap-2">
                                     <x-select wire:model="substitutes.{{ $leave->id }}" :options="$teachers" placeholder="Guru pengganti" class="w-44" />
@@ -34,40 +34,38 @@
         </x-card>
     @endif
 
-    <div class="grid gap-6 xl:grid-cols-2">
-        <x-card title="Pengajuan saya" :padding="false">
+    <x-card :title="$canSeeAll ? 'Riwayat pengajuan' : 'Pengajuan saya'" :padding="false">
+        <x-table.toolbar :table="$table" />
+        <div class="table-wrap">
             <table class="table">
+                <thead>
+                    <tr>
+                        @if ($canSeeAll)<th>Pegawai</th>@endif
+                        <x-table.th-sort :table="$table" column="start_date">Tanggal</x-table.th-sort>
+                        <th>Alasan</th>
+                        <th>Pengganti</th>
+                        <x-table.th-sort :table="$table" column="created_at">Diajukan</x-table.th-sort>
+                        <th class="text-right">Status</th>
+                    </tr>
+                </thead>
                 <tbody>
-                    @forelse ($mine as $leave)
-                        <tr>
+                    @forelse ($leaves as $leave)
+                        <tr wire:key="l-{{ $leave->id }}">
+                            @if ($canSeeAll)<td class="font-semibold">{{ $leave->user?->name }}</td>@endif
                             <td><p class="font-semibold">{{ \App\Models\StaffLeave::TYPES[$leave->type] }} · {{ $leave->days }} hari</p><p class="text-xs text-slate-500">{{ tanggal($leave->start_date, 'd M') }} – {{ tanggal($leave->end_date, 'd M Y') }}</p></td>
-                            <td class="text-sm">{{ \Illuminate\Support\Str::limit($leave->reason, 50) }}</td>
+                            <td class="text-sm">{{ \Illuminate\Support\Str::limit($leave->reason, 60) }}</td>
+                            <td class="text-sm">{{ $leave->substitute?->name ?? '—' }}</td>
+                            <td class="text-sm text-slate-500">{{ tanggal($leave->created_at, 'd M Y') }}</td>
                             <td class="text-right"><x-badge :color="\App\Models\StaffLeave::STATUSES[$leave->status][1]">{{ \App\Models\StaffLeave::STATUSES[$leave->status][0] }}</x-badge></td>
                         </tr>
                     @empty
-                        <tr><td><x-empty icon="plane" title="Belum pernah mengajukan" /></td></tr>
+                        <x-table.empty :table="$table" :colspan="$canSeeAll ? 6 : 5" icon="plane" title="Belum ada pengajuan" />
                     @endforelse
                 </tbody>
             </table>
-        </x-card>
-        @if ($canSeeAll)
-            <x-card title="Riwayat keputusan" :padding="false">
-                <table class="table">
-                    <tbody>
-                        @forelse ($recent as $leave)
-                            <tr>
-                                <td><p class="font-semibold">{{ $leave->user->name }}</p><p class="text-xs text-slate-500">{{ \App\Models\StaffLeave::TYPES[$leave->type] }} · {{ tanggal($leave->start_date, 'd M') }}–{{ tanggal($leave->end_date, 'd M') }}</p></td>
-                                <td class="text-sm">@if ($leave->substitute)Pengganti: {{ $leave->substitute->name }}@endif</td>
-                                <td class="text-right"><x-badge :color="\App\Models\StaffLeave::STATUSES[$leave->status][1]">{{ \App\Models\StaffLeave::STATUSES[$leave->status][0] }}</x-badge></td>
-                            </tr>
-                        @empty
-                            <tr><td class="text-sm text-slate-500">Belum ada riwayat.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </x-card>
-        @endif
-    </div>
+        </div>
+        <x-table.footer :rows="$leaves" />
+    </x-card>
 
     <x-modal wire:model="showForm" title="Ajukan izin / cuti">
         <form wire:submit="save" id="leave-form" class="grid gap-4 sm:grid-cols-2">

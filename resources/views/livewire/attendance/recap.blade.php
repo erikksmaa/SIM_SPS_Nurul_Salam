@@ -2,20 +2,24 @@
     <x-page-header title="Rekap presensi" :subtitle="$group?->name.' · '.tanggal($month.'-01', 'F Y')">
         <x-select wire:model.live="groupId" class="w-48">@foreach ($groups as $g)<option value="{{ $g->id }}">{{ $g->name }}</option>@endforeach</x-select>
         <x-input type="month" wire:model.live="month" class="w-44" />
-        @if ($group)
-            <x-button variant="secondary" icon="file-down" href="{{ route('exports.download', ['type' => 'attendance', 'kelompok' => $group->id, 'bulan' => $month]) }}">CSV</x-button>
-        @endif
     </x-page-header>
 
     <x-card :padding="false">
+        <x-table.toolbar :table="$table" :per-page="false">
+            @if ($group)
+                @can('rekap_presensi.ekspor')
+                    <x-button variant="secondary" icon="file-down" wire:click="export">Ekspor CSV</x-button>
+                @endcan
+            @endif
+        </x-table.toolbar>
         <div class="table-wrap">
             <table class="table text-xs">
                 <thead>
                     <tr>
-                        <th class="sticky left-0 z-10 bg-slate-50">Nama</th>
+                        <x-table.th-sort :table="$table" column="name" class="sticky left-0 z-10 bg-slate-50">Nama</x-table.th-sort>
                         @foreach ($days as $d)<th @class(['px-1 text-center', 'text-brand-700' => $d->isToday()])>{{ $d->format('d') }}<br><span class="font-normal">{{ mb_substr($d->translatedFormat('D'), 0, 2) }}</span></th>@endforeach
                         @foreach (['H', 'S', 'I', 'A'] as $c)<th class="text-center">{{ $c }}</th>@endforeach
-                        <th class="text-center">%</th>
+                        <x-table.th-sort :table="$table" column="hadir" class="text-center">% hadir</x-table.th-sort>
                     </tr>
                 </thead>
                 <tbody>
@@ -35,10 +39,11 @@
                             <td class="text-center">{{ $total ? round(($count['H'] ?? 0) / $total * 100) : 0 }}%</td>
                         </tr>
                     @empty
-                        <tr><td colspan="99"><x-empty icon="chart-column" title="Belum ada data" /></td></tr>
+                        <x-table.empty :table="$table" colspan="99" icon="chart-column" title="Belum ada data" />
                     @endforelse
                 </tbody>
             </table>
         </div>
+        @if ($students->isNotEmpty())<p class="border-t border-slate-100 px-5 py-4 text-sm text-slate-500">Menampilkan <span class="font-semibold text-tinta">{{ $students->count() }}</span> anak</p>@endif
     </x-card>
 </div>

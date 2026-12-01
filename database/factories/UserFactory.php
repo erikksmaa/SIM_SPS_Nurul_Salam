@@ -34,11 +34,12 @@ class UserFactory extends Factory
     }
 
     /**
-     * Pengguna dengan role tertentu (admin, kepsek, guru, tu, bendahara, wali).
+     * Pengguna dengan peran tertentu (admin, kepsek, guru, tu, bendahara, wali, atau peran custom).
      */
-    public function role(string $role): static
+    public function role(string ...$roles): static
     {
-        return $this->state(fn (array $attributes) => ['role' => $role, 'is_active' => true]);
+        return $this->state(fn (array $attributes) => ['is_active' => true])
+            ->afterCreating(fn (User $user) => $user->syncRoles($roles));
     }
 
     public function inactive(): static

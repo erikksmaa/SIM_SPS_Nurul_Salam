@@ -26,13 +26,13 @@ class FileController extends Controller
             'ppdb' => (function () use ($id, $user) {
                 $doc = PpdbDocument::findOrFail($id);
 
-                return [$doc->path, $user->hasRole('tu', 'kepsek')];
+                return [$doc->path, $user->can('ppdb.lihat')];
             })(),
             'payment' => (function () use ($id, $user) {
                 $payment = Payment::with('invoice.student')->findOrFail($id);
                 $isOwner = $user->isParent() && $payment->invoice->student?->isAccessibleBy($user);
 
-                return [$payment->proof_path, $user->hasRole('bendahara', 'kepsek') || $isOwner];
+                return [$payment->proof_path, $user->can('kas.lihat') || $isOwner];
             })(),
             'leave' => (function () use ($id, $user) {
                 $leave = StudentLeaveRequest::with('student')->findOrFail($id);
@@ -43,7 +43,7 @@ class FileController extends Controller
                 $letter = Letter::with('student')->findOrFail($id);
                 $isOwner = $user->isParent() && $letter->status === 'issued' && $letter->student?->isAccessibleBy($user);
 
-                return [$letter->attachment, $user->hasRole('tu', 'kepsek') || $letter->disposed_to === $user->id || $isOwner];
+                return [$letter->attachment, $user->can('surat.kelola') || $user->can('surat.setujui') || $letter->disposed_to === $user->id || $isOwner];
             })(),
             'archive' => (function () use ($id, $user) {
                 $archive = Archive::findOrFail($id);

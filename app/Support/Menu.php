@@ -5,94 +5,98 @@ namespace App\Support;
 use App\Models\User;
 
 /**
- * Navigasi sidebar per role. Tiap item: [label, nama route, ikon, role yang boleh, pola route aktif].
- * Menambah menu cukup di sini — sidebar otomatis menyesuaikan.
+ * Navigasi sidebar. Tiap item: [label, nama route, ikon, izin yang dibutuhkan, pola route aktif].
+ * Izin `null` = semua pegawai. Item tampil otomatis sesuai matriks peran × izin (izin `.lihat`);
+ * menambah menu cukup di sini.
  */
 class Menu
 {
+    /**
+     * @return array<string, list<array{0: string, 1: string, 2: string, 3: ?string, 4: string}>>
+     */
     public static function for(User $user): array
     {
-        $staff = User::STAFF_ROLES;
-
         $sections = [
             null => [
-                ['Dashboard', 'dashboard', 'layout-dashboard', $staff, 'dashboard'],
-                ['Pusat Persetujuan', 'approvals', 'stamp', ['kepsek'], 'approvals'],
-                ['Pengumuman', 'announcements', 'megaphone', $staff, 'announcements'],
+                ['Dashboard', 'dashboard', 'layout-dashboard', null, 'dashboard'],
+                ['Pusat Persetujuan', 'approvals', 'stamp', 'persetujuan.lihat', 'approvals'],
+                ['Pengumuman', 'announcements', 'megaphone', 'pengumuman.lihat', 'announcements'],
             ],
             'Akademik' => [
-                ['Presensi Anak', 'attendance.daily', 'calendar-check', ['guru'], 'attendance.daily'],
-                ['Rekap Presensi', 'attendance.recap', 'chart-column', ['guru', 'kepsek', 'tu'], 'attendance.recap'],
-                ['Izin dari Wali', 'attendance.leaves', 'mail-question', ['guru'], 'attendance.leaves'],
-                ['Kegiatan & Jurnal', 'learning.activities', 'palette', ['guru', 'kepsek'], 'learning.activities'],
-                ['Observasi', 'learning.observations', 'sparkles', ['guru', 'kepsek'], 'learning.observations'],
-                ['Buku Penghubung', 'learning.notes', 'notebook-pen', ['guru'], 'learning.notes'],
-                ['Laporan Perkembangan', 'reports.index', 'file-text', ['guru', 'kepsek', 'tu'], 'reports.*'],
-                ['Perencanaan (RPPM/RPPH)', 'learning.plans', 'pencil-ruler', ['guru', 'kepsek'], 'learning.plans'],
-                ['Pesan Wali', 'messages.index', 'message-circle', ['guru'], 'messages.index'],
-                ['Jadwal Harian', 'schedules.index', 'calendar-clock', ['tu', 'kepsek', 'guru'], 'schedules.index'],
-                ['Agenda & Kalender', 'cms.events', 'calendar-days', ['admin', 'kepsek', 'tu', 'guru'], 'cms.events'],
+                ['Presensi Anak', 'attendance.daily', 'calendar-check', 'presensi_anak.lihat', 'attendance.daily'],
+                ['Rekap Presensi', 'attendance.recap', 'chart-column', 'rekap_presensi.lihat', 'attendance.recap'],
+                ['Izin dari Wali', 'attendance.leaves', 'mail-question', 'izin_anak.lihat', 'attendance.leaves'],
+                ['Kegiatan & Jurnal', 'learning.activities', 'palette', 'kegiatan.lihat', 'learning.activities'],
+                ['Observasi', 'learning.observations', 'sparkles', 'observasi.lihat', 'learning.observations'],
+                ['Buku Penghubung', 'learning.notes', 'notebook-pen', 'buku_penghubung.lihat', 'learning.notes'],
+                ['Laporan Perkembangan', 'reports.index', 'file-text', 'laporan_perkembangan.lihat', 'reports.*'],
+                ['Perencanaan (RPPM/RPPH)', 'learning.plans', 'pencil-ruler', 'perencanaan.lihat', 'learning.plans'],
+                ['Pesan Wali', 'messages.index', 'message-circle', 'pesan_wali.lihat', 'messages.index'],
+                ['Jadwal Harian', 'schedules.index', 'calendar-clock', 'jadwal.lihat', 'schedules.index'],
+                ['Agenda & Kalender', 'cms.events', 'calendar-days', 'agenda.lihat', 'cms.events'],
             ],
             'Administrasi' => [
-                ['Surat & Dokumen', 'letters.index', 'mail', $staff, 'letters.index'],
-                ['Arsip Digital', 'archives.index', 'folder-heart', $staff, 'archives.index'],
+                ['Surat & Dokumen', 'letters.index', 'mail', 'surat.lihat', 'letters.index'],
+                ['Arsip Digital', 'archives.index', 'folder-heart', 'arsip.lihat', 'archives.index'],
             ],
             'Peserta Didik' => [
-                ['PPDB', 'ppdb.registrations', 'clipboard-list', ['tu', 'kepsek'], 'ppdb.registrations*'],
-                ['Periode PPDB', 'ppdb.periods', 'calendar-range', ['tu'], 'ppdb.periods'],
-                ['Data Peserta Didik', 'students.index', 'baby', ['tu', 'kepsek', 'guru', 'bendahara', 'admin'], 'students.*'],
-                ['Kelompok Belajar', 'groups.index', 'users-round', ['tu', 'kepsek', 'guru'], 'groups.*'],
+                ['PPDB', 'ppdb.registrations', 'clipboard-list', 'ppdb.lihat', 'ppdb.registrations*'],
+                ['Periode PPDB', 'ppdb.periods', 'calendar-range', 'periode_ppdb.lihat', 'ppdb.periods'],
+                ['Data Peserta Didik', 'students.index', 'baby', 'peserta_didik.lihat', 'students.*'],
+                ['Kelompok Belajar', 'groups.index', 'users-round', 'kelompok.lihat', 'groups.*'],
             ],
             'Kepegawaian' => [
-                ['Presensi Saya', 'staff.my-attendance', 'scan-line', ['kepsek', 'guru', 'tu', 'bendahara'], 'staff.my-attendance'],
-                ['Data Pegawai', 'staff.index', 'id-card', ['tu', 'kepsek'], 'staff.index'],
-                ['Presensi Pegawai', 'staff.attendance', 'fingerprint', ['tu', 'kepsek'], 'staff.attendance'],
-                ['Kios Presensi', 'staff.kiosks', 'monitor-smartphone', ['admin', 'tu'], 'staff.kiosks'],
-                ['Jam Kerja', 'staff.schedules', 'clock', ['admin', 'tu'], 'staff.schedules'],
-                ['Kartu QR Pegawai', 'staff.cards', 'qr-code', ['tu'], 'staff.cards'],
-                ['Izin & Cuti', 'staff.leaves', 'plane', $staff, 'staff.leaves'],
+                ['Presensi Saya', 'staff.my-attendance', 'scan-line', 'presensi_saya.lihat', 'staff.my-attendance'],
+                ['Data Pegawai', 'staff.index', 'id-card', 'pegawai.lihat', 'staff.index'],
+                ['Presensi Pegawai', 'staff.attendance', 'fingerprint', 'presensi_pegawai.lihat', 'staff.attendance'],
+                ['Kios Presensi', 'staff.kiosks', 'monitor-smartphone', 'kios.lihat', 'staff.kiosks'],
+                ['Jam Kerja', 'staff.schedules', 'clock', 'jam_kerja.lihat', 'staff.schedules'],
+                ['Kartu QR Pegawai', 'staff.cards', 'qr-code', 'kartu_qr.lihat', 'staff.cards'],
+                ['Izin & Cuti', 'staff.leaves', 'plane', 'izin_cuti.lihat', 'staff.leaves'],
             ],
             'Keuangan' => [
-                ['Tagihan', 'finance.invoices', 'receipt', ['bendahara', 'kepsek', 'tu'], 'finance.invoices'],
-                ['Verifikasi Pembayaran', 'finance.payments', 'badge-check', ['bendahara'], 'finance.payments'],
-                ['Kas & Transaksi', 'finance.cash', 'wallet', ['bendahara', 'kepsek'], 'finance.cash'],
-                ['Anggaran (RAPBS)', 'finance.budgets', 'scale', ['bendahara', 'kepsek'], 'finance.budgets'],
+                ['Tagihan', 'finance.invoices', 'receipt', 'tagihan.lihat', 'finance.invoices'],
+                ['Verifikasi Pembayaran', 'finance.payments', 'badge-check', 'pembayaran.lihat', 'finance.payments'],
+                ['Kas & Transaksi', 'finance.cash', 'wallet', 'kas.lihat', 'finance.cash'],
+                ['Anggaran (RAPBS)', 'finance.budgets', 'scale', 'anggaran.lihat', 'finance.budgets'],
             ],
             'Website' => [
-                ['Berita & Artikel', 'cms.posts', 'newspaper', ['admin', 'tu', 'kepsek'], 'cms.posts'],
-                ['Galeri', 'cms.gallery', 'images', ['admin', 'tu'], 'cms.gallery'],
-                ['FAQ & Testimoni', 'cms.pages', 'messages-square', ['admin', 'tu'], 'cms.pages'],
-                ['Pesan Masuk', 'cms.inquiries', 'inbox', ['admin', 'tu', 'kepsek'], 'cms.inquiries'],
+                ['Berita & Artikel', 'cms.posts', 'newspaper', 'berita.lihat', 'cms.posts'],
+                ['Galeri', 'cms.gallery', 'images', 'galeri.lihat', 'cms.gallery'],
+                ['FAQ & Testimoni', 'cms.pages', 'messages-square', 'faq_testimoni.lihat', 'cms.pages'],
+                ['Pesan Masuk', 'cms.inquiries', 'inbox', 'pesan_masuk.lihat', 'cms.inquiries'],
             ],
             'Sistem' => [
-                ['Laporan & Ekspor', 'exports.index', 'file-down', $staff, 'exports.index'],
-                ['Tahun Ajaran', 'master.years', 'calendar-cog', ['admin', 'tu'], 'master.years'],
-                ['Jenis Biaya', 'master.fees', 'tags', ['admin', 'bendahara'], 'master.fees'],
-                ['Indikator Perkembangan', 'master.indicators', 'list-checks', ['admin', 'kepsek'], 'master.indicators'],
-                ['Pengguna & Hak Akses', 'admin.users', 'shield-check', ['admin'], 'admin.users'],
-                ['Pengaturan Sekolah', 'admin.settings', 'settings', ['admin'], 'admin.settings'],
-                ['Audit Aktivitas', 'admin.logs', 'history', ['admin', 'kepsek'], 'admin.logs'],
-                ['Cadangan Data', 'admin.backups', 'database', ['admin'], 'admin.backups'],
+                ['Laporan & Ekspor', 'exports.index', 'file-down', 'laporan_ekspor.lihat', 'exports.index'],
+                ['Tahun Ajaran', 'master.years', 'calendar-cog', 'tahun_ajaran.lihat', 'master.years'],
+                ['Jenis Biaya', 'master.fees', 'tags', 'jenis_biaya.lihat', 'master.fees'],
+                ['Indikator Perkembangan', 'master.indicators', 'list-checks', 'indikator.lihat', 'master.indicators'],
+                ['Pengguna', 'admin.users', 'shield-check', 'pengguna.lihat', 'admin.users'],
+                ['Peran & Hak Akses', 'admin.roles', 'key-round', 'hak_akses.lihat', 'admin.roles'],
+                ['Pengaturan Sekolah', 'admin.settings', 'settings', 'pengaturan.lihat', 'admin.settings'],
+                ['Audit Aktivitas', 'admin.logs', 'history', 'audit.lihat', 'admin.logs'],
+                ['Cadangan Data', 'admin.backups', 'database', 'cadangan.lihat', 'admin.backups'],
             ],
         ];
 
+        // Portal orang tua: menu tetap, tidak diatur dari matriks hak akses.
         if ($user->isParent()) {
-            $sections = [
+            return [
                 null => [
-                    ['Beranda', 'parent.home', 'house', ['wali'], 'parent.home'],
-                    ['Kehadiran & Izin', 'parent.attendance', 'calendar-check', ['wali'], 'parent.attendance'],
-                    ['Kegiatan & Buku Penghubung', 'parent.activities', 'palette', ['wali'], 'parent.activities'],
-                    ['Perkembangan Anak', 'parent.development', 'sprout', ['wali'], 'parent.development'],
-                    ['Tagihan & Pembayaran', 'parent.bills', 'wallet', ['wali'], 'parent.bills'],
-                    ['Pesan ke Guru', 'parent.messages', 'message-circle', ['wali'], 'parent.messages'],
-                    ['Pengajuan Surat', 'parent.letters', 'mail', ['wali'], 'parent.letters'],
-                    ['Pengumuman', 'announcements', 'megaphone', ['wali'], 'announcements'],
+                    ['Beranda', 'parent.home', 'house', null, 'parent.home'],
+                    ['Kehadiran & Izin', 'parent.attendance', 'calendar-check', null, 'parent.attendance'],
+                    ['Kegiatan & Buku Penghubung', 'parent.activities', 'palette', null, 'parent.activities'],
+                    ['Perkembangan Anak', 'parent.development', 'sprout', null, 'parent.development'],
+                    ['Tagihan & Pembayaran', 'parent.bills', 'wallet', null, 'parent.bills'],
+                    ['Pesan ke Guru', 'parent.messages', 'message-circle', null, 'parent.messages'],
+                    ['Pengajuan Surat', 'parent.letters', 'mail', null, 'parent.letters'],
+                    ['Pengumuman', 'announcements', 'megaphone', null, 'announcements'],
                 ],
             ];
         }
 
         return collect($sections)
-            ->map(fn ($items) => array_values(array_filter($items, fn ($i) => in_array($user->role, $i[3], true))))
+            ->map(fn ($items) => array_values(array_filter($items, fn ($item) => $item[3] === null || $user->can($item[3]))))
             ->filter()
             ->all();
     }

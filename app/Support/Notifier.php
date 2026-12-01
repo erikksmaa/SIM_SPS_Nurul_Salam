@@ -12,7 +12,7 @@ class Notifier
     /** Kirim notifikasi ke semua user aktif dengan role tertentu */
     public static function roles(array $roles, string $title, string $body, ?string $url = null, string $icon = 'bell'): void
     {
-        $users = User::whereIn('role', $roles)->where('is_active', true)->get();
+        $users = User::role($roles)->where('is_active', true)->get();
         static::send($users, $title, $body, $url, $icon);
     }
 

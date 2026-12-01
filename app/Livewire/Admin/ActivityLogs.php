@@ -2,48 +2,50 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\WithDataTable;
 use App\Models\ActivityLog;
 use App\Models\User;
+use App\Support\Table\Filter;
+use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
-use Livewire\Attributes\Url;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 /** Riwayat aktivitas, perubahan data, verifikasi, dan persetujuan */
 #[Layout('components.layouts.app')]
 #[Title('Audit Aktivitas')]
 class ActivityLogs extends Component
 {
-    use WithPagination;
-
-    #[Url(except: '')]
-    public string $action = '';
-
-    #[Url(as: 'pengguna', except: '')]
-    public string $userId = '';
-
-    #[Url(as: 'tanggal', except: '')]
-    public string $date = '';
+    use WithDataTable;
 
     public ?int $detailId = null;
 
-    public function updated($prop): void
+    protected function baseQuery(): Builder
     {
-        if ($prop !== 'detailId') {
-            $this->resetPage();
-        }
+        return ActivityLog::with('user');
+    }
+
+    protected function filters(): array
+    {
+        return [
+            Filter::search('cari', ['description', 'ip_address'], 'Cari keterangan / IP...'),
+            Filter::select('aksi', 'Aksi', ActivityLog::ACTION_LABELS, 'action'),
+            Filter::relation('pengguna', 'Pengguna', 'user_id', fn () => User::staff()->orderBy('name')->pluck('name', 'id')),
+            Filter::select('modul', 'Data', fn () => ActivityLog::whereNotNull('subject_type')->distinct()->orderBy('subject_type')->pluck('subject_type')
+                ->mapWithKeys(fn (string $type) => [$type => class_basename($type)]), 'subject_type'),
+            Filter::dateRange('tanggal', 'Tanggal', 'created_at'),
+        ];
+    }
+
+    protected function sortable(): array
+    {
+        return ['created_at' => 'Waktu'];
     }
 
     public function render()
     {
         return view('livewire.admin.activity-logs', [
-            'logs' => ActivityLog::with('user')
-                ->when($this->action, fn ($q) => $q->where('action', $this->action))
-                ->when($this->userId, fn ($q) => $q->where('user_id', $this->userId))
-                ->when($this->date, fn ($q) => $q->whereDate('created_at', $this->date))
-                ->latest()->paginate(30),
-            'users' => User::staff()->orderBy('name')->pluck('name', 'id'),
+            'logs' => $this->rows(),
         ]);
     }
 }

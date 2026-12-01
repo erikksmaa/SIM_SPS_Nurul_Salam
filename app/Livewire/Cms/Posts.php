@@ -3,25 +3,31 @@
 namespace App\Livewire\Cms;
 
 use App\Livewire\Concerns\Toasts;
+use App\Livewire\Concerns\WithDataTable;
 use App\Models\Post;
+use App\Models\User;
+use App\Support\Table\Filter;
+use App\Support\UploadPreview;
+use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Livewire\WithPagination;
 
 /** Berita & artikel website. Isi ditulis dengan format Markdown sederhana. */
 #[Layout('components.layouts.app')]
 #[Title('Berita & Artikel')]
 class Posts extends Component
 {
-    use Toasts, WithFileUploads, WithPagination;
+    use Toasts, WithDataTable, WithFileUploads;
 
     public bool $showForm = false;
+
     public ?int $editingId = null;
+
     public array $form = [];
+
     public $cover;
-    public string $search = '';
 
     public function create(): void
     {
@@ -51,7 +57,7 @@ class Posts extends Component
             'form.body' => 'required|string',
             'form.is_published' => 'boolean',
             'form.published_at' => 'nullable|date',
-            'cover' => 'nullable|image|max:4096',
+            'cover' => 'nullable|image|mimes:'.UploadPreview::BROWSER_IMAGE_MIMES.'|max:4096',
         ], [], ['form.title' => 'judul', 'form.body' => 'isi'])['form'];
 
         $data['excerpt'] = $data['excerpt'] ?: null;
@@ -74,7 +80,37 @@ class Posts extends Component
     public function render()
     {
         return view('livewire.cms.posts', [
-            'posts' => Post::with('author')->when($this->search, fn ($q) => $q->where('title', 'like', "%{$this->search}%"))->latest('published_at')->paginate(15),
+            'posts' => $this->rows(),
         ]);
+    }
+
+    protected function baseQuery(): Builder
+    {
+        return Post::with('author');
+    }
+
+    protected function filters(): array
+    {
+        return [
+            Filter::search('cari', ['title', 'excerpt'], 'Cari judul...'),
+            Filter::select('jenis', 'Jenis', ['berita' => 'Berita', 'artikel' => 'Artikel'], 'type'),
+            Filter::select('status', 'Status', ['tayang' => 'Tayang', 'terjadwal' => 'Terjadwal', 'draf' => 'Draf'], fn (Builder $q, string $status) => match ($status) {
+                'tayang' => $q->where('is_published', true)->where('published_at', '<=', now()),
+                'terjadwal' => $q->where('is_published', true)->where('published_at', '>', now()),
+                default => $q->where('is_published', false),
+            }),
+            Filter::relation('penulis', 'Penulis', 'author_id', fn () => User::whereIn('id', Post::select('author_id'))->orderBy('name')->pluck('name', 'id')),
+            Filter::dateRange('tanggal', 'Tanggal terbit', 'published_at'),
+        ];
+    }
+
+    protected function sortable(): array
+    {
+        return ['published_at' => 'Tanggal terbit', 'title' => 'Judul'];
+    }
+
+    protected function defaultSort(): array
+    {
+        return ['published_at', 'desc'];
     }
 }

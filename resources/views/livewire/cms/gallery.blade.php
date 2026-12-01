@@ -21,8 +21,12 @@
         </x-card>
     </div>
 
+    <x-card :padding="false">
+        <x-table.toolbar :table="$table" sort-menu :bordered="false" />
+    </x-card>
+
     @forelse ($items as $albumName => $list)
-        <h2 class="mt-8 mb-3 font-display text-lg font-semibold">{{ $albumName }} <span class="text-sm font-normal text-slate-500">· {{ $list->count() }} item</span></h2>
+        <h2 class="mt-8 mb-3 font-display text-lg font-semibold">{{ $albumName }} <span class="text-sm font-normal text-slate-500">· {{ $list->count() }} item di halaman ini</span></h2>
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
             @foreach ($list as $item)
                 <div wire:key="g-{{ $item->id }}" @class(['group relative aspect-square overflow-hidden rounded-2xl bg-slate-100', 'opacity-40' => ! $item->is_published])>
@@ -40,6 +44,7 @@
             @endforeach
         </div>
     @empty
-        <x-card><x-empty icon="images" title="Galeri masih kosong" /></x-card>
+        <x-card class="mt-6"><x-table.empty :table="$table" :row="false" icon="images" title="Galeri masih kosong" /></x-card>
     @endforelse
+    @if ($page->total())<x-card :padding="false" class="mt-6"><x-table.footer :rows="$page" :bordered="false" /></x-card>@endif
 </div>

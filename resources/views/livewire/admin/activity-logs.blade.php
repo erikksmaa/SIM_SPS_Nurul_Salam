@@ -1,14 +1,15 @@
 <div>
     <x-page-header title="Audit aktivitas" subtitle="Setiap perubahan data penting tercatat otomatis dan tidak dapat diubah." />
     <x-card :padding="false">
-        <x-slot:actions>
-            <x-select wire:model.live="action" :options="\App\Models\ActivityLog::ACTION_LABELS" placeholder="Semua aksi" class="w-40" />
-            <x-select wire:model.live="userId" :options="$users" placeholder="Semua pengguna" class="w-48" />
-            <x-input type="date" wire:model.live="date" class="w-44" />
-        </x-slot:actions>
+        <x-table.toolbar :table="$table" />
         <div class="table-wrap">
             <table class="table">
-                <thead><tr><th>Waktu</th><th>Pengguna</th><th>Aktivitas</th><th>IP</th><th></th></tr></thead>
+                <thead>
+                    <tr>
+                        <x-table.th-sort :table="$table" column="created_at">Waktu</x-table.th-sort>
+                        <th>Pengguna</th><th>Aktivitas</th><th>IP</th><th></th>
+                    </tr>
+                </thead>
                 <tbody>
                     @forelse ($logs as $log)
                         <tr wire:key="log-{{ $log->id }}">
@@ -22,11 +23,11 @@
                             <tr><td colspan="5" class="bg-slate-50"><pre class="overflow-x-auto text-xs">{{ json_encode($log->properties, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}</pre></td></tr>
                         @endif
                     @empty
-                        <tr><td colspan="5"><x-empty icon="history" title="Belum ada aktivitas" /></td></tr>
+                        <x-table.empty :table="$table" colspan="5" icon="history" title="Belum ada aktivitas" />
                     @endforelse
                 </tbody>
             </table>
         </div>
-        <div class="px-5 py-4">{{ $logs->links() }}</div>
+        <x-table.footer :rows="$logs" />
     </x-card>
 </div>

@@ -168,11 +168,11 @@ class CoreSeeder extends Seeder
             $role = preg_replace('/\d+$/', '', $key);
             $users[$key] = User::updateOrCreate(['email' => $email], [
                 'name' => $name,
-                'role' => $role,
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
                 'is_active' => true,
             ]);
+            $users[$key]->syncRoles([$role]);
 
             Employee::updateOrCreate(['user_id' => $users[$key]->id], [
                 'position' => $position,

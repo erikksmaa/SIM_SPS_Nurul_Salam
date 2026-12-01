@@ -34,7 +34,7 @@ class Development extends Component
                 'data' => [
                     'labels' => $growth->map(fn ($r) => $r->measured_at->translatedFormat('M y'))->all(),
                     'datasets' => [
-                        ['label' => 'Berat (kg)', 'data' => $growth->pluck('weight')->all(), 'borderColor' => '#2f8068', 'backgroundColor' => '#2f8068', 'tension' => .35, 'yAxisID' => 'y'],
+                        ['label' => 'Berat (kg)', 'data' => $growth->pluck('weight')->all(), 'borderColor' => '#855836', 'backgroundColor' => '#855836', 'tension' => .35, 'yAxisID' => 'y'],
                         ['label' => 'Tinggi (cm)', 'data' => $growth->pluck('height')->all(), 'borderColor' => '#f5b52e', 'backgroundColor' => '#f5b52e', 'tension' => .35, 'yAxisID' => 'y1'],
                     ],
                 ],

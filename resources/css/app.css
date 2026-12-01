@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/plus-jakarta-sans';
 @import '@fontsource-variable/fredoka';
+@import '@fontsource-variable/nunito';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../vendor/livewire/livewire/src/**/*.blade.php';
@@ -10,47 +11,77 @@
 @source '../../app/**/*.php';
 
 /* -------------------------------------------------------------------------
- | Token desain SPS Nurul Salam
- | Hijau daun (utama), kuning mentari, jambu, langit — terinspirasi krayon
- | anak dan motif kawung batik Pekalongan.
+ | Token desain SPS Nurul Salam — Design System v2.0
+ | Coklat kakao & espresso (utama), kuning mentari, jambu, langit —
+ | terinspirasi krayon anak dan motif kawung batik Pekalongan.
  * ---------------------------------------------------------------------- */
 @theme {
     --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
     --font-display: 'Fredoka Variable', 'Plus Jakarta Sans Variable', ui-rounded, sans-serif;
+    /* Font isi khusus website publik (layout `site`) */
+    --font-site: 'Nunito Variable', 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
 
-    --color-brand-50: #eef7f3;
-    --color-brand-100: #d5ece2;
-    --color-brand-200: #abd8c6;
-    --color-brand-300: #78bda3;
-    --color-brand-400: #4a9d82;
-    --color-brand-500: #2f8068;
-    --color-brand-600: #246853;
-    --color-brand-700: #1f5d4c;
-    --color-brand-800: #1a4a3d;
-    --color-brand-900: #163d33;
-    --color-brand-950: #0b231d;
+    /* Brand Primary — Warm Cocoa & Espresso Scale */
+    --color-brand-50: #fbf6f1;
+    --color-brand-100: #ead8c8;
+    --color-brand-200: #d5b89f;
+    --color-brand-300: #b88e6c;
+    --color-brand-400: #9c6d49;
+    --color-brand-500: #855836;
+    --color-brand-600: #6e4628;
+    --color-brand-700: #5c391e;
+    --color-brand-800: #4a2c16;
+    --color-brand-900: #3b2210;
+    --color-brand-950: #1f1006;
 
+    /* Accents & Neutrals */
     --color-mentari: #f5b52e;
     --color-mentari-soft: #fdf0cf;
     --color-jambu: #e2577f;
     --color-jambu-soft: #fbe1e8;
     --color-langit: #3e8ed0;
     --color-langit-soft: #dcecf8;
-    --color-tinta: #1c2826;
-    --color-kabut: #eef5f1;
+    --color-tinta: #2a1e18;
+    --color-kabut: #f6efe8;
+    --color-cream: #fffdf7;
+
+    /* Website publik — gaya "buku tulis ceria" */
+    --color-kertas: #fffdf6;
+    --color-garis: #cfdce6;
+    --color-margin: #e8837a;
+    --color-krem: #faf7ef;
+    --color-krem-tua: #ece7da;
 
     --radius-blob: 2rem 2rem 2rem 0.75rem;
 }
 
 /* Motif kawung sebagai latar dekoratif */
 @utility bg-kawung {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%231f5d4c' stroke-width='1.2' opacity='.5'%3E%3Cellipse cx='24' cy='12' rx='6' ry='10'/%3E%3Cellipse cx='24' cy='36' rx='6' ry='10'/%3E%3Cellipse cx='12' cy='24' rx='10' ry='6'/%3E%3Cellipse cx='36' cy='24' rx='10' ry='6'/%3E%3Ccircle cx='24' cy='24' r='1.6' fill='%231f5d4c'/%3E%3C/g%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%235c391e' stroke-width='1.2' opacity='.5'%3E%3Cellipse cx='24' cy='12' rx='6' ry='10'/%3E%3Cellipse cx='24' cy='36' rx='6' ry='10'/%3E%3Cellipse cx='12' cy='24' rx='10' ry='6'/%3E%3Cellipse cx='36' cy='24' rx='10' ry='6'/%3E%3Ccircle cx='24' cy='24' r='1.6' fill='%235c391e'/%3E%3C/g%3E%3C/svg%3E");
     background-size: 48px 48px;
 }
 
 @utility bg-kawung-light {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.2' opacity='.35'%3E%3Cellipse cx='24' cy='12' rx='6' ry='10'/%3E%3Cellipse cx='24' cy='36' rx='6' ry='10'/%3E%3Cellipse cx='12' cy='24' rx='10' ry='6'/%3E%3Cellipse cx='36' cy='24' rx='10' ry='6'/%3E%3C/g%3E%3C/svg%3E");
     background-size: 48px 48px;
+}
+
+/* Kertas buku tulis: garis horizontal tiap 52px (dipakai page-hero publik) */
+@utility bg-buku-tulis {
+    background-color: var(--color-kertas);
+    background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 51px, var(--color-garis) 51px, var(--color-garis) 52px);
+}
+
+/* Tekstur titik halus untuk latar gelap (footer publik) */
+@utility bg-titik {
+    background-image: radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1.4px);
+    background-size: 16px 16px;
+}
+
+/* Pola titik halus coklat untuk panel fallback gambar (website publik) */
+@utility bg-titik-coklat {
+    background-image: radial-gradient(rgb(133 88 54 / 0.16) 1.2px, transparent 1.6px);
+    background-size: 18px 18px;
 }
 
 @layer base {
@@ -144,7 +175,7 @@
 
     /* ---------- Kartu & tabel ---------- */
     .card {
-        @apply rounded-2xl border border-slate-200/80 bg-white;
+        @apply rounded-2xl border border-brand-100/70 bg-white shadow-[0_10px_28px_rgba(42,30,24,0.06)];
     }
 
     .card-header {
@@ -185,8 +216,9 @@
             hover:bg-white/10 hover:text-white;
     }
 
+    /* Docked left-rounded active pill: menempel ke tepi kanan sidebar, menyatu dengan workspace */
     .nav-link.active {
-        @apply bg-white text-brand-800 shadow-sm;
+        @apply -mr-4 rounded-l-full rounded-r-none bg-[#f8f3ee] pr-6 font-bold text-brand-700 shadow-none hover:bg-[#f8f3ee] hover:text-brand-700;
     }
 
     .nav-section {
@@ -200,6 +232,27 @@
 
     .tab.active {
         @apply border-brand-600 text-brand-700;
+    }
+
+    /* ---------- Website publik ---------- */
+    .site {
+        font-family: var(--font-site);
+        font-size: 1.0625rem;
+        line-height: 1.65;
+    }
+
+    /* Tombol PPDB: pil kuning dengan bayangan bawah tebal, turun 2px saat ditekan */
+    .btn-ppdb {
+        @apply inline-flex items-center justify-center gap-2 rounded-full bg-mentari px-5 py-2.5 text-sm font-bold whitespace-nowrap text-tinta transition-[transform,box-shadow,filter] duration-100 hover:brightness-[1.03] active:translate-y-0.5;
+        box-shadow: 0 4px 0 #d9a21b;
+    }
+
+    .btn-ppdb:active {
+        box-shadow: 0 2px 0 #d9a21b;
+    }
+
+    .btn-outline-pill {
+        @apply inline-flex items-center justify-center gap-2 rounded-full border border-tinta/80 bg-white px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-tinta transition hover:bg-krem;
     }
 
     /* ---------- Konten artikel ---------- */

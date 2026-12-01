@@ -3,7 +3,11 @@
 namespace App\Livewire\Cms;
 
 use App\Livewire\Concerns\Toasts;
+use App\Livewire\Concerns\WithDataTable;
 use App\Models\GalleryPhoto;
+use App\Support\Table\Filter;
+use App\Support\UploadPreview;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -14,16 +18,19 @@ use Livewire\WithFileUploads;
 #[Title('Galeri')]
 class Gallery extends Component
 {
-    use Toasts, WithFileUploads;
+    use Toasts, WithDataTable, WithFileUploads;
 
     public array $photos = [];
+
     public string $album = 'Kegiatan';
+
     public string $videoUrl = '';
+
     public string $videoTitle = '';
 
     public function upload(): void
     {
-        $this->validate(['photos' => 'required|array|max:20', 'photos.*' => 'image|max:4096', 'album' => 'required|string|max:80'], [], ['photos' => 'foto']);
+        $this->validate(['photos' => 'required|array|max:20', 'photos.*' => 'image|mimes:'.UploadPreview::BROWSER_IMAGE_MIMES.'|max:4096', 'album' => 'required|string|max:80'], [], ['photos' => 'foto']);
 
         foreach ($this->photos as $photo) {
             GalleryPhoto::create([
@@ -63,10 +70,34 @@ class Gallery extends Component
         $this->toast('Item galeri dihapus.');
     }
 
+    protected function baseQuery(): Builder
+    {
+        return GalleryPhoto::query();
+    }
+
+    protected function filters(): array
+    {
+        return [
+            Filter::search('cari', ['title', 'album'], 'Cari judul / album...'),
+            Filter::select('album', 'Album', fn () => GalleryPhoto::distinct()->orderBy('album')->pluck('album', 'album')),
+            Filter::select('jenis', 'Jenis', ['foto' => 'Foto', 'video' => 'Video'], fn (Builder $q, string $type) => $type === 'video' ? $q->whereNotNull('video_url') : $q->whereNull('video_url')),
+            Filter::select('tampil', 'Tampil di website', ['1' => 'Ditampilkan', '0' => 'Disembunyikan'], 'is_published'),
+            Filter::dateRange('tanggal', 'Tanggal', 'taken_at'),
+        ];
+    }
+
+    protected function sortable(): array
+    {
+        return ['created_at' => 'Waktu unggah', 'taken_at' => 'Tanggal foto', 'title' => 'Judul'];
+    }
+
     public function render()
     {
+        $items = $this->rows();
+
         return view('livewire.cms.gallery', [
-            'items' => GalleryPhoto::latest()->get()->groupBy('album'),
+            'page' => $items,
+            'items' => $items->getCollection()->groupBy('album'),
             'albums' => GalleryPhoto::distinct()->pluck('album'),
         ]);
     }

@@ -1,4 +1,4 @@
-<div class="divide-y divide-slate-100 rounded-[1.75rem] ring-1 ring-slate-100" x-data="{ open: 0 }">
+<div class="divide-y divide-krem-tua rounded-3xl border border-krem-tua bg-white" x-data="{ open: 0 }">
     @foreach ($faqs as $i => $faq)
         <div>
             <button type="button" class="flex w-full items-center justify-between gap-4 p-5 text-left" x-on:click="open = open === {{ $i }} ? null : {{ $i }}" :aria-expanded="open === {{ $i }}">

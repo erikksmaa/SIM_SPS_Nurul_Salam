@@ -13,7 +13,7 @@ export async function renderQr(el) {
     if (!text) return
     let QRCode = await loadQrCode()
     let size = parseInt(el.dataset.qrSize || '240', 10)
-    let options = { width: size, margin: 1, errorCorrectionLevel: 'M', color: { dark: '#163d33', light: '#ffffff' } }
+    let options = { width: size, margin: 1, errorCorrectionLevel: 'M', color: { dark: '#3b2210', light: '#ffffff' } }
 
     if (el instanceof HTMLCanvasElement) {
         await QRCode.toCanvas(el, text, options)
@@ -129,7 +129,7 @@ document.addEventListener('alpine:init', () => {
                 this.ttl = data.ttl
                 this.expiresAt = Date.now() + data.expires_in * 1000
                 let QRCode = await loadQrCode()
-                await QRCode.toCanvas(this.$refs.qr, data.url, { width: 640, margin: 1, errorCorrectionLevel: 'M', color: { dark: '#163d33', light: '#ffffff' } })
+                await QRCode.toCanvas(this.$refs.qr, data.url, { width: 640, margin: 1, errorCorrectionLevel: 'M', color: { dark: '#3b2210', light: '#ffffff' } })
                 this.online = true
             } catch (e) {
                 this.online = false

@@ -67,6 +67,8 @@ class Dashboard extends Component
     public function render()
     {
         $user = auth()->user();
+        // Dashboard tidak menggabungkan peran: seksi mengikuti satu peran utama (config hak_akses.urutan_peran_utama).
+        $role = $user->primaryRole();
         $data = [
             'user' => $user,
             'myAttendance' => StaffAttendance::where('user_id', $user->id)->whereDate('date', today())->first(),
@@ -75,7 +77,7 @@ class Dashboard extends Component
         ];
 
         // ---- Kehadiran pegawai hari ini (kepsek, tu)
-        if ($user->hasRole('kepsek', 'tu')) {
+        if (in_array($role, ['kepsek', 'tu'], true)) {
             $data['staffToday'] = app(StaffAttendanceService::class)->todaySummary();
         }
 
@@ -83,7 +85,7 @@ class Dashboard extends Component
         $activeStudents = Student::active()->count();
 
         // ---- Statistik umum sekolah (kepsek, admin, tu)
-        if ($user->hasRole('kepsek', 'admin', 'tu')) {
+        if (in_array($role, ['kepsek', 'admin', 'tu'], true)) {
             $data['school'] = [
                 'students' => $activeStudents,
                 'present' => (clone $todayAttendance)->where('status', 'H')->count(),
@@ -101,7 +103,7 @@ class Dashboard extends Component
                     'labels' => $trend->map(fn ($r) => Carbon::parse($r->date)->translatedFormat('d M'))->values()->all(),
                     'datasets' => [[
                         'label' => 'Kehadiran (%)', 'data' => $trend->map(fn ($r) => $r->t ? round($r->h / $r->t * 100) : 0)->values()->all(),
-                        'borderColor' => '#2f8068', 'backgroundColor' => 'rgba(47,128,104,.12)', 'fill' => true, 'tension' => .4, 'pointRadius' => 3,
+                        'borderColor' => '#855836', 'backgroundColor' => 'rgba(133,88,54,.12)', 'fill' => true, 'tension' => .4, 'pointRadius' => 3,
                     ]],
                 ],
                 'options' => ['maintainAspectRatio' => false, 'plugins' => ['legend' => ['display' => false]], 'scales' => ['y' => ['min' => 0, 'max' => 100]]],
@@ -111,7 +113,7 @@ class Dashboard extends Component
         }
 
         // ---- Kepala sekolah
-        if ($user->hasRole('kepsek')) {
+        if ($role === 'kepsek') {
             $data['queue'] = [
                 'ppdb' => PpdbRegistration::whereIn('status', ['verified', 'interview'])->count(),
                 'reports' => DevelopmentReport::where('status', 'submitted')->count(),
@@ -121,7 +123,7 @@ class Dashboard extends Component
         }
 
         // ---- Tata usaha
-        if ($user->hasRole('tu')) {
+        if ($role === 'tu') {
             $data['tu'] = [
                 'newRegistrations' => PpdbRegistration::where('status', 'submitted')->count(),
                 'readyToConvert' => PpdbRegistration::whereIn('status', ['accepted', 'reenrolled'])->count(),
@@ -132,7 +134,7 @@ class Dashboard extends Component
         }
 
         // ---- Bendahara
-        if ($user->hasRole('bendahara')) {
+        if ($role === 'bendahara') {
             $data['finance'] = $this->financeSummary();
             $data['pendingPayments'] = Payment::with('invoice.student')->where('status', 'pending')->latest()->take(5)->get();
             $data['topArrears'] = Invoice::with('student.classGroup')->outstanding()->whereDate('due_date', '<', today())
@@ -140,7 +142,7 @@ class Dashboard extends Component
         }
 
         // ---- Guru
-        if ($user->hasRole('guru')) {
+        if ($role === 'guru') {
             $groups = $user->teachingGroups()->withCount('students')->get();
             $groupIds = $groups->pluck('id');
             $studentIds = Student::active()->whereIn('class_group_id', $groupIds)->pluck('id');
@@ -162,7 +164,7 @@ class Dashboard extends Component
         }
 
         // ---- Admin
-        if ($user->hasRole('admin')) {
+        if ($role === 'admin') {
             $data['admin'] = [
                 'users' => User::count(),
                 'inactive' => User::where('is_active', false)->count(),

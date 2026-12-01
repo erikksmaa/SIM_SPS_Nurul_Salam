@@ -3,10 +3,13 @@
 namespace App\Livewire\Groups;
 
 use App\Livewire\Concerns\Toasts;
+use App\Livewire\Concerns\WithDataTable;
 use App\Models\AcademicYear;
 use App\Models\ClassGroup;
 use App\Models\Student;
 use App\Models\StudentGroupHistory;
+use App\Support\Table\Filter;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
@@ -17,6 +20,7 @@ use Livewire\Component;
 class Show extends Component
 {
     use Toasts;
+    use WithDataTable;
 
     public ClassGroup $group;
 
@@ -33,13 +37,13 @@ class Show extends Component
     public function mount(ClassGroup $group): void
     {
         $user = auth()->user();
-        abort_if($user->hasRole('guru') && ! $group->isTaughtBy($user), 403);
+        abort_if($user->isLimitedToTaughtGroups() && ! $group->isTaughtBy($user), 403);
         $this->group = $group;
     }
 
     public function addStudents(): void
     {
-        Gate::authorize('kelola-kelompok');
+        Gate::authorize('kelompok.kelola');
         $this->validate(['toAdd' => 'required|array|min:1'], [], ['toAdd' => 'anak']);
 
         $free = $this->group->capacity - $this->group->students()->count();
@@ -57,7 +61,7 @@ class Show extends Component
     /** Pindah / naik kelompok untuk anak terpilih */
     public function moveSelected(): void
     {
-        Gate::authorize('kelola-kelompok');
+        Gate::authorize('kelompok.kelola');
         $this->validate(['selected' => 'required|array|min:1', 'targetGroup' => 'required|exists:class_groups,id'], [], ['targetGroup' => 'kelompok tujuan']);
         abort_if($this->targetGroup === $this->group->id, 422);
 
@@ -69,7 +73,7 @@ class Show extends Component
 
     public function graduateSelected(): void
     {
-        Gate::authorize('kelola-kelompok');
+        Gate::authorize('kelompok.kelola');
         $this->validate(['selected' => 'required|array|min:1']);
 
         DB::transaction(function () {
@@ -92,12 +96,37 @@ class Show extends Component
         });
     }
 
+    protected function baseQuery(): Builder
+    {
+        return Student::where('class_group_id', $this->group->id)->where('status', 'aktif');
+    }
+
+    protected function filters(): array
+    {
+        return [
+            Filter::search('cari', ['name', 'nickname', 'nis'], 'Nama / NIS...'),
+            Filter::select('jk', 'Jenis kelamin', ['L' => 'Laki-laki', 'P' => 'Perempuan'], 'gender'),
+            Filter::boolean('alergi', 'Punya alergi', fn (Builder $q) => $q->whereNotNull('allergies')->where('allergies', '!=', '')),
+        ];
+    }
+
+    protected function sortable(): array
+    {
+        return ['name' => 'Nama', 'nis' => 'NIS', 'usia' => 'Usia'];
+    }
+
+    protected function defaultSort(): array
+    {
+        return ['name', 'asc'];
+    }
+
     public function render()
     {
         $this->group->load(['homeroomTeacher', 'assistantTeacher']);
 
         return view('livewire.groups.show', [
-            'students' => $this->group->students()->orderBy('name')->get(),
+            'students' => $this->rows(),
+            'memberCount' => $this->group->students()->count(),
             'candidates' => $this->showAdd
                 ? Student::active()->where(fn ($q) => $q->whereNull('class_group_id')->orWhere('class_group_id', '!=', $this->group->id))
                     ->with('classGroup')->search($this->addSearch)->orderByRaw('class_group_id is not null')->orderBy('name')->limit(50)->get()

@@ -3,10 +3,14 @@
 namespace App\Livewire\Attendance;
 
 use App\Livewire\Concerns\Toasts;
+use App\Livewire\Concerns\WithDataTable;
 use App\Models\Attendance;
+use App\Models\Student;
 use App\Models\StudentLeaveRequest;
 use App\Support\Notifier;
+use App\Support\Table\Filter;
 use Carbon\CarbonPeriod;
+use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -17,12 +21,13 @@ use Livewire\Component;
 class LeaveRequests extends Component
 {
     use Toasts;
+    use WithDataTable;
 
     public array $notes = [];
 
     protected function studentIds()
     {
-        return \App\Models\Student::whereIn('class_group_id', auth()->user()->teachingGroups()->pluck('id'))->pluck('id');
+        return Student::whereIn('class_group_id', auth()->user()->teachingGroups()->pluck('id'))->pluck('id');
     }
 
     public function review(int $id, string $decision): void
@@ -50,13 +55,38 @@ class LeaveRequests extends Component
         $this->toast('Pengajuan '.($decision === 'approved' ? 'dikonfirmasi' : 'ditolak').'.');
     }
 
+    /** Riwayat keputusan untuk anak di kelompok yang diampu. */
+    protected function baseQuery(): Builder
+    {
+        return StudentLeaveRequest::with(['student'])->whereIn('student_id', $this->studentIds())->where('status', '!=', 'pending');
+    }
+
+    protected function filters(): array
+    {
+        return [
+            Filter::select('status', 'Keputusan', ['approved' => 'Dikonfirmasi', 'rejected' => 'Ditolak']),
+            Filter::select('jenis', 'Jenis', ['S' => 'Sakit', 'I' => 'Izin'], 'type'),
+            Filter::relation('anak', 'Anak', 'student_id', fn () => Student::whereKey($this->studentIds())->orderBy('name')->pluck('name', 'id')),
+            Filter::dateRange('tanggal', 'Tanggal izin', 'start_date'),
+        ];
+    }
+
+    protected function sortable(): array
+    {
+        return ['reviewed_at' => 'Tanggal dikonfirmasi', 'start_date' => 'Tanggal izin'];
+    }
+
+    /** Riwayat: keputusan terbaru di atas. */
+    protected function defaultSort(): array
+    {
+        return ['reviewed_at', 'desc'];
+    }
+
     public function render()
     {
-        $ids = $this->studentIds();
-
         return view('livewire.attendance.leave-requests', [
-            'pending' => StudentLeaveRequest::with(['student', 'requester'])->whereIn('student_id', $ids)->where('status', 'pending')->oldest()->get(),
-            'history' => StudentLeaveRequest::with(['student'])->whereIn('student_id', $ids)->where('status', '!=', 'pending')->latest('reviewed_at')->take(20)->get(),
+            'pending' => StudentLeaveRequest::with(['student', 'requester'])->whereIn('student_id', $this->studentIds())->where('status', 'pending')->oldest()->get(),
+            'history' => $this->rows(),
         ]);
     }
 }

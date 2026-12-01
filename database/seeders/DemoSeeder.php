@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\AcademicYear;
 use App\Models\Announcement;
 use App\Models\Attendance;
+use App\Models\CashTransaction;
 use App\Models\ClassGroup;
 use App\Models\DailyActivity;
 use App\Models\DailyNote;
@@ -13,10 +14,12 @@ use App\Models\Event;
 use App\Models\FeeType;
 use App\Models\GrowthRecord;
 use App\Models\Guardian;
+use App\Models\Invoice;
 use App\Models\Observation;
 use App\Models\Post;
 use App\Models\PpdbPeriod;
 use App\Models\PpdbRegistration;
+use App\Models\Role;
 use App\Models\Student;
 use App\Models\StudentGroupHistory;
 use App\Models\User;
@@ -38,7 +41,7 @@ class DemoSeeder extends Seeder
         $year = AcademicYear::current();
         $groups = ClassGroup::all();
         $aspects = DevelopmentAspect::with('indicators')->get();
-        Auth::setUser(User::where('role', 'tu')->first()); // agar log audit & created_by terisi
+        Auth::setUser(User::role('tu')->first()); // agar log audit & created_by terisi
 
         $boys = ['Muhammad Rafa Alfarizi', 'Ahmad Fathan', 'Arsyad Maulana', 'Daffa Ramadhan', 'Faiz Al Ghifari', 'Hafiz Pratama', 'Ibrahim Yusuf', 'Kenzo Alvaro', 'Rizky Akbar', 'Zidan Habibie', 'Umar Faruq', 'Naufal Hakim', 'Azka Pratama', 'Raihan Saputra'];
         $girls = ['Aisyah Humaira', 'Zahra Khairunnisa', 'Nadhira Putri', 'Alesha Naura', 'Hana Safitri', 'Kayla Azzahra', 'Salsabila Ramadhani', 'Fatimah Az Zahra', 'Syifa Aulia', 'Qonita Rahma', 'Adiba Shakila', 'Inara Maryam', 'Naila Husna', 'Mikayla Ayu'];
@@ -46,9 +49,10 @@ class DemoSeeder extends Seeder
 
         // Akun wali demo dengan 2 anak (kakak-adik)
         $demoParent = User::updateOrCreate(['email' => 'wali@sps.test'], [
-            'name' => 'Rina Wulandari', 'role' => 'wali', 'phone' => '081234567890',
+            'name' => 'Rina Wulandari', 'phone' => '081234567890',
             'password' => Hash::make('password'), 'email_verified_at' => now(), 'is_active' => true,
         ]);
+        $demoParent->syncRoles(['wali']);
         $mother = Guardian::create(['user_id' => $demoParent->id, 'name' => 'Rina Wulandari', 'relation' => 'ibu', 'phone' => '081234567890', 'email' => 'wali@sps.test', 'occupation' => 'Guru', 'address' => 'Sidodadi RT 02/RW 01, Kedungwuni Timur']);
         $father = Guardian::create(['name' => 'Hendra Kurniawan', 'relation' => 'ayah', 'phone' => '081298765432', 'occupation' => 'Wiraswasta', 'address' => 'Sidodadi RT 02/RW 01, Kedungwuni Timur']);
 
@@ -183,24 +187,24 @@ class DemoSeeder extends Seeder
         }
 
         // Tagihan SPP 2 bulan + sebagian lunas
-        Auth::setUser(User::where('role', 'bendahara')->first());
+        Auth::setUser(User::role('bendahara')->first());
         $billing = app(BillingService::class);
         $billing->generateMonthly(now()->subMonth()->format('Y-m'));
         $billing->generateMonthly(now()->format('Y-m'));
         $seragam = FeeType::byCode('SERAGAM');
         $billing->bulkCreate($students->take(8)->pluck('id'), $seragam, ['title' => 'Seragam Tahun Ajaran '.$year->name, 'amount' => $seragam->default_amount, 'due_date' => now()->addDays(20)]);
 
-        foreach (\App\Models\Invoice::where('period', now()->subMonth()->format('Y-m'))->get() as $inv) {
+        foreach (Invoice::where('period', now()->subMonth()->format('Y-m'))->get() as $inv) {
             if (rand(1, 10) <= 8) {
                 $billing->recordPayment($inv, $inv->total, $faker->randomElement(['tunai', 'transfer']), now()->subMonth()->day(rand(3, 15))->toDateString());
             }
         }
-        \App\Models\CashTransaction::create(['date' => now()->subDays(5), 'type' => 'out', 'category' => 'ATK & Bahan Ajar', 'amount' => 275000, 'description' => 'Pembelian kertas origami, krayon, dan lem', 'created_by' => auth()->id()]);
-        \App\Models\CashTransaction::create(['date' => now()->subDays(12), 'type' => 'out', 'category' => 'Listrik, Air & Internet', 'amount' => 180000, 'description' => 'Tagihan listrik & internet bulan lalu', 'created_by' => auth()->id()]);
-        \App\Models\CashTransaction::create(['date' => now()->subDays(20), 'type' => 'in', 'category' => 'BOP PAUD', 'amount' => 3600000, 'description' => 'Pencairan BOP PAUD tahap 2', 'created_by' => auth()->id()]);
+        CashTransaction::create(['date' => now()->subDays(5), 'type' => 'out', 'category' => 'ATK & Bahan Ajar', 'amount' => 275000, 'description' => 'Pembelian kertas origami, krayon, dan lem', 'created_by' => auth()->id()]);
+        CashTransaction::create(['date' => now()->subDays(12), 'type' => 'out', 'category' => 'Listrik, Air & Internet', 'amount' => 180000, 'description' => 'Tagihan listrik & internet bulan lalu', 'created_by' => auth()->id()]);
+        CashTransaction::create(['date' => now()->subDays(20), 'type' => 'in', 'category' => 'BOP PAUD', 'amount' => 3600000, 'description' => 'Pencairan BOP PAUD tahap 2', 'created_by' => auth()->id()]);
 
         // Pendaftar PPDB contoh
-        Auth::setUser(User::where('role', 'tu')->first());
+        Auth::setUser(User::role('tu')->first());
         $period = PpdbPeriod::first();
         foreach ([['Alif Rahman Hakim', 'L', 'submitted'], ['Shafiyyah Nur', 'P', 'verified'], ['Bilal Ar Rasyid', 'L', 'accepted'], ['Kirana Larasati', 'P', 'revision']] as [$name, $g, $status]) {
             PpdbRegistration::create([
@@ -241,9 +245,21 @@ class DemoSeeder extends Seeder
             Event::create(['title' => $title, 'type' => $type, 'start_at' => today()->addDays($d)->setTimeFromTimeString($time), 'location' => $type === 'libur' ? null : 'SPS Nurul Salam', 'is_public' => $type !== 'rapat', 'is_holiday' => $type === 'libur', 'created_by' => auth()->id()]);
         }
 
-        Announcement::create(['title' => 'Jadwal Pertemuan Wali Murid', 'body' => 'Assalamu\'alaikum Ayah Bunda. Pertemuan wali murid akan dilaksanakan minggu depan pukul 08.00 WIB di ruang kelas masing-masing. Mohon kehadirannya.', 'audience' => 'orang_tua', 'published_at' => now()->subDay(), 'created_by' => User::where('role', 'kepsek')->value('id')]);
-        Announcement::create(['title' => 'Bawa Bekal Sehat Setiap Jumat', 'body' => 'Mulai pekan ini setiap hari Jumat adalah Hari Bekal Sehat. Mohon Ananda dibawakan bekal buah atau sayur.', 'audience' => 'semua', 'is_public' => true, 'published_at' => now()->subDays(3), 'created_by' => User::where('role', 'kepsek')->value('id')]);
-        Announcement::create(['title' => 'Pengumpulan Jurnal Mingguan', 'body' => 'Bapak/Ibu guru dimohon melengkapi jurnal pembelajaran dan observasi paling lambat Sabtu.', 'audience' => 'pegawai', 'published_at' => now()->subDays(2), 'created_by' => User::where('role', 'kepsek')->value('id')]);
+        Announcement::create(['title' => 'Jadwal Pertemuan Wali Murid', 'body' => 'Assalamu\'alaikum Ayah Bunda. Pertemuan wali murid akan dilaksanakan minggu depan pukul 08.00 WIB di ruang kelas masing-masing. Mohon kehadirannya.', 'audience' => 'orang_tua', 'published_at' => now()->subDay(), 'created_by' => User::role('kepsek')->value('id')]);
+        Announcement::create(['title' => 'Bawa Bekal Sehat Setiap Jumat', 'body' => 'Mulai pekan ini setiap hari Jumat adalah Hari Bekal Sehat. Mohon Ananda dibawakan bekal buah atau sayur.', 'audience' => 'semua', 'is_public' => true, 'published_at' => now()->subDays(3), 'created_by' => User::role('kepsek')->value('id')]);
+        Announcement::create(['title' => 'Pengumpulan Jurnal Mingguan', 'body' => 'Bapak/Ibu guru dimohon melengkapi jurnal pembelajaran dan observasi paling lambat Sabtu.', 'audience' => 'pegawai', 'published_at' => now()->subDays(2), 'created_by' => User::role('kepsek')->value('id')]);
+
+        // Presensi pegawai QR: kios, kartu, dan presensi 2 pekan terakhir
+        $this->call(StaffAttendanceDemoSeeder::class);
+
+        // Contoh peran custom (matriks hak akses): koordinator kurikulum meninjau perencanaan semua kelompok.
+        // Diberikan sebagai peran kedua ke guru3 — contoh pengguna berperan ganda.
+        $coordinator = Role::firstOrCreate(['name' => 'koordinator_kurikulum', 'guard_name' => 'web'], [
+            'label' => 'Koordinator Kurikulum',
+            'description' => 'Meninjau RPPM/RPPH dan memantau jurnal kegiatan & observasi semua kelompok.',
+        ]);
+        $coordinator->syncPermissions(['perencanaan.lihat', 'perencanaan.setujui', 'kegiatan.lihat', 'observasi.lihat', 'jadwal.lihat', 'laporan_perkembangan.lihat']);
+        User::where('email', 'guru3@sps.test')->first()?->assignRole($coordinator);
 
         Auth::forgetUser();
     }

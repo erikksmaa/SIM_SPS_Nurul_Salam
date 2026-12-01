@@ -3,9 +3,17 @@
         <x-button icon="plus" wire:click="create">Tulis berita</x-button>
     </x-page-header>
     <x-card :padding="false">
-        <x-slot:actions><x-search wire:model.live.debounce.400ms="search" placeholder="Cari judul..." class="w-64" /></x-slot:actions>
+        <x-table.toolbar :table="$table" />
+        <div class="table-wrap">
         <table class="table">
-            <thead><tr><th>Judul</th><th>Jenis</th><th>Tanggal terbit</th><th>Status</th><th></th></tr></thead>
+            <thead>
+                <tr>
+                    <x-table.th-sort :table="$table" column="title">Judul</x-table.th-sort>
+                    <th>Jenis</th>
+                    <x-table.th-sort :table="$table" column="published_at">Tanggal terbit</x-table.th-sort>
+                    <th>Status</th><th></th>
+                </tr>
+            </thead>
             <tbody>
                 @forelse ($posts as $p)
                     <tr wire:key="post-{{ $p->id }}">
@@ -20,11 +28,12 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5"><x-empty icon="newspaper" title="Belum ada berita" /></td></tr>
+                    <x-table.empty :table="$table" colspan="5" icon="newspaper" title="Belum ada berita" />
                 @endforelse
             </tbody>
         </table>
-        <div class="px-5 py-4">{{ $posts->links() }}</div>
+        </div>
+        <x-table.footer :rows="$posts" />
     </x-card>
 
     <x-modal wire:model="showForm" :title="$editingId ? 'Ubah berita' : 'Tulis berita'" max-width="max-w-3xl">
@@ -32,7 +41,7 @@
             <x-input label="Judul" wire:model="form.title" class="sm:col-span-2" />
             <x-select label="Jenis" wire:model="form.type" :options="['berita' => 'Berita', 'artikel' => 'Artikel']" />
             <x-input label="Waktu terbit" type="datetime-local" wire:model="form.published_at" />
-            <x-file-input label="Gambar sampul" wire:model="cover" accept="image/*" class="sm:col-span-2" :preview="$cover?->temporaryUrl()" hint="Rasio 16:9 disarankan, maks. 4 MB" />
+            <x-file-input label="Gambar sampul" wire:model="cover" accept="image/*" class="sm:col-span-2" :file="$cover" hint="Rasio 16:9 disarankan, maks. 4 MB" />
             <x-textarea label="Ringkasan" wire:model="form.excerpt" rows="2" hint="Kosongkan untuk diambil otomatis dari isi" class="sm:col-span-2" />
             <x-textarea label="Isi" wire:model="form.body" rows="10" class="sm:col-span-2" hint="Pisahkan paragraf dengan baris kosong. Format: **tebal**, *miring*, ## Subjudul, - daftar" />
             <x-checkbox wire:model="form.is_published" label="Terbitkan" class="sm:col-span-2" />

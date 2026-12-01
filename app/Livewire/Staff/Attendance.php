@@ -3,12 +3,17 @@
 namespace App\Livewire\Staff;
 
 use App\Livewire\Concerns\Toasts;
+use App\Livewire\Concerns\WithDataTable;
+use App\Models\Role;
 use App\Models\StaffAttendance;
 use App\Models\User;
 use App\Models\WorkSchedule;
 use App\Services\StaffAttendanceService;
+use App\Support\Exports\StaffAttendanceCsv;
+use App\Support\Table\Filter;
 use App\Support\WorkCalendar;
 use Carbon\CarbonPeriod;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
@@ -23,13 +28,10 @@ use Livewire\Component;
 #[Title('Presensi Pegawai')]
 class Attendance extends Component
 {
-    use Toasts;
+    use Toasts, WithDataTable;
 
     #[Url(as: 'bulan')]
     public string $month = '';
-
-    #[Url(as: 'pegawai', except: '')]
-    public string $userId = '';
 
     public bool $showDetail = false;
 
@@ -44,6 +46,73 @@ class Attendance extends Component
     public function mount(): void
     {
         $this->month = preg_match('/^\d{4}-\d{2}$/', $this->month) ? $this->month : now()->format('Y-m');
+    }
+
+    /** Presensi bulan terpilih (untuk filter, urutan, dan ekspor). */
+    protected function monthRecords(): Builder
+    {
+        $start = Carbon::createFromFormat('!Y-m', $this->month)->startOfMonth();
+
+        return StaffAttendance::whereBetween('date', [$start->toDateString(), $start->copy()->endOfMonth()->toDateString()]);
+    }
+
+    protected function baseQuery(): Builder
+    {
+        return User::attendanceRequired()->with('workSchedule');
+    }
+
+    protected function filters(): array
+    {
+        return [
+            Filter::search('cari', ['name', 'employee.position'], 'Cari nama pegawai...'),
+            Filter::relation('pegawai', 'Pegawai', 'id', fn () => User::attendanceRequired()->orderBy('name')->pluck('name', 'id')),
+            Filter::select('peran', 'Peran', fn () => Role::whereNotIn('name', ['wali'])->get()->mapWithKeys(fn (Role $r) => [$r->name => $r->display_name]),
+                fn (Builder $q, string $role) => $q->whereHas('roles', fn ($r) => $r->where('name', $role))),
+            Filter::select('status', 'Punya catatan', ['A' => 'Alpa', 'I' => 'Izin', 'S' => 'Sakit', 'C' => 'Cuti'],
+                fn (Builder $q, string $status) => $q->whereIn('users.id', $this->monthRecords()->where('status', $status)->select('user_id'))),
+            Filter::boolean('terlambat', 'Pernah terlambat', fn (Builder $q) => $q->whereIn('users.id', $this->monthRecords()->where('late_minutes', '>', 0)->select('user_id'))),
+            Filter::boolean('tanpa_pulang', 'Tanpa presensi pulang', fn (Builder $q) => $q->whereIn('users.id', $this->monthRecords()->where('no_check_out', true)->select('user_id'))),
+        ];
+    }
+
+    protected function sortable(): array
+    {
+        return ['name' => 'Nama', 'terlambat' => 'Total terlambat'];
+    }
+
+    protected function defaultSort(): array
+    {
+        return ['name', 'asc'];
+    }
+
+    protected function initialDirection(string $column): string
+    {
+        return $column === 'terlambat' ? 'desc' : 'asc';
+    }
+
+    protected function applySort(Builder $query, string $column, string $direction): void
+    {
+        if ($column === 'terlambat') {
+            $query->orderBy($this->monthRecords()->whereColumn('staff_attendances.user_id', 'users.id')->selectRaw('coalesce(sum(late_minutes), 0)'), $direction);
+        }
+
+        $query->orderBy('users.name', $column === 'name' ? $direction : 'asc')->orderBy('users.id');
+    }
+
+    protected function csvExport(): ?array
+    {
+        return [
+            'name' => 'staff-attendance',
+            'permission' => 'presensi_pegawai.ekspor',
+            'headers' => StaffAttendanceCsv::headers(),
+            'rows' => function () {
+                $order = $this->tableQuery()->pluck('users.id')->flip();
+
+                return $this->monthRecords()->with(StaffAttendanceCsv::WITH)->whereIn('user_id', $order->keys())->orderBy('date')->get()
+                    ->sortBy(fn ($r) => $r->date->toDateString().'|'.str_pad((string) $order[$r->user_id], 6, '0', STR_PAD_LEFT))
+                    ->map(StaffAttendanceCsv::row(...));
+            },
+        ];
     }
 
     public function openDetail(int $userId, string $date): void
@@ -68,7 +137,7 @@ class Attendance extends Component
 
     public function saveCorrection(StaffAttendanceService $service): void
     {
-        Gate::authorize('kelola-presensi-pegawai');
+        Gate::authorize('presensi_pegawai.kelola');
 
         $data = $this->validate([
             'correction.status' => 'required|in:'.implode(',', array_keys(StaffAttendance::STATUSES)),
@@ -110,7 +179,7 @@ class Attendance extends Component
         $days = $end->greaterThanOrEqualTo($start) ? $this->days($start, $end, $holidays) : collect();
 
         $allStaff = User::attendanceRequired()->with('workSchedule')->orderBy('name')->get();
-        $staff = $this->userId ? $allStaff->where('id', (int) $this->userId)->values() : $allStaff;
+        $staff = $this->tableQuery()->get();
         $default = WorkSchedule::default();
 
         $records = StaffAttendance::whereBetween('date', [$start->toDateString(), $monthEnd->toDateString()])
@@ -134,7 +203,7 @@ class Attendance extends Component
             'records' => $records,
             'schedules' => $staff->mapWithKeys(fn (User $u) => [$u->id => $u->workSchedule ?? $default]),
             'detail' => $detail,
-            'canCorrect' => Gate::allows('kelola-presensi-pegawai'),
+            'canCorrect' => Gate::allows('presensi_pegawai.kelola'),
         ]);
     }
 }

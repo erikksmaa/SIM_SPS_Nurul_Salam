@@ -10,6 +10,7 @@ use App\Models\PpdbRegistration;
 use App\Models\Student;
 use App\Support\Notifier;
 use App\Support\Numbering;
+use App\Support\UploadPreview;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -88,7 +89,7 @@ class Register extends Component
             3 => [
                 'files.akta' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048',
                 'files.kk' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048',
-                'files.foto' => 'required|image|max:2048',
+                'files.foto' => 'required|image|mimes:'.UploadPreview::BROWSER_IMAGE_MIMES.'|max:2048',
                 'files.ktp_ortu' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
                 'files.kia' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
             ],

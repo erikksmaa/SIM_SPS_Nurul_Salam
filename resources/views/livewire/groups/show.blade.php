@@ -1,10 +1,10 @@
 <div>
-    <x-page-header :title="$group->name" :subtitle="$group->program.' · '.$group->age_range.' · '.$students->count().' dari '.$group->capacity.' anak'" :back="route('groups.index')">
-        @can('kelola-kelompok')<x-button icon="user-plus" wire:click="$set('showAdd', true)">Tambah anak</x-button>@endcan
-        @if (auth()->user()->hasRole('guru'))<x-button variant="secondary" icon="calendar-check" href="{{ route('attendance.daily', ['kelompok' => $group->id]) }}" wire:navigate>Isi presensi</x-button>@endif
+    <x-page-header :title="$group->name" :subtitle="$group->program.' · '.$group->age_range.' · '.$memberCount.' dari '.$group->capacity.' anak'" :back="route('groups.index')">
+        @can('kelompok.kelola')<x-button icon="user-plus" wire:click="$set('showAdd', true)">Tambah anak</x-button>@endcan
+        @if (auth()->user()->can('presensi_anak.lihat'))<x-button variant="secondary" icon="calendar-check" href="{{ route('attendance.daily', ['kelompok' => $group->id]) }}" wire:navigate>Isi presensi</x-button>@endif
     </x-page-header>
 
-    @can('kelola-kelompok')
+    @can('kelompok.kelola')
         @if (count($selected))
             <div class="card mb-4 flex flex-wrap items-center gap-3 p-4">
                 <span class="text-sm font-semibold">{{ count($selected) }} anak dipilih</span>
@@ -17,22 +17,34 @@
     @endcan
 
     <x-card :padding="false">
+        <x-table.toolbar :table="$table" />
+        <div class="table-wrap">
         <table class="table">
-            <thead><tr>@can('kelola-kelompok')<th class="w-10"></th>@endcan<th>Nama</th><th>NIS</th><th>Usia</th><th>Catatan kesehatan</th></tr></thead>
+            <thead>
+                <tr>
+                    @can('kelompok.kelola')<th class="w-10"></th>@endcan
+                    <x-table.th-sort :table="$table" column="name">Nama</x-table.th-sort>
+                    <x-table.th-sort :table="$table" column="nis">NIS</x-table.th-sort>
+                    <x-table.th-sort :table="$table" column="usia">Usia</x-table.th-sort>
+                    <th>Catatan kesehatan</th>
+                </tr>
+            </thead>
             <tbody>
                 @forelse ($students as $s)
                     <tr wire:key="s-{{ $s->id }}">
-                        @can('kelola-kelompok')<td><input type="checkbox" value="{{ $s->id }}" wire:model.live="selected" class="size-4 accent-brand-700"></td>@endcan
+                        @can('kelompok.kelola')<td><input type="checkbox" value="{{ $s->id }}" wire:model.live="selected" class="size-4 accent-brand-700"></td>@endcan
                         <td><a href="{{ route('students.show', $s) }}" wire:navigate class="flex items-center gap-3 font-semibold hover:text-brand-700"><x-avatar :name="$s->name" :src="$s->photo_url" size="size-8" /> {{ $s->name }}</a></td>
                         <td class="font-mono text-xs">{{ $s->nis }}</td>
                         <td>{{ $s->age }}</td>
                         <td>@if ($s->allergies)<x-badge color="rose">Alergi {{ $s->allergies }}</x-badge>@else<span class="text-slate-400">—</span>@endif</td>
                     </tr>
                 @empty
-                    <tr><td colspan="5"><x-empty icon="users-round" title="Kelompok masih kosong" /></td></tr>
+                    <x-table.empty :table="$table" colspan="5" icon="users-round" title="Kelompok masih kosong" />
                 @endforelse
             </tbody>
         </table>
+        </div>
+        <x-table.footer :rows="$students" />
     </x-card>
 
     <x-modal wire:model="showAdd" title="Tambah anak ke {{ $group->name }}" max-width="max-w-xl">

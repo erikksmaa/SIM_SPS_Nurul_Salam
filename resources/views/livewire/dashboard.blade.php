@@ -10,8 +10,8 @@
             <h1 class="font-display text-2xl font-semibold sm:text-3xl">{{ $greeting }}, {{ strtok($user->name, ',') }}</h1>
             <p class="text-slate-500">{{ tanggal(today(), 'l, d F Y') }} · {{ $user->role_label }}</p>
         </div>
-        @if ($user->role !== 'admin')
-            <div class="card flex items-center gap-4 p-3 pl-4">
+        @if ($user->primaryRole() !== 'admin')
+            <div class="card flex items-center gap-4 p-3 pl-5">
                 <div class="text-sm">
                     <p class="text-slate-500">Presensi saya hari ini</p>
                     <p class="font-semibold">
@@ -41,7 +41,7 @@
 
     {{-- ================= GURU ================= --}}
     @isset($teacher)
-        <div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="mb-6 grid gap-5 md:grid-cols-2">
             <x-stat label="Presensi hari ini" :value="$teacher['attendanceDone'].' / '.$teacher['students']" :hint="$teacher['attendanceDone'] < $teacher['students'] ? 'Belum lengkap' : 'Lengkap'" icon="calendar-check" :href="route('attendance.daily')" />
             <x-stat label="Izin dari wali" :value="$teacher['leaveRequests']" hint="Menunggu konfirmasi" icon="mail-question" color="langit" :href="route('attendance.leaves')" />
             <x-stat label="Kegiatan pekan ini" :value="$teacher['activitiesThisWeek']" icon="palette" color="mentari" :href="route('learning.activities')" />
@@ -83,7 +83,7 @@
 
     {{-- ================= KEPALA SEKOLAH / TU / ADMIN: statistik sekolah ================= --}}
     @isset($school)
-        <div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="mb-6 grid gap-5 md:grid-cols-2">
             <x-stat label="Peserta didik aktif" :value="$school['students']" icon="baby" :href="route('students.index')" />
             <x-stat label="Hadir hari ini" :value="$school['present']" :hint="$school['students'] ? round($school['present'] / $school['students'] * 100).'% dari total' : null" icon="calendar-check" color="langit" />
             <x-stat label="Guru & pegawai" :value="$school['staff']" icon="id-card" color="mentari" />
@@ -92,7 +92,7 @@
     @endisset
 
     @isset($staffToday)
-        <div class="mb-6 grid gap-6 lg:grid-cols-[18rem_1fr_1fr]">
+        <div class="mb-6 grid gap-5 lg:grid-cols-2 2xl:grid-cols-[20rem_1fr_1fr]">
             <x-stat label="Pegawai hadir hari ini" :value="$staffToday['expected']->isEmpty() ? '—' : $staffToday['present']->count().' / '.$staffToday['expected']->count()"
                     :hint="$staffToday['expected']->isEmpty() ? 'Bukan hari kerja' : ($staffToday['on_leave']->count() ? $staffToday['on_leave']->count().' izin/sakit/cuti' : 'Semua dijadwalkan masuk')"
                     icon="fingerprint" color="langit" :href="route('staff.attendance')" />
@@ -121,7 +121,7 @@
     @endisset
 
     @isset($queue)
-        <div class="mb-6 grid gap-4 sm:grid-cols-3">
+        <div class="mb-6 grid gap-5 md:grid-cols-2 2xl:grid-cols-3">
             <x-stat label="Keputusan PPDB" :value="$queue['ppdb']" hint="Menunggu keputusan" icon="clipboard-check" color="violet" :href="route('approvals')" />
             <x-stat label="Laporan perkembangan" :value="$queue['reports']" hint="Menunggu pengesahan" icon="file-text" color="mentari" :href="route('approvals')" />
             <x-stat label="Izin & cuti pegawai" :value="$queue['leaves']" hint="Menunggu persetujuan" icon="plane" color="langit" :href="route('staff.leaves')" />
@@ -129,7 +129,7 @@
     @endisset
 
     @isset($tu)
-        <div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="mb-6 grid gap-5 md:grid-cols-2">
             <x-stat label="Pendaftar baru" :value="$tu['newRegistrations']" hint="Perlu diverifikasi" icon="user-plus" color="violet" :href="route('ppdb.registrations', ['status' => 'submitted'])" />
             <x-stat label="Siap diaktifkan" :value="$tu['readyToConvert']" hint="Diterima / daftar ulang" icon="user-check" :href="route('ppdb.registrations')" />
             <x-stat label="Belum punya kelompok" :value="$tu['unassigned']" icon="users-round" color="mentari" :href="route('groups.index')" />
@@ -138,15 +138,15 @@
     @endisset
 
     @isset($finance)
-        <div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="mb-6 grid gap-5 md:grid-cols-2">
             <x-stat label="Pemasukan bulan ini" :value="rupiah($finance['income'])" icon="trending-up" />
             <x-stat label="Pengeluaran bulan ini" :value="rupiah($finance['expense'])" icon="trending-down" color="mentari" />
-            <x-stat label="Saldo kas" :value="rupiah($finance['balance'])" icon="wallet" color="langit" :href="auth()->user()->hasRole('bendahara', 'kepsek') ? route('finance.cash') : null" />
+            <x-stat label="Saldo kas" :value="rupiah($finance['balance'])" icon="wallet" color="langit" :href="auth()->user()->can('kas.lihat') ? route('finance.cash') : null" />
             <x-stat label="Tunggakan" :value="rupiah($finance['arrears'])" :hint="$finance['pending'].' bukti bayar menunggu verifikasi'" icon="triangle-alert" color="rose" :href="route('finance.invoices', ['status' => 'overdue'])" />
         </div>
     @endisset
 
-    <div class="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
+    <div class="grid gap-6 xl:grid-cols-[1.5fr_1fr] xl:gap-8">
         <div class="space-y-6">
             @isset($attendanceChart)
                 <x-card title="Tren kehadiran anak" subtitle="Persentase hadir per hari sekolah">
@@ -208,7 +208,7 @@
 
         <div class="space-y-6">
             @isset($admin)
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
                     <x-stat label="Total akun" :value="$admin['users']" icon="users" :href="route('admin.users')" />
                     <x-stat label="Akun wali" :value="$admin['parents']" icon="heart-handshake" color="jambu" />
                     <x-stat label="Login hari ini" :value="$admin['logins']" icon="log-in" color="langit" />
@@ -231,7 +231,7 @@
             @endisset
 
             <x-card title="Agenda terdekat" :padding="false">
-                <x-slot:actions><a href="{{ route('cms.events') }}" wire:navigate class="text-sm font-semibold text-brand-700 @unless(auth()->user()->hasRole('admin', 'tu', 'kepsek', 'guru')) hidden @endunless">Kalender</a></x-slot:actions>
+                <x-slot:actions><a href="{{ route('cms.events') }}" wire:navigate class="text-sm font-semibold text-brand-700 @unless(auth()->user()->can('agenda.lihat')) hidden @endunless">Kalender</a></x-slot:actions>
                 <ul class="divide-y divide-slate-100">
                     @forelse ($events as $e)
                         <li class="flex gap-3 px-5 py-3">

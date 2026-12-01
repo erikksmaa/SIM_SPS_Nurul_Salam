@@ -20,14 +20,17 @@
     </x-page-header>
 
     <x-card :padding="false">
-        <x-slot:actions>
-            <x-select wire:model.live="group" :options="$groups" placeholder="Semua kelompok" class="w-44" />
-            <x-select wire:model.live="type" :options="['rppm' => 'RPPM', 'rpph' => 'RPPH']" placeholder="Semua jenis" class="w-36" />
-            <x-select wire:model.live="status" :options="collect(\App\Models\LessonPlan::STATUSES)->map(fn ($s) => $s[0])" placeholder="Semua status" class="w-44" />
-        </x-slot:actions>
+        <x-table.toolbar :table="$table" />
         <div class="table-wrap">
             <table class="table">
-                <thead><tr><th>Tema</th><th>Jenis</th><th>Kelompok</th><th>Periode</th><th>Status</th><th></th></tr></thead>
+                <thead>
+                    <tr>
+                        <x-table.th-sort :table="$table" column="theme">Tema</x-table.th-sort>
+                        <th>Jenis</th><th>Kelompok</th>
+                        <x-table.th-sort :table="$table" column="start_date">Periode</x-table.th-sort>
+                        <th>Status</th><th></th>
+                    </tr>
+                </thead>
                 <tbody>
                     @forelse ($plans as $p)
                         <tr wire:key="lp-{{ $p->id }}">
@@ -50,12 +53,12 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6"><x-empty icon="pencil-ruler" title="Belum ada rencana pembelajaran" text="Mulai dari RPPM mingguan, lalu turunkan menjadi RPPH harian." /></td></tr>
+                        <x-table.empty :table="$table" colspan="6" icon="pencil-ruler" title="Belum ada rencana pembelajaran" text="Mulai dari RPPM mingguan, lalu turunkan menjadi RPPH harian." />
                     @endforelse
                 </tbody>
             </table>
         </div>
-        <div class="px-5 py-4">{{ $plans->links() }}</div>
+        <x-table.footer :rows="$plans" />
     </x-card>
 
     {{-- Detail & tinjauan --}}

@@ -40,7 +40,7 @@ class Index extends Component
     public function mount(): void
     {
         $user = auth()->user();
-        if ($user->hasRole('guru') && $this->filter === '') {
+        if ($user->isLimitedToTaughtGroups() && $this->filter === '') {
             $this->filter = (string) ($user->teachingGroups()->value('id') ?? '');
         }
     }
@@ -52,7 +52,7 @@ class Index extends Component
 
     public function create(?int $day = null): void
     {
-        Gate::authorize('kelola-jadwal');
+        Gate::authorize('jadwal.kelola');
         $this->resetValidation();
         $this->editingId = null;
         $group = $this->view === 'kelompok' && $this->filter ? ClassGroup::find($this->filter) : null;
@@ -71,7 +71,7 @@ class Index extends Component
 
     public function edit(int $id): void
     {
-        Gate::authorize('kelola-jadwal');
+        Gate::authorize('jadwal.kelola');
         $this->resetValidation();
         $schedule = Schedule::findOrFail($id);
         $this->editingId = $schedule->id;
@@ -94,7 +94,7 @@ class Index extends Component
 
     public function save(): void
     {
-        Gate::authorize('kelola-jadwal');
+        Gate::authorize('jadwal.kelola');
         $data = $this->validate([
             'form.day_of_week' => 'required|integer|between:1,6',
             'form.start_time' => 'required|date_format:H:i',
@@ -126,7 +126,7 @@ class Index extends Component
 
     public function delete(int $id): void
     {
-        Gate::authorize('kelola-jadwal');
+        Gate::authorize('jadwal.kelola');
         Schedule::findOrFail($id)->delete();
         $this->showForm = false;
         $this->toast('Jadwal dihapus.');
@@ -134,7 +134,7 @@ class Index extends Component
 
     public function openCopy(): void
     {
-        Gate::authorize('kelola-jadwal');
+        Gate::authorize('jadwal.kelola');
         $this->copy = ['from' => 1, 'to' => []];
         $this->showCopy = true;
     }
@@ -142,7 +142,7 @@ class Index extends Component
     /** Salin jadwal satu hari ke hari lain; slot yang bentrok dilewati */
     public function copyDay(): void
     {
-        Gate::authorize('kelola-jadwal');
+        Gate::authorize('jadwal.kelola');
         $this->validate(['copy.from' => 'required|integer|between:1,6', 'copy.to' => 'required|array|min:1', 'copy.to.*' => 'integer|between:1,6'], [], ['copy.to' => 'hari tujuan']);
 
         $source = $this->scopedQuery()->where('day_of_week', $this->copy['from'])->get();
@@ -187,7 +187,7 @@ class Index extends Component
     public function render()
     {
         $user = auth()->user();
-        $groups = $user->hasRole('guru') ? $user->teachingGroups()->orderBy('age_min')->get() : ClassGroup::where('is_active', true)->orderBy('age_min')->get();
+        $groups = $user->isLimitedToTaughtGroups() ? $user->teachingGroups()->orderBy('age_min')->get() : ClassGroup::where('is_active', true)->orderBy('age_min')->get();
 
         $all = Schedule::with(['classGroup', 'teacher'])->orderBy('start_time')->get();
 
@@ -214,7 +214,7 @@ class Index extends Component
             default => (string) $s->class_group_id === $this->filter,
         });
 
-        if ($user->hasRole('guru')) {
+        if ($user->isLimitedToTaughtGroups()) {
             $visible = $visible->filter(fn ($s) => $groups->contains('id', $s->class_group_id) || $s->teacher_id === $user->id);
         }
 
@@ -225,7 +225,7 @@ class Index extends Component
             'conflictIds' => $conflictIds->unique(),
             'groups' => $groups->pluck('name', 'id'),
             'rooms' => $rooms->mapWithKeys(fn ($r) => [$r => $r]),
-            'teachers' => User::role('guru', 'kepsek')->where('is_active', true)->orderBy('name')->pluck('name', 'id'),
+            'teachers' => User::role(['guru', 'kepsek'])->where('is_active', true)->orderBy('name')->pluck('name', 'id'),
             'previewConflicts' => $this->showForm && ! empty($this->form['room']) && ! empty($this->form['start_time']) && ! empty($this->form['end_time']) && $this->form['start_time'] < $this->form['end_time']
                 ? Schedule::conflictsFor([
                     'id' => $this->editingId,
@@ -237,7 +237,7 @@ class Index extends Component
                     'teacher_id' => $this->form['teacher_id'] ?? null,
                 ])
                 : collect(),
-            'canManage' => $user->can('kelola-jadwal'),
+            'canManage' => $user->can('jadwal.kelola'),
         ]);
     }
 }

@@ -60,19 +60,19 @@
         </x-card>
     </div>
 
-    @php $hasActions = $canEdit || (auth()->user()->hasRole('kepsek') && $report->status === 'submitted') || ($report->status === 'approved' && auth()->user()->hasRole('kepsek', 'guru')); @endphp
+    @php $hasActions = $canEdit || (auth()->user()->can('laporan_perkembangan.setujui') && $report->status === 'submitted') || ($report->status === 'approved' && (auth()->user()->can('laporan_perkembangan.setujui') || auth()->user()->can('laporan_perkembangan.kelola'))); @endphp
     @if ($hasActions)
     <div class="sticky bottom-4 mt-6 flex flex-wrap items-end justify-end gap-2 rounded-2xl bg-white/90 p-3 shadow-lg ring-1 ring-slate-100 backdrop-blur">
         @if ($canEdit)
             <x-button variant="secondary" icon="save" wire:click="save">Simpan draf</x-button>
             <x-button icon="send" wire:click="save(true)" wire:confirm="Ajukan laporan ke kepala sekolah? Laporan tidak bisa diubah sampai ada permintaan revisi.">Ajukan pengesahan</x-button>
         @endif
-        @if (auth()->user()->hasRole('kepsek') && $report->status === 'submitted')
+        @if (auth()->user()->can('laporan_perkembangan.setujui') && $report->status === 'submitted')
             <x-input wire:model="revisionNote" placeholder="Catatan revisi untuk guru" class="w-full sm:w-80" />
             <x-button variant="secondary" icon="undo-2" wire:click="requestRevision">Minta revisi</x-button>
             <x-button icon="stamp" wire:click="approve" wire:confirm="Sahkan laporan ini?">Sahkan</x-button>
         @endif
-        @if ($report->status === 'approved' && auth()->user()->hasRole('kepsek', 'guru'))
+        @if ($report->status === 'approved' && (auth()->user()->can('laporan_perkembangan.setujui') || auth()->user()->can('laporan_perkembangan.kelola')))
             <x-button icon="send" wire:click="publish" wire:confirm="Terbitkan laporan ke portal orang tua?">Terbitkan ke wali</x-button>
         @endif
     </div>

@@ -21,7 +21,7 @@ class Backups extends Component
 
     public function backupNow(BackupService $backups): void
     {
-        Gate::authorize('kelola-backup');
+        Gate::authorize('cadangan.kelola');
 
         try {
             $path = $backups->create();
@@ -39,7 +39,7 @@ class Backups extends Component
 
     public function delete(string $name): void
     {
-        Gate::authorize('kelola-backup');
+        Gate::authorize('cadangan.kelola');
         $path = BackupService::DIRECTORY.'/'.basename($name);
         abort_unless(Storage::disk('local')->exists($path), 404);
 

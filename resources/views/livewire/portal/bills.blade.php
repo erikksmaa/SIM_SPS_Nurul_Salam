@@ -54,7 +54,7 @@
         <form wire:submit="submit" id="proof-form" class="grid gap-4 sm:grid-cols-2">
             <x-input label="Jumlah transfer" type="number" prefix="Rp" wire:model="form.amount" />
             <x-input label="Tanggal transfer" type="date" wire:model="form.paid_at" />
-            <x-file-input label="Foto / PDF bukti transfer" wire:model="proof" class="sm:col-span-2" :preview="$proof && str_starts_with($proof->getMimeType(), 'image/') ? $proof->temporaryUrl() : null" />
+            <x-file-input label="Foto / PDF bukti transfer" wire:model="proof" class="sm:col-span-2" :file="$proof" />
             <x-input label="Catatan (opsional)" wire:model="form.note" placeholder="Contoh: transfer dari rekening a.n. Hendra" class="sm:col-span-2" />
         </form>
         <x-slot:footer><x-button variant="secondary" x-on:click="open = false">Batal</x-button><x-button type="submit" form="proof-form" icon="send" wire:target="submit,proof">Kirim</x-button></x-slot:footer>
