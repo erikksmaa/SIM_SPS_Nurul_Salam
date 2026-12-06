@@ -32,7 +32,7 @@
                             <ul class="mt-4 space-y-3">
                                 @foreach ($group['items'] as $item)
                                     <li>
-                                        <a href="{{ $item['url'] }}" class="group block rounded-3xl border border-krem-tua bg-white p-5 transition hover:border-brand-200 motion-safe:hover:-translate-y-0.5">
+                                        <a href="{{ $item['url'] }}" class="group block rounded-3xl border border-krim bg-krim p-5 transition hover:border-brand-200 motion-safe:hover:-translate-y-0.5">
                                             <span class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                                                 <span class="font-semibold text-tinta group-hover:text-brand-700">{{ $item['title'] }}</span>
                                                 @if ($item['meta'])<span class="text-sm text-slate-500">{{ $item['meta'] }}</span>@endif

@@ -52,22 +52,22 @@ class SitePublicLayoutTest extends TestCase
         }
     }
 
-    public function test_inner_pages_use_notebook_page_hero_with_breadcrumb(): void
+    public function test_inner_pages_use_cocoa_page_hero_with_breadcrumb(): void
     {
         foreach (self::INNER_PAGES as $route => $heading) {
             $this->get(route($route))
                 ->assertOk()
-                ->assertSee('bg-buku-tulis', false)
+                ->assertSee('bg-kakao text-krim', false)
                 ->assertSee('aria-label="Breadcrumb"', false)
                 ->assertSee($heading);
         }
     }
 
-    public function test_top_info_strip_and_contact_pill_are_kept(): void
+    public function test_top_info_strip_shows_opening_hours(): void
     {
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('rounded-bl-2xl bg-brand-600', false)
+            ->assertSee('bg-kakao text-sm font-bold', false)
             ->assertSee(setting('opening_hours'));
     }
 

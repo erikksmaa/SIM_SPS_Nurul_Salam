@@ -66,7 +66,7 @@
                     <x-site.section-title title="Budaya sekolah" />
                     <ul class="mt-6 grid gap-3 sm:grid-cols-2">
                         @foreach ($cultures as $culture)
-                            <li class="flex items-start gap-3 rounded-2xl border border-krem-tua bg-white p-4">
+                            <li class="flex items-start gap-3 rounded-2xl border border-krim bg-krim p-4">
                                 <x-icon name="heart" class="mt-0.5 size-5 text-jambu" /> <span class="text-tinta">{{ $culture }}</span>
                             </li>
                         @endforeach

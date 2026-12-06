@@ -53,6 +53,19 @@
     --color-krem-tua: #ece7da;
 
     --radius-blob: 2rem 2rem 2rem 0.75rem;
+
+    /* Website publik — tema "Cokelat hangat" (Desember 2026) */
+    --font-judul: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Nunito Variable', ui-rounded, sans-serif;
+    --color-kakao: #2e1d12;
+    --color-kakao-garis: #4a3020;
+    --color-cokelat: #5a3420;
+    --color-karamel: #b8742f;
+    --color-madu: #f2b33d;
+    --color-krim: #fbf4ea;
+    --color-pasir: #f0e1cb;
+    --color-latte: #e3c9a8;
+    --color-redup: #6e5747;
+    --color-label: #9a5e22;
 }
 
 /* Motif kawung sebagai latar dekoratif */
@@ -241,23 +254,28 @@
         line-height: 1.65;
     }
 
-    /* Tombol PPDB: pil kuning dengan bayangan bawah tebal, turun 2px saat ditekan */
+    /* Tombol PPDB / aksi utama: pil madu dengan teks kakao */
     .btn-ppdb {
-        @apply inline-flex items-center justify-center gap-2 rounded-full bg-mentari px-5 py-2.5 text-sm font-bold whitespace-nowrap text-tinta transition-[transform,box-shadow,filter] duration-100 hover:brightness-[1.03] active:translate-y-0.5;
-        box-shadow: 0 4px 0 #d9a21b;
-    }
-
-    .btn-ppdb:active {
-        box-shadow: 0 2px 0 #d9a21b;
+        @apply inline-flex items-center justify-center gap-2 rounded-full bg-madu px-5 py-2.5 text-sm font-extrabold whitespace-nowrap text-kakao transition hover:bg-[#f5c25c] active:translate-y-px;
     }
 
     .btn-outline-pill {
-        @apply inline-flex items-center justify-center gap-2 rounded-full border border-tinta/80 bg-white px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-tinta transition hover:bg-krem;
+        @apply inline-flex items-center justify-center gap-2 rounded-full border border-pasir bg-white px-4 py-2.5 text-sm font-bold whitespace-nowrap text-kakao transition hover:border-latte hover:bg-krim;
     }
 
-    /* Tombol utama gelap (coklat tua) berbentuk pil, untuk kirim formulir & aksi utama di halaman publik */
+    /* Tombol gelap (kakao) berbentuk pil, untuk kirim formulir & aksi utama di halaman publik */
     .btn-dark-pill {
-        @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand-800 px-6 py-2.5 text-sm font-bold whitespace-nowrap text-white transition hover:bg-brand-900 disabled:opacity-60;
+        @apply inline-flex items-center justify-center gap-2 rounded-full bg-kakao px-6 py-2.5 text-sm font-bold whitespace-nowrap text-krim transition hover:bg-cokelat disabled:opacity-60;
+    }
+
+    /* Label kecil di atas judul seksi */
+    .eyebrow {
+        @apply text-sm font-extrabold tracking-[0.08em] text-label uppercase;
+    }
+
+    /* Kartu krim di atas latar putih */
+    .card-krim {
+        @apply rounded-[1.75rem] bg-krim;
     }
 
     /* ---------- Konten artikel ---------- */
@@ -280,6 +298,62 @@
     .prose-sps a {
         @apply font-semibold text-brand-700 underline decoration-brand-300 underline-offset-4;
     }
+}
+
+/*
+ | Tema "Cokelat hangat" untuk seluruh halaman publik (body.site). Token lama dipetakan ulang
+ | hanya di dalam .site, jadi back office dan portal wali tidak berubah.
+ */
+.site {
+    --color-tinta: #2e1d12;
+    --color-krem: #fbf4ea;
+    --color-krem-tua: #f0e1cb;
+    --color-kertas: #ffffff;
+    --color-kabut: #fbf4ea;
+    --color-cream: #fbf4ea;
+    --color-garis: #f0e1cb;
+    --color-mentari: #f2b33d;
+    --color-mentari-soft: #fbebc8;
+    --color-brand-50: #fbf4ea;
+    --color-brand-100: #f0e1cb;
+    --color-brand-200: #e3c9a8;
+    --color-brand-300: #cfa57a;
+    --color-brand-400: #b8742f;
+    --color-brand-500: #9a5e22;
+    --color-brand-600: #74452a;
+    --color-brand-700: #5a3420;
+    --color-brand-800: #3d2718;
+    --color-brand-900: #2e1d12;
+    --color-brand-950: #1e120a;
+    --color-slate-50: #fbf6ef;
+    --color-slate-100: #f3e9db;
+    --color-slate-200: #eadbc6;
+    --color-slate-300: #d9c6ae;
+    --color-slate-400: #a08c7d;
+    --color-slate-500: #6e5747;
+    --color-slate-600: #5e4939;
+    --color-slate-700: #4b3829;
+    color: var(--color-kakao);
+}
+
+.site :is(h1, h2, h3, .font-display) {
+    font-family: var(--font-judul);
+    letter-spacing: -0.02em;
+}
+
+.site :is(h1, h2) {
+    font-weight: 800;
+    line-height: 1.04;
+}
+
+.site .form-control {
+    border-color: var(--color-pasir);
+    border-radius: 0.875rem;
+}
+
+.site .form-control:focus {
+    border-color: var(--color-madu);
+    --tw-ring-color: rgb(242 179 61 / 0.35);
 }
 
 /* Animasi masuk hero — satu momen saja */

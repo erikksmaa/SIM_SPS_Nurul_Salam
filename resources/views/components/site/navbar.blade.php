@@ -5,20 +5,13 @@
     $loginLabel = auth()->check() ? 'Dashboard' : 'Masuk';
 @endphp
 <header x-data="{ drawer: false }" x-on:keydown.escape.window="drawer = false"
-        class="sticky top-0 z-40 border-b border-dashed border-brand-200/80 bg-white/90 backdrop-blur">
-    <div class="mx-auto flex h-18 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+        class="sticky top-0 z-40 border-b border-kakao-garis bg-kakao/95 text-krim backdrop-blur">
+    <div class="mx-auto flex h-20 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
         <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-3">
-            <x-logo class="size-12" />
+            <span class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-krim p-1"><x-logo class="size-full" /></span>
             <span class="leading-tight">
-                <span class="flex items-center gap-2">
-                    <span class="font-display text-lg font-bold tracking-wide text-brand-800 uppercase">{{ setting('school_name', 'SPS Nurul Salam') }}</span>
-                    <span class="hidden items-center gap-1 sm:flex" aria-hidden="true">
-                        <span class="size-2 rotate-12 rounded-[2px] bg-mentari"></span>
-                        <span class="size-2 rounded-full bg-jambu"></span>
-                        <span class="size-2 rounded-full bg-brand-300"></span>
-                    </span>
-                </span>
-                <span class="block text-xs text-slate-500">PAUD · Sidodadi, Kedungwuni</span>
+                <span class="block font-display text-[1.375rem] font-extrabold text-krim">{{ setting('school_name', 'SPS Nurul Salam') }}</span>
+                <span class="block text-[0.8125rem] font-semibold text-latte">PAUD · Sidodadi, Kedungwuni</span>
             </span>
         </a>
 
@@ -28,9 +21,9 @@
                     <x-site.dropdown :item="$item" />
                 @else
                     <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif @class([
-                        'rounded-full px-3.5 py-2 text-sm transition',
-                        'bg-mentari-soft font-bold text-brand-900' => $item['active'],
-                        'font-semibold text-slate-600 hover:text-brand-800' => ! $item['active'],
+                        'rounded-full px-3.5 py-2 text-[0.9375rem] font-bold transition',
+                        'text-madu' => $item['active'],
+                        'text-krim/90 hover:text-madu' => ! $item['active'],
                     ])>{{ $item['label'] }}</a>
                 @endif
             @endforeach
@@ -38,16 +31,16 @@
 
         <div class="ml-auto flex items-center gap-2 xl:ml-3">
             @if (Route::has('site.search'))
-                <button type="button" x-on:click="$dispatch('site-search')" class="btn-icon size-10 rounded-full" aria-label="Cari di website (Ctrl K)">
-                    <x-icon name="search" />
+                <button type="button" x-on:click="$dispatch('site-search')" class="inline-flex size-10 items-center justify-center rounded-full text-latte transition hover:bg-kakao-garis hover:text-krim" aria-label="Cari di website (Ctrl K)">
+                    <x-icon name="search" class="size-5" />
                 </button>
             @endif
-            <a href="{{ route('ppdb.info') }}" class="btn-ppdb hidden sm:inline-flex">Daftar PPDB</a>
-            <a href="{{ $loginUrl }}" class="btn-outline-pill hidden sm:inline-flex">
+            <a href="{{ $loginUrl }}" class="hidden items-center gap-2 rounded-full border border-latte/70 px-4 py-2.5 text-sm font-bold text-krim transition hover:border-krim hover:bg-kakao-garis sm:inline-flex">
                 <x-icon :name="auth()->check() ? 'layout-dashboard' : 'lock'" class="size-4" /> {{ $loginLabel }}
             </a>
-            <button type="button" class="btn-icon size-10 rounded-full xl:hidden" x-on:click="drawer = true" aria-label="Buka menu" aria-controls="site-drawer" :aria-expanded="drawer.toString()">
-                <x-icon name="menu" />
+            <a href="{{ route('ppdb.info') }}" class="btn-ppdb hidden sm:inline-flex">Daftar PPDB</a>
+            <button type="button" class="inline-flex size-10 items-center justify-center rounded-full text-krim transition hover:bg-kakao-garis xl:hidden" x-on:click="drawer = true" aria-label="Buka menu" aria-controls="site-drawer" :aria-expanded="drawer.toString()">
+                <x-icon name="menu" class="size-6" />
             </button>
         </div>
     </div>
@@ -74,7 +67,7 @@
                         <li @if ($item['children']) x-data="{ expanded: {{ $item['active'] ? 'true' : 'false' }} }" @endif>
                             @if ($item['children'])
                                 <button type="button" x-on:click="expanded = ! expanded" :aria-expanded="expanded.toString()"
-                                        @class(['flex w-full items-center justify-between rounded-2xl px-4 py-3 text-left font-semibold', 'bg-mentari-soft text-brand-900' => $item['active'], 'text-tinta hover:bg-krem' => ! $item['active']])>
+                                        @class(['flex w-full items-center justify-between rounded-2xl px-4 py-3 text-left font-semibold', 'bg-madu text-kakao' => $item['active'], 'text-tinta hover:bg-krem' => ! $item['active']])>
                                     {{ $item['label'] }}
                                     <x-icon name="chevron-down" class="size-4 transition-transform" ::class="expanded && 'rotate-180'" />
                                 </button>
@@ -91,7 +84,7 @@
                                 </ul>
                             @else
                                 <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif
-                                   @class(['block rounded-2xl px-4 py-3 font-semibold', 'bg-mentari-soft text-brand-900' => $item['active'], 'text-tinta hover:bg-krem' => ! $item['active']])>{{ $item['label'] }}</a>
+                                   @class(['block rounded-2xl px-4 py-3 font-semibold', 'bg-madu text-kakao' => $item['active'], 'text-tinta hover:bg-krem' => ! $item['active']])>{{ $item['label'] }}</a>
                             @endif
                         </li>
                     @endforeach

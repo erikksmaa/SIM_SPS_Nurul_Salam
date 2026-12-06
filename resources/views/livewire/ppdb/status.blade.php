@@ -1,10 +1,10 @@
 <div>
     <x-site.page-hero title="Cek status pendaftaran" lead="Masukkan nomor pendaftaran dan kode akses yang Anda terima setelah mengirim formulir." />
-    <div class="bg-krem/60 py-12">
+    <div class="bg-white py-12 sm:py-16">
     <div class="mx-auto max-w-2xl px-4 sm:px-6">
 
         @if (! $registration)
-            <form wire:submit="check" class="mt-6 grid gap-5 rounded-3xl bg-white p-7 border border-krem-tua sm:grid-cols-2">
+            <form wire:submit="check" class="mt-6 grid gap-5 rounded-3xl bg-krim p-7 border border-krim sm:grid-cols-2">
                 <x-input label="Nomor pendaftaran" wire:model="number" placeholder="PPDB-2026-0001" />
                 <x-input label="Kode akses" wire:model="code" placeholder="6 karakter" class="uppercase" />
                 <div class="sm:col-span-2"><x-button type="submit" icon="search" wire:target="check" class="rounded-full px-6">Lihat status</x-button></div>
@@ -18,7 +18,7 @@
                     default => array_search($registration->status, $order),
                 };
             @endphp
-            <div class="mt-6 rounded-3xl bg-white p-7 border border-krem-tua">
+            <div class="mt-6 rounded-3xl bg-krim p-7 border border-krim">
                 <div class="flex flex-wrap items-start justify-between gap-4">
                     <div>
                         <p class="text-sm text-slate-500">{{ $registration->registration_number }}</p>

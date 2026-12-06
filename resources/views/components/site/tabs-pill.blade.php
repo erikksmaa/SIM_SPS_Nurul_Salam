@@ -10,7 +10,7 @@
             <a href="{{ $item['href'] }}" @if ($item['active'] ?? false) aria-current="page" @endif
                @class([
                    'shrink-0 snap-start rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap transition',
-                   'bg-brand-800 text-white shadow-sm' => $item['active'] ?? false,
+                   'bg-madu font-extrabold text-kakao' => $item['active'] ?? false,
                    'bg-krem text-slate-700 ring-1 ring-krem-tua hover:bg-white hover:text-brand-800' => ! ($item['active'] ?? false),
                ])>{{ $item['label'] }}</a>
         @endforeach

@@ -84,7 +84,7 @@
                         @foreach ($thisMonth as $event)
                             @php $info = $detail($event); @endphp
                             <li>
-                                <button type="button" x-on:click="event = @js($info)" class="flex w-full gap-4 rounded-3xl border border-krem-tua bg-white p-5 text-left transition hover:border-brand-200">
+                                <button type="button" x-on:click="event = @js($info)" class="flex w-full gap-4 rounded-3xl border border-krim bg-krim p-5 text-left transition hover:border-brand-200">
                                     <span class="mt-1.5 size-3 shrink-0 rounded-full" style="background-color: {{ $info['color'] }}"></span>
                                     <span class="min-w-0">
                                         <span class="block font-semibold text-tinta">{{ $event->title }}</span>
@@ -99,7 +99,7 @@
             </section>
 
             <aside class="space-y-6">
-                <div class="rounded-3xl border border-krem-tua bg-white p-6">
+                <div class="rounded-3xl border border-krim bg-krim p-6">
                     <h2 class="font-display text-lg font-bold text-tinta">Keterangan</h2>
                     <ul class="mt-4 space-y-2.5">
                         @foreach ($categories as $category)
@@ -107,7 +107,7 @@
                         @endforeach
                     </ul>
                 </div>
-                <div class="rounded-3xl border border-krem-tua bg-white p-6">
+                <div class="rounded-3xl border border-krim bg-krim p-6">
                     <h2 class="font-display text-lg font-bold text-tinta">Akan datang</h2>
                     @if ($upcoming->isEmpty())
                         <p class="mt-3 text-sm text-slate-500">Belum ada agenda mendatang.</p>

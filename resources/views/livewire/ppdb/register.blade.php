@@ -1,15 +1,15 @@
 <div>
     <x-site.page-hero title="Formulir pendaftaran" :lead="$period ? $period->name.' · data tersimpan otomatis sebagai draf di perangkat ini.' : null" :breadcrumbs="['PPDB' => route('ppdb.info')]" />
-<div class="bg-krem/60 py-12">
+<div class="bg-white py-12 sm:py-16">
     <div class="mx-auto max-w-3xl px-4 sm:px-6">
         @if (! $period)
-            <div class="rounded-3xl bg-white p-10 border border-krem-tua">
+            <div class="rounded-3xl bg-krim p-10 border border-krim">
                 <x-empty icon="calendar-x" title="Pendaftaran belum dibuka" text="Saat ini belum ada periode PPDB yang aktif. Pantau informasi terbaru di halaman PPDB atau hubungi sekolah.">
                     <a href="{{ route('contact') }}" class="btn-dark-pill">Hubungi sekolah</a>
                 </x-empty>
             </div>
         @elseif ($result)
-            <div class="rounded-3xl bg-white p-8 text-center border border-krem-tua sm:p-12">
+            <div class="rounded-3xl bg-krim p-8 text-center border border-krim sm:p-12">
                 <span class="mx-auto flex size-16 items-center justify-center rounded-full bg-brand-50 text-brand-600"><x-icon name="party-popper" class="size-8" /></span>
                 <h2 class="mt-6 font-display text-3xl font-bold text-brand-900">Pendaftaran {{ $result['name'] }} terkirim</h2>
                 <p class="mt-3 text-slate-600">Simpan nomor pendaftaran dan kode akses di bawah ini untuk memantau status.</p>
@@ -29,13 +29,13 @@
             <ol class="grid grid-cols-4 gap-2">
                 @foreach ($steps as $i => $label)
                     <li>
-                        <div @class(['h-1.5 rounded-full', 'bg-brand-600' => $step > $i, 'bg-slate-200' => $step <= $i])></div>
-                        <p @class(['mt-2 text-xs font-semibold sm:text-sm', 'text-brand-700' => $step === $i + 1, 'text-slate-400' => $step !== $i + 1])>{{ $i + 1 }}. {{ $label }}</p>
+                        <div @class(['h-2 rounded-full', 'bg-madu' => $step > $i, 'bg-pasir' => $step <= $i])></div>
+                        <p @class(['mt-2 text-xs font-semibold sm:text-sm', 'font-extrabold text-cokelat' => $step === $i + 1, 'text-redup' => $step !== $i + 1])>{{ $i + 1 }}. {{ $label }}</p>
                     </li>
                 @endforeach
             </ol>
 
-            <form wire:submit="proceed" class="mt-6 rounded-3xl bg-white p-6 border border-krem-tua sm:p-9">
+            <form wire:submit="proceed" class="mt-6 rounded-3xl bg-krim p-6 border border-krim sm:p-9">
                 @if ($step === 1)
                     <div class="grid gap-5 sm:grid-cols-2">
                         <x-input label="Nama lengkap anak" wire:model="form.child_name" required class="sm:col-span-2" hint="Sesuai akta kelahiran" />

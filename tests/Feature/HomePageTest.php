@@ -11,6 +11,7 @@ use Database\Seeders\CoreSeeder;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /** Tahap 8 website publik: beranda baru dengan seksi sesuai referensi, terisi dari data sekolah. */
@@ -30,18 +31,20 @@ class HomePageTest extends TestCase
         $this->get(route('home'))->assertOk()
             ->assertSeeInOrder([
                 'NPSN '.setting('npsn'),
-                setting('hero_title'),
                 'Anak aktif',
                 'Sambutan kepala sekolah',
+                'Didampingi guru yang hangat',
                 'Kelas sesuai tahap usia',
                 'Program unggulan',
+                'Cerita dari kelas',
                 'Berita terbaru',
                 'Agenda terdekat',
                 'Prestasi sekolah',
-                'Cerita dari kelas',
                 'Kata Ayah dan Bunda',
                 'Bekerja sama dengan',
             ])
+            ->assertSee(Str::beforeLast(setting('hero_title'), ' '))
+            ->assertSee('<span class="text-madu">'.Str::afterLast(setting('hero_title'), ' ').'</span>', false)
             ->assertSee('Alumni')
             ->assertSee('Belajar lewat bermain, setiap hari')
             ->assertSee('aria-label="Slide 2"', false);
@@ -55,7 +58,8 @@ class HomePageTest extends TestCase
 
         $this->get(route('home'))->assertOk()
             ->assertSee('Kelas mungil untuk petualang kecil.')
-            ->assertSee("{$filled} dari 20 kursi terisi")
+            ->assertSee('Kursi terisi')
+            ->assertSee("{$filled} / 20")
             ->assertSee(route('site.learning.show', $group), false);
     }
 

@@ -62,7 +62,7 @@
     </div>
 
     <aside>
-        <div class="rounded-3xl border border-krem-tua bg-white p-6 lg:sticky lg:top-28">
+        <div class="rounded-3xl border border-krim bg-krim p-6 lg:sticky lg:top-28">
             <h2 class="font-display text-xl font-bold text-tinta">Identitas sekolah</h2>
             <dl class="mt-4 divide-y divide-krem-tua">
                 @foreach ($identity as $label => $value)

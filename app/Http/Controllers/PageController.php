@@ -17,6 +17,7 @@ use App\Models\Student;
 use App\Models\Testimonial;
 use App\Support\PublicCache;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /**
  * Halaman website publik (konten diambil dari data operasional sekolah).
@@ -44,6 +45,8 @@ class PageController extends Controller
             'headmaster' => $this->headmaster(),
             'programs' => $this->programList(),
             'albums' => $this->latestAlbums(),
+            'staff' => $this->homeStaff(),
+            'activityPhotos' => $this->activityPhotos(),
         ], 10);
 
         return view('public.home', [
@@ -101,6 +104,39 @@ class PageController extends Controller
             'photo' => $leader?->public_photo_url,
             'message' => $message,
         ];
+    }
+
+    /**
+     * Guru & staf untuk beranda: maksimal 4 orang dari data website (foto publik, nama, jabatan).
+     *
+     * @return list<array{name: string, role: string, photo: ?string, note: ?string}>
+     */
+    private function homeStaff(): array
+    {
+        $groups = ClassGroup::where('is_active', true)->get();
+
+        return $this->websiteStaff()->take(4)->map(fn (Employee $employee) => [
+            'name' => (string) $employee->user->name,
+            'role' => $this->publicRole($employee, $groups),
+            'photo' => $employee->public_photo_thumb_url ?? $employee->public_photo_url,
+            'note' => $employee->public_bio ? Str::limit($employee->public_bio, 70) : null,
+        ])->values()->all();
+    }
+
+    /**
+     * Foto kegiatan terbaru untuk mosaik "Kegiatan sekolah" di beranda.
+     *
+     * @return list<array{title: string, album: string, src: string, thumb: string}>
+     */
+    private function activityPhotos(): array
+    {
+        return GalleryPhoto::where('is_published', true)->whereNotNull('path')->latest('taken_at')->latest('id')->take(4)->get()
+            ->map(fn (GalleryPhoto $photo) => [
+                'title' => (string) ($photo->title ?: $photo->album),
+                'album' => (string) $photo->album,
+                'src' => (string) $photo->url,
+                'thumb' => (string) ($photo->thumb_url ?? $photo->url),
+            ])->all();
     }
 
     /**

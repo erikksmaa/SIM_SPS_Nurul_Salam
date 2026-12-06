@@ -1,4 +1,4 @@
-<div class="rounded-3xl border border-krem-tua bg-white p-6 sm:p-9">
+<div class="rounded-3xl border border-krim bg-krim p-6 sm:p-9">
     @if ($sent)
         <div class="py-10 text-center">
             <span class="mx-auto flex size-16 items-center justify-center rounded-full bg-brand-50 text-brand-600"><x-icon name="send" class="size-7" /></span>
