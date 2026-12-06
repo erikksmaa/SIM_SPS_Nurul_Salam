@@ -33,15 +33,17 @@ class Settings extends Component
             'headmaster_name' => ['Nama kepala sekolah', 'input'], 'headmaster_nip' => ['NIP kepala sekolah', 'input'],
         ],
         'website' => [
+            // Visi, misi, sejarah, sambutan & fasilitas dikelola di Website › Profil sekolah / Sarana & fasilitas
             'hero_title' => ['Judul utama beranda', 'input'], 'hero_subtitle' => ['Subjudul beranda', 'textarea'],
-            'vision' => ['Visi', 'textarea'], 'mission' => ['Misi (satu per baris)', 'textarea'], 'history' => ['Sejarah singkat', 'textarea'],
-            'headmaster_message' => ['Sambutan kepala sekolah', 'textarea'], 'programs' => ['Program (format: Nama|Deskripsi, satu per baris)', 'textarea'],
-            'facilities' => ['Fasilitas (satu per baris)', 'textarea'],
+            'hero_slides' => ['Slide tambahan beranda (format: Judul|Subjudul, satu per baris; slide pertama memakai judul & subjudul di atas)', 'textarea'],
+            'programs' => ['Program unggulan (format: Nama|Deskripsi|ikon opsional, satu per baris)', 'textarea'],
+            'alumni_count' => ['Jumlah alumni (angka di beranda, mis. 350)', 'input'],
         ],
         'kontak' => [
             'phone' => ['Telepon', 'input'], 'whatsapp' => ['WhatsApp (format 628…)', 'input'], 'email' => ['Email', 'input'],
             'opening_hours' => ['Jam layanan', 'input'], 'instagram' => ['URL Instagram', 'input'], 'facebook' => ['URL Facebook', 'input'],
             'youtube' => ['URL YouTube', 'input'], 'tiktok' => ['URL TikTok', 'input'], 'maps_embed' => ['URL embed Google Maps', 'textarea'],
+            'directions' => ['Petunjuk arah ke sekolah (satu langkah per baris, tampil di halaman Lokasi)', 'textarea'],
         ],
         'keuangan' => [
             'bank_name' => ['Nama bank', 'input'], 'bank_account' => ['Nomor rekening', 'input'], 'bank_holder' => ['Atas nama', 'input'],

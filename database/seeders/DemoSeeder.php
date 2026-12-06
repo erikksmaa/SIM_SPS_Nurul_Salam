@@ -249,6 +249,11 @@ class DemoSeeder extends Seeder
         Announcement::create(['title' => 'Bawa Bekal Sehat Setiap Jumat', 'body' => 'Mulai pekan ini setiap hari Jumat adalah Hari Bekal Sehat. Mohon Ananda dibawakan bekal buah atau sayur.', 'audience' => 'semua', 'is_public' => true, 'published_at' => now()->subDays(3), 'created_by' => User::role('kepsek')->value('id')]);
         Announcement::create(['title' => 'Pengumpulan Jurnal Mingguan', 'body' => 'Bapak/Ibu guru dimohon melengkapi jurnal pembelajaran dan observasi paling lambat Sabtu.', 'audience' => 'pegawai', 'published_at' => now()->subDays(2), 'created_by' => User::role('kepsek')->value('id')]);
 
+        // Konten halaman Profil: identitas, visi-misi, fasilitas, prestasi, mitra, struktur
+        $this->call(ProfileContentDemoSeeder::class);
+        $this->call(AcademicContentDemoSeeder::class);
+        $this->call(HomeContentDemoSeeder::class);
+
         // Presensi pegawai QR: kios, kartu, dan presensi 2 pekan terakhir
         $this->call(StaffAttendanceDemoSeeder::class);
 

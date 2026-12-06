@@ -3,9 +3,10 @@
     judul dengan coretan kuning di bawah kata pertama, pengantar, dan slot opsional (cari/tab/filter).
     Ornamen asli SPS Nurul Salam (blob, orbit putus-putus, pelangi) tetap di ruang kanan.
 
+    current: teks breadcrumb terakhir bila berbeda dari judul (mis. nama tab).
     Pemakaian: <x-site.page-hero title="Berita & artikel" lead="..." :breadcrumbs="['Informasi' => null]">...</x-site.page-hero>
 --}}
-@props(['title', 'lead' => null, 'breadcrumbs' => []])
+@props(['title', 'lead' => null, 'breadcrumbs' => [], 'current' => null])
 @php
     [$firstWord, $restOfTitle] = array_pad(preg_split('/\s+/u', trim($title), 2), 2, '');
 @endphp
@@ -40,7 +41,7 @@
                 @endforeach
                 <li class="flex items-center gap-1.5">
                     <x-icon name="chevron-right" class="size-3.5 text-slate-400" />
-                    <span class="font-semibold text-tinta" aria-current="page">{{ $title }}</span>
+                    <span class="font-semibold text-tinta" aria-current="page">{{ $current ?? $title }}</span>
                 </li>
             </ol>
         </nav>

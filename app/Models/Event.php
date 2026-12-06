@@ -2,10 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\FlushesPublicCache;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Event extends Model
 {
+    use FlushesPublicCache;
+
     protected $guarded = ['id'];
 
     protected $casts = [
@@ -36,5 +40,10 @@ class Event extends Model
     public function getTypeColorAttribute(): string
     {
         return self::TYPES[$this->type][1] ?? 'slate';
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(EventCategory::class, 'event_category_id');
     }
 }

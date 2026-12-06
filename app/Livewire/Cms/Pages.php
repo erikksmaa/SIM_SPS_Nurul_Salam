@@ -16,21 +16,24 @@ class Pages extends Component
 {
     use Toasts;
 
-    public array $faq = ['question' => '', 'answer' => ''];
+    public array $faq = ['topic' => 'Umum', 'question' => '', 'answer' => ''];
+
     public ?int $faqId = null;
 
     public array $testi = ['name' => '', 'relation' => '', 'content' => ''];
+
     public ?int $testiId = null;
 
     public function editFaq(int $id): void
     {
         $this->faqId = $id;
-        $this->faq = Faq::findOrFail($id)->only(['question', 'answer']);
+        $this->faq = Faq::findOrFail($id)->only(['topic', 'question', 'answer']);
     }
 
     public function saveFaq(): void
     {
-        $data = $this->validate(['faq.question' => 'required|max:255', 'faq.answer' => 'required|max:2000'], [], ['faq.question' => 'pertanyaan', 'faq.answer' => 'jawaban'])['faq'];
+        $data = $this->validate(['faq.topic' => 'required|string|max:60', 'faq.question' => 'required|max:255', 'faq.answer' => 'required|max:2000'], [], ['faq.topic' => 'topik', 'faq.question' => 'pertanyaan', 'faq.answer' => 'jawaban'])['faq'];
+        $data['topic'] = trim($data['topic']);
         Faq::updateOrCreate(['id' => $this->faqId], $data + ['sort' => $this->faqId ? Faq::find($this->faqId)->sort : Faq::max('sort') + 1]);
         $this->reset(['faq', 'faqId']);
         $this->toast('FAQ disimpan.');
@@ -84,6 +87,7 @@ class Pages extends Component
     {
         return view('livewire.cms.pages', [
             'faqs' => Faq::orderBy('sort')->get(),
+            'faqTopics' => Faq::query()->distinct()->orderBy('topic')->pluck('topic'),
             'testimonials' => Testimonial::latest()->get(),
         ]);
     }

@@ -10,7 +10,7 @@
                 @endphp
                 <div class="mb-6 flex flex-wrap items-center gap-3 @if (! $loop->first) mt-14 @endif">
                     <span class="flex size-10 items-center justify-center rounded-xl bg-mentari-soft text-amber-700"><x-icon name="camera" class="size-5" /></span>
-                    <h2 class="font-display text-2xl font-semibold text-brand-900">{{ $album }}</h2>
+                    <x-site.section-title :title="$album" />
                     <span class="rounded-full bg-krem px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-krem-tua">{{ count($photos) }} dokumentasi</span>
                 </div>
                 <div class="columns-2 gap-4 md:columns-3 lg:columns-4">

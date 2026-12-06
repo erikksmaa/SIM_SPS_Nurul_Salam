@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AcademicPageController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\ExportController;
@@ -7,6 +8,8 @@ use App\Http\Controllers\FileController;
 use App\Http\Controllers\KioskActivationController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PrintController;
+use App\Http\Controllers\SearchController;
+use App\Http\Controllers\SitemapController;
 use App\Livewire;
 use Illuminate\Support\Facades\Route;
 
@@ -17,17 +20,51 @@ use Illuminate\Support\Facades\Route;
 */
 Route::controller(PageController::class)->group(function () {
     Route::get('/', 'home')->name('home');
-    Route::get('/profil', 'about')->name('about');
-    Route::get('/program', 'programs')->name('programs');
+    Route::get('/profil/sejarah', 'profile')->defaults('tab', 'sejarah')->name('profile.history');
+    Route::get('/profil/visi-misi', 'profile')->defaults('tab', 'visi-misi')->name('profile.vision');
+    Route::get('/profil/struktur', 'profile')->defaults('tab', 'struktur')->name('profile.structure');
+    Route::get('/profil/fasilitas', 'profile')->defaults('tab', 'fasilitas')->name('profile.facilities');
+    Route::get('/profil/prestasi', 'profile')->defaults('tab', 'prestasi')->name('profile.achievements');
+    Route::get('/profil/mitra', 'profile')->defaults('tab', 'mitra')->name('profile.partners');
+    Route::get('/guru-dan-staf', 'teachers')->name('teachers');
     Route::get('/berita/{post:slug}', 'newsShow')->name('news.show');
     Route::get('/galeri', 'gallery')->name('gallery');
-    Route::get('/agenda', 'agenda')->name('agenda');
     Route::get('/faq', 'faq')->name('faq');
     Route::get('/kontak', 'contact')->name('contact');
+    Route::get('/kontak/lokasi', 'location')->name('site.location');
     Route::get('/ppdb', 'ppdb')->name('ppdb.info');
 });
 
 Route::get('/berita', Livewire\Site\NewsIndex::class)->name('news.index');
+
+// Kontak & layanan: saran & pengaduan (tiket), pencarian situs
+Route::get('/saran-pengaduan', Livewire\Site\FeedbackForm::class)->name('site.feedback');
+Route::get('/saran-pengaduan/cek', Livewire\Site\FeedbackCheck::class)->name('site.feedback.check');
+Route::get('/cari', SearchController::class)->middleware('throttle:60,1')->name('site.search');
+
+// Akademik: kegiatan anak, pembelajaran per kelas, agenda & kalender, dokumen sekolah
+Route::controller(AcademicPageController::class)->group(function () {
+    Route::get('/akademik/kegiatan', 'activities')->name('site.activities');
+    Route::get('/akademik/pembelajaran', 'learning')->name('site.learning');
+    Route::get('/akademik/pembelajaran/{group}', 'learningShow')->name('site.learning.show');
+    Route::get('/akademik/materi/{material}/berkas', 'learningFile')->name('site.learning.file');
+    Route::get('/agenda', 'agenda')->name('agenda');
+    Route::get('/dokumen', 'documents')->name('site.documents');
+    Route::get('/dokumen/{document}/unduh', 'documentDownload')->middleware('throttle:30,1')->name('site.documents.download');
+});
+Route::permanentRedirect('/program', '/akademik/kegiatan')->name('programs');
+
+// SEO: peta situs & robots (public/robots.txt statis dihapus agar rute ini yang dipakai)
+Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
+
+// URL lama tetap hidup (nama rute "about" dipakai di banyak tempat)
+Route::permanentRedirect('/profil', '/profil/sejarah')->name('about');
+
+// Katalog komponen website publik — hanya untuk pengembangan lokal, tidak terdaftar di produksi
+if (app()->environment('local', 'testing')) {
+    Route::view('/_komponen', 'public.components-preview')->name('site.components');
+}
 
 /*
 |--------------------------------------------------------------------------
@@ -115,8 +152,16 @@ Route::middleware(['auth', 'active'])->prefix('app')->group(function () {
     // ---- Website & agenda
     Route::get('/website/berita', Livewire\Cms\Posts::class)->middleware('permission:berita.lihat')->name('cms.posts');
     Route::get('/website/pesan-masuk', Livewire\Cms\Inquiries::class)->middleware('permission:pesan_masuk.lihat')->name('cms.inquiries');
+    Route::get('/website/saran-pengaduan', Livewire\Cms\FeedbackTickets::class)->middleware('permission:pengaduan.lihat')->name('cms.feedback');
     Route::get('/website/galeri', Livewire\Cms\Gallery::class)->middleware('permission:galeri.lihat')->name('cms.gallery');
     Route::get('/website/faq-testimoni', Livewire\Cms\Pages::class)->middleware('permission:faq_testimoni.lihat')->name('cms.pages');
+    Route::get('/website/profil', Livewire\Cms\SchoolProfile::class)->middleware('permission:profil_sekolah.lihat')->name('cms.profile');
+    Route::get('/website/fasilitas', Livewire\Cms\Facilities::class)->middleware('permission:fasilitas.lihat')->name('cms.facilities');
+    Route::get('/website/prestasi', Livewire\Cms\Achievements::class)->middleware('permission:prestasi.lihat')->name('cms.achievements');
+    Route::get('/website/mitra', Livewire\Cms\Partners::class)->middleware('permission:mitra.lihat')->name('cms.partners');
+    Route::get('/website/guru-staf', Livewire\Cms\StaffProfiles::class)->middleware('permission:profil_sekolah.lihat')->name('cms.staff');
+    Route::get('/website/kegiatan-anak', Livewire\Cms\SchoolPrograms::class)->middleware('permission:program_kegiatan.lihat')->name('cms.programs');
+    Route::get('/website/dokumen', Livewire\Cms\Documents::class)->middleware('permission:dokumen_publik.lihat')->name('cms.documents');
     Route::get('/agenda', Livewire\Cms\Events::class)->middleware('permission:agenda.lihat')->name('cms.events');
     Route::get('/jadwal-harian', Livewire\Schedules\Index::class)->middleware('permission:jadwal.lihat')->name('schedules.index');
 
@@ -152,6 +197,7 @@ Route::middleware(['auth', 'active'])->prefix('app')->group(function () {
     Route::get('/presensi/rekap', Livewire\Attendance\Recap::class)->middleware('permission:rekap_presensi.lihat')->name('attendance.recap');
     Route::get('/kegiatan', Livewire\Learning\Activities::class)->middleware('permission:kegiatan.lihat')->name('learning.activities');
     Route::get('/observasi', Livewire\Learning\Observations::class)->middleware('permission:observasi.lihat')->name('learning.observations');
+    Route::get('/materi-pembelajaran', Livewire\Learning\Materials::class)->middleware('permission:materi_ajar.lihat')->name('learning.materials');
     Route::middleware('permission:perencanaan.lihat')->group(function () {
         Route::get('/perencanaan', Livewire\Learning\LessonPlans::class)->name('learning.plans');
         Route::get('/perencanaan/{plan}/cetak', [PrintController::class, 'lessonPlan'])->name('learning.plans.print');

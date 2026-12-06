@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicCache;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
@@ -37,5 +38,6 @@ class Setting extends Model
         }
 
         Cache::forget(self::CACHE_KEY);
+        PublicCache::flush();
     }
 }

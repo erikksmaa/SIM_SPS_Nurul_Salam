@@ -17,6 +17,9 @@
                         <span class="text-xs text-slate-500">PNG persegi, latar transparan, maks. 1 MB</span>
                     </div>
                 @endif
+                @if ($tab === 'website')
+                    <x-alert type="info" class="md:col-span-2">Visi, misi, tujuan, sejarah, sambutan kepala sekolah, struktur organisasi, fasilitas, prestasi, dan mitra kini diatur di menu <strong>Website › Profil sekolah</strong> dan halaman Website lainnya.</x-alert>
+                @endif
                 @if ($tab === 'presensi_pegawai')
                     <x-alert type="info" class="md:col-span-2">Kamera & lokasi di HP pegawai hanya berfungsi bila situs dibuka lewat <strong>HTTPS</strong>. Geofence mempersulit presensi dari luar sekolah, tetapi lokasi palsu (fake GPS) tidak dapat dicegah sepenuhnya dari browser.</x-alert>
                 @endif

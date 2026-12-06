@@ -24,7 +24,7 @@ class RedesignPagesTest extends TestCase
 
     public function test_public_pages_render_with_new_header_and_without_emoji(): void
     {
-        foreach (['home', 'gallery', 'ppdb.info', 'programs', 'about', 'contact', 'login'] as $route) {
+        foreach (['home', 'gallery', 'ppdb.info', 'programs', 'profile.history', 'contact', 'login'] as $route) {
             $response = $this->get(route($route))->assertOk();
 
             $this->assertDoesNotMatchRegularExpression(self::EMOJI_PATTERN, $response->getContent(), "Emoji ditemukan di halaman {$route}");
@@ -32,8 +32,8 @@ class RedesignPagesTest extends TestCase
 
         $this->get(route('home'))
             ->assertSee('Masuk')
-            ->assertSee('Terdaftar Resmi Kemendikbud')
-            ->assertSee('Sehari di Nurul Salam')
+            ->assertSee('Sambutan kepala sekolah')
+            ->assertSee('Kelas sesuai tahap usia')
             ->assertSee('images/logo-sps-nurul-salam', false);
     }
 

@@ -6,6 +6,7 @@ use App\Models\AcademicYear;
 use App\Models\ClassGroup;
 use App\Models\DevelopmentAspect;
 use App\Models\Employee;
+use App\Models\Facility;
 use App\Models\Faq;
 use App\Models\FeeType;
 use App\Models\PpdbPeriod;
@@ -59,8 +60,12 @@ class CoreSeeder extends Seeder
             'mission' => "Menyelenggarakan pembelajaran melalui bermain yang menyenangkan dan bermakna.\nMenanamkan nilai agama dan moral sejak dini melalui pembiasaan.\nMengembangkan seluruh aspek perkembangan anak secara seimbang.\nMembangun kemitraan yang erat antara sekolah dan keluarga.\nMenyediakan lingkungan belajar yang aman, sehat, dan ramah anak.",
             'history' => 'SPS Nurul Salam berdiri atas prakarsa tokoh masyarakat dan orang tua di Dusun Sidodadi yang menginginkan layanan pendidikan anak usia dini yang terjangkau, dekat dengan rumah, dan berlandaskan nilai-nilai keislaman. Berawal dari kelompok bermain kecil di serambi musala, kini SPS Nurul Salam terus berkembang dan dipercaya masyarakat sebagai tempat pertama anak-anak belajar mengenal dunia.',
             'headmaster_message' => 'Setiap anak adalah pribadi yang unik dengan potensinya sendiri. Di SPS Nurul Salam, kami berkomitmen menemani tumbuh kembang Ananda dengan penuh kasih sayang, kesabaran, dan keteladanan — bersama Ayah dan Bunda sebagai mitra utama.',
-            'facilities' => "Ruang kelas yang cerah dan ramah anak\nArea bermain luar ruang (APE outdoor)\nSudut baca & pojok sentra\nTempat wudu dan musala anak\nToilet anak yang bersih\nUKS & kotak P3K",
-            'programs' => "Kelompok Bermain (KB)|Usia 3–4 tahun. Pengenalan lingkungan sekolah, sosialisasi, dan stimulasi motorik melalui bermain.\nKelompok A|Usia 4–5 tahun. Pembelajaran sentra, pengenalan huruf & angka secara konkret, pembiasaan ibadah.\nKelompok B|Usia 5–6 tahun. Persiapan transisi ke SD, literasi & numerasi awal, kemandirian dan proyek sederhana.\nPembiasaan Islami|Doa harian, hafalan surat pendek, praktik wudu & salat, serta kisah teladan.",
+            'programs' => 'Belajar lewat sentra|Anak bergiliran bermain di sentra balok, seni, bahan alam, peran, dan persiapan.|blocks
+Pembiasaan Islami|Doa harian, hafalan surat pendek, praktik wudu & salat, serta kisah teladan.|moon-star
+Bercerita & bernyanyi|Circle time setiap pagi untuk melatih bahasa, mendengarkan, dan percaya diri.|music
+Bekal sehat bersama|Makan bekal bersama sambil belajar adab makan dan gizi seimbang.|utensils
+Parenting rutin|Pertemuan berkala bersama Ayah Bunda tentang tumbuh kembang anak.|users-round
+Laporan digital|Kehadiran, kegiatan harian, dan laporan perkembangan bisa dilihat di portal orang tua.|chart-column',
             'bank_name' => 'Bank Jateng',
             'bank_account' => '0000000000',
             'bank_holder' => 'SPS Nurul Salam',
@@ -226,6 +231,18 @@ class CoreSeeder extends Seeder
 
     private function publicContent(): void
     {
+        // Sarana & fasilitas (halaman Profil). Detail, foto, dan kelompok diatur di Website › Sarana & fasilitas.
+        foreach ([
+            'Ruang kelas yang cerah dan ramah anak',
+            'Area bermain luar ruang (APE outdoor)',
+            'Sudut baca & pojok sentra',
+            'Tempat wudu dan musala anak',
+            'Toilet anak yang bersih',
+            'UKS & kotak P3K',
+        ] as $sort => $name) {
+            Facility::firstOrCreate(['name' => $name], ['group' => 'fasilitas', 'sort' => $sort + 1]);
+        }
+
         $faqs = [
             ['Berapa usia minimal untuk mendaftar?', 'Anak dapat mendaftar mulai usia 3 tahun untuk Kelompok Bermain. Kelompok A untuk usia 4–5 tahun dan Kelompok B untuk usia 5–6 tahun.'],
             ['Bagaimana cara mendaftar?', 'Pendaftaran dilakukan secara online melalui menu PPDB di website ini. Siapkan scan/foto akta kelahiran, KK, dan pas foto anak. Setelah mendaftar Anda akan mendapat nomor pendaftaran untuk memantau status.'],
@@ -233,8 +250,9 @@ class CoreSeeder extends Seeder
             ['Apakah orang tua bisa memantau perkembangan anak?', 'Bisa. Setiap wali mendapat akun Portal Orang Tua untuk melihat kehadiran, kegiatan harian, buku penghubung, laporan perkembangan, dan tagihan.'],
             ['Bagaimana cara membayar SPP?', 'Pembayaran dapat dilakukan tunai di sekolah atau transfer ke rekening sekolah, lalu unggah bukti transfer melalui Portal Orang Tua. Kuitansi digital terbit setelah diverifikasi bendahara.'],
         ];
+        $faqTopics = ['Pendaftaran', 'Pendaftaran', 'Kegiatan belajar', 'Portal orang tua', 'Biaya & pembayaran'];
         foreach ($faqs as $i => [$q, $a]) {
-            Faq::updateOrCreate(['question' => $q], ['answer' => $a, 'sort' => $i]);
+            Faq::updateOrCreate(['question' => $q], ['answer' => $a, 'sort' => $i, 'topic' => $faqTopics[$i] ?? 'Umum']);
         }
 
         $testimonials = [

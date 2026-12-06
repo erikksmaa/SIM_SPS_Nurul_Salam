@@ -29,7 +29,7 @@ class Index extends Component
         Gate::authorize('kelompok.kelola');
         $this->resetValidation();
         $this->editingId = null;
-        $this->form = ['name' => '', 'program' => 'TK', 'age_min' => 4, 'age_max' => 5, 'capacity' => 15, 'room' => '', 'color' => 'emerald', 'homeroom_teacher_id' => '', 'assistant_teacher_id' => '', 'is_active' => true];
+        $this->form = ['name' => '', 'program' => 'TK', 'age_min' => 4, 'age_max' => 5, 'capacity' => 15, 'room' => '', 'public_description' => '', 'color' => 'emerald', 'homeroom_teacher_id' => '', 'assistant_teacher_id' => '', 'is_active' => true];
         $this->showForm = true;
     }
 
@@ -39,7 +39,7 @@ class Index extends Component
         $this->resetValidation();
         $group = ClassGroup::findOrFail($id);
         $this->editingId = $id;
-        $this->form = $group->only(['name', 'program', 'age_min', 'age_max', 'capacity', 'room', 'color', 'homeroom_teacher_id', 'assistant_teacher_id', 'is_active']);
+        $this->form = $group->only(['name', 'program', 'age_min', 'age_max', 'capacity', 'room', 'public_description', 'color', 'homeroom_teacher_id', 'assistant_teacher_id', 'is_active']);
         $this->showForm = true;
     }
 
@@ -53,11 +53,12 @@ class Index extends Component
             'form.age_max' => 'nullable|integer|gte:form.age_min|max:8',
             'form.capacity' => 'required|integer|min:1|max:60',
             'form.room' => 'nullable|string|max:60',
+            'form.public_description' => 'nullable|string|max:300',
             'form.color' => 'required|string',
             'form.homeroom_teacher_id' => 'nullable|exists:users,id',
             'form.assistant_teacher_id' => 'nullable|different:form.homeroom_teacher_id|exists:users,id',
             'form.is_active' => 'boolean',
-        ], [], ['form.assistant_teacher_id' => 'guru pendamping'])['form'];
+        ], [], ['form.assistant_teacher_id' => 'guru pendamping', 'form.public_description' => 'deskripsi website'])['form'];
 
         $data = collect($data)->map(fn ($v) => $v === '' ? null : $v)->all();
         $data['academic_year_id'] = AcademicYear::current()?->id;

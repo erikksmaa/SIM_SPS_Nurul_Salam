@@ -95,6 +95,9 @@ return [
         'perencanaan' => ['label' => 'Perencanaan (RPPM/RPPH)', 'grup' => 'akademik', 'aksi' => [
             'lihat' => ['guru', 'kepsek'], 'kelola' => ['guru'], 'setujui' => ['kepsek'],
         ]],
+        'materi_ajar' => ['label' => 'Materi pembelajaran per kelas', 'grup' => 'akademik', 'aksi' => [
+            'lihat' => ['guru', 'kepsek', 'tu'], 'kelola' => ['guru', 'kepsek', 'tu'], 'hapus' => ['guru', 'kepsek', 'tu'],
+        ]],
         'pesan_wali' => ['label' => 'Pesan wali', 'grup' => 'akademik', 'aksi' => [
             'lihat' => ['guru'], 'kelola' => ['guru'],
         ]],
@@ -174,11 +177,32 @@ return [
         'galeri' => ['label' => 'Galeri', 'grup' => 'website', 'aksi' => [
             'lihat' => ['admin', 'tu'], 'kelola' => ['admin', 'tu'], 'hapus' => ['admin', 'tu'],
         ]],
+        'profil_sekolah' => ['label' => 'Profil sekolah (identitas, visi misi, sejarah, struktur)', 'grup' => 'website', 'aksi' => [
+            'lihat' => ['admin', 'tu', 'kepsek'], 'kelola' => ['admin', 'tu', 'kepsek'],
+        ]],
+        'fasilitas' => ['label' => 'Sarana & fasilitas', 'grup' => 'website', 'aksi' => [
+            'lihat' => ['admin', 'tu', 'kepsek'], 'kelola' => ['admin', 'tu', 'kepsek'], 'hapus' => ['admin', 'tu', 'kepsek'],
+        ]],
+        'prestasi' => ['label' => 'Prestasi', 'grup' => 'website', 'aksi' => [
+            'lihat' => ['admin', 'tu', 'kepsek'], 'kelola' => ['admin', 'tu', 'kepsek'], 'hapus' => ['admin', 'tu', 'kepsek'],
+        ]],
+        'mitra' => ['label' => 'Mitra & CSR', 'grup' => 'website', 'aksi' => [
+            'lihat' => ['admin', 'tu', 'kepsek'], 'kelola' => ['admin', 'tu', 'kepsek'], 'hapus' => ['admin', 'tu', 'kepsek'],
+        ]],
+        'program_kegiatan' => ['label' => 'Katalog kegiatan anak', 'grup' => 'website', 'aksi' => [
+            'lihat' => ['admin', 'tu', 'kepsek'], 'kelola' => ['admin', 'tu', 'kepsek'], 'hapus' => ['admin', 'tu', 'kepsek'],
+        ]],
+        'dokumen_publik' => ['label' => 'Dokumen sekolah (unduhan website)', 'grup' => 'website', 'aksi' => [
+            'lihat' => ['admin', 'tu', 'kepsek'], 'kelola' => ['admin', 'tu', 'kepsek'], 'hapus' => ['admin', 'tu', 'kepsek'],
+        ]],
         'faq_testimoni' => ['label' => 'FAQ & testimoni', 'grup' => 'website', 'aksi' => [
             'lihat' => ['admin', 'tu'], 'kelola' => ['admin', 'tu'], 'hapus' => ['admin', 'tu'],
         ]],
         'pesan_masuk' => ['label' => 'Pesan masuk website', 'grup' => 'website', 'aksi' => [
             'lihat' => ['admin', 'tu', 'kepsek'], 'kelola' => ['admin', 'tu', 'kepsek'],
+        ]],
+        'pengaduan' => ['label' => 'Saran & pengaduan website', 'grup' => 'website', 'aksi' => [
+            'lihat' => ['admin', 'kepsek'], 'kelola' => ['admin', 'kepsek'],
         ]],
 
         // ---- Sistem

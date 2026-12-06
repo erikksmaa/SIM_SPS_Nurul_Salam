@@ -1,4 +1,18 @@
-<x-layouts.public :title="$post->title" :description="$post->excerpt">
+<x-layouts.public :title="$post->title" :description="$post->excerpt ?: $post->body" :image="$post->cover_url" type="article">
+    @push('head')
+        <meta property="article:published_time" content="{{ $post->published_at?->toIso8601String() }}">
+        <script type="application/ld+json">{!! json_encode(array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'NewsArticle',
+            'headline' => \Illuminate\Support\Str::limit($post->title, 110),
+            'description' => $post->excerpt,
+            'image' => $post->cover_url ? [url($post->cover_url)] : null,
+            'datePublished' => $post->published_at?->toIso8601String(),
+            'dateModified' => $post->updated_at?->toIso8601String(),
+            'mainEntityOfPage' => route('news.show', $post),
+            'publisher' => ['@type' => 'Organization', 'name' => setting('school_full_name', setting('school_name')), 'url' => route('home')],
+        ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+    @endpush
     <article class="py-14">
         <div class="mx-auto max-w-3xl px-4 sm:px-6">
             <a href="{{ route('news.index') }}" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-700"><x-icon name="arrow-left" class="size-4" /> Semua berita</a>

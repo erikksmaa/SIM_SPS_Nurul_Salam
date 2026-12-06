@@ -24,13 +24,24 @@ class SiteMenuTest extends TestCase
         }
     }
 
-    public function test_pages_from_later_stages_stay_hidden_until_their_route_exists(): void
+    public function test_finished_pages_are_listed_and_later_stages_stay_hidden(): void
     {
         $labels = $this->labels();
 
-        $this->assertNotContains('Guru & staf', $labels);
-        $this->assertNotContains('Sejarah & identitas', $labels);
-        $this->assertContains('Profil sekolah', $labels);
+        // Tahap 4: halaman Guru & staf sudah ada
+        $this->assertContains('Guru & staf', $labels);
+        // Tahap 5: menu Akademik lengkap, item sementara "Program pendidikan" hilang
+        foreach (['Kegiatan anak', 'Pembelajaran per kelas', 'Agenda & kalender', 'Dokumen sekolah'] as $page) {
+            $this->assertContains($page, $labels);
+        }
+        $this->assertNotContains('Program pendidikan', $labels);
+        $this->assertNotContains('Pengumuman', $labels, 'Halaman Informasi baru menyusul di Tahap 6.');
+
+        // Tahap 3: keenam halaman Profil sudah ada, item sementara "Profil sekolah" hilang
+        foreach (['Sejarah & identitas', 'Visi misi & tujuan', 'Struktur organisasi', 'Sarana & fasilitas', 'Prestasi sekolah', 'Mitra & CSR'] as $page) {
+            $this->assertContains($page, $labels);
+        }
+        $this->assertNotContains('Profil sekolah', $labels);
     }
 
     public function test_new_routes_appear_and_replace_interim_items(): void

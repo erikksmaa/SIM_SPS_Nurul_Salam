@@ -1,22 +1,35 @@
-<section class="py-20">
+{{-- Kartu ajakan PPDB (kuning mentari, garis putus-putus di dalam). Teks berganti bila PPDB sedang tutup. --}}
+@php
+    $period ??= \App\Models\PpdbPeriod::open();
+    $whatsapp ??= preg_replace('/\D/', '', (string) setting('whatsapp'));
+@endphp
+<section class="py-16 sm:py-20">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="relative overflow-hidden rounded-[2.25rem] border-2 border-mentari bg-brand-700 px-8 py-14 text-white sm:px-14">
-            <div class="pointer-events-none absolute inset-0 bg-kawung-light opacity-20"></div>
-            {{-- Cincin konsentris tipis di sisi kanan --}}
-            <svg class="pointer-events-none absolute top-1/2 -right-24 size-96 -translate-y-1/2 text-white/15" viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true">
-                <circle cx="100" cy="100" r="28" stroke-width="1.5"/>
-                <circle cx="100" cy="100" r="50" stroke-width="1.25"/>
-                <circle cx="100" cy="100" r="72" stroke-width="1" stroke-dasharray="4 6"/>
-                <circle cx="100" cy="100" r="94" stroke-width="1"/>
-                <circle cx="50" cy="100" r="4" fill="#f5b52e" stroke="none"/>
-                <circle cx="149" cy="46" r="3" fill="#e2577f" stroke="none"/>
-            </svg>
-            <div class="relative max-w-2xl">
-                <h2 class="font-display text-3xl font-semibold sm:text-4xl">Siap mengenalkan Ananda pada sekolah pertamanya?</h2>
-                <p class="mt-3 text-brand-100/85">Pendaftaran online hanya butuh 10 menit. Siapkan foto akta kelahiran, KK, dan pas foto anak.</p>
-                <div class="mt-8 flex flex-wrap gap-3">
-                    <a href="{{ route('ppdb.register') }}" class="btn rounded-xl bg-mentari px-6 py-3.5 text-base font-bold text-tinta hover:brightness-95">Isi formulir pendaftaran <x-icon name="arrow-up-right" class="size-5" /></a>
-                    <a href="{{ route('contact') }}" class="btn rounded-xl border border-white/30 bg-white/10 px-6 py-3.5 text-base text-white hover:bg-white/20">Tanya dulu</a>
+        <div class="rounded-[2rem] bg-mentari p-3 shadow-[0_6px_0_#d9a21b]">
+            <div class="flex flex-col gap-8 rounded-[1.5rem] border-2 border-dashed border-tinta/25 px-6 py-9 sm:px-12 sm:py-12 lg:flex-row lg:items-center lg:justify-between">
+                <div class="max-w-2xl text-tinta">
+                    @if ($period)
+                        <p class="font-display text-lg font-bold text-tinta/80">PPDB {{ tanggal($period->start_date, 'd F') }} – {{ tanggal($period->end_date, 'd F Y') }}</p>
+                        <h2 class="mt-2 font-display text-[1.875rem] leading-tight font-bold sm:text-[2.5rem]">Pendaftaran peserta didik baru sudah dibuka</h2>
+                        <p class="mt-3 text-lg text-tinta/80">Isi formulir dan unggah berkas langsung dari ponsel Anda.</p>
+                    @else
+                        <p class="font-display text-lg font-bold text-tinta/80">PPDB belum dibuka</p>
+                        <h2 class="mt-2 font-display text-[1.875rem] leading-tight font-bold sm:text-[2.5rem]">Ingin mendaftarkan Ananda tahun depan?</h2>
+                        <p class="mt-3 text-lg text-tinta/80">Lihat syarat dan alur pendaftaran, atau tanyakan jadwal PPDB berikutnya kepada kami.</p>
+                    @endif
+                </div>
+                <div class="flex shrink-0 flex-col gap-3 sm:flex-row lg:flex-col">
+                    @if ($period)
+                        <a href="{{ route('ppdb.register') }}" class="btn-dark-pill px-7 py-3.5 text-base">Isi formulir pendaftaran</a>
+                    @else
+                        <a href="{{ route('ppdb.info') }}" class="btn-dark-pill px-7 py-3.5 text-base">Lihat info PPDB</a>
+                    @endif
+                    @if ($whatsapp)
+                        <a href="https://wa.me/{{ $whatsapp }}?text={{ rawurlencode('Assalamu\'alaikum, saya ingin bertanya tentang pendaftaran di '.setting('school_name', 'SPS Nurul Salam').'.') }}" target="_blank" rel="noopener"
+                           class="inline-flex items-center justify-center gap-2 rounded-full border border-tinta/20 bg-mentari-soft px-7 py-3.5 text-base font-semibold text-tinta transition hover:bg-white">
+                            <x-icon name="message-circle" class="size-5" /> Tanya via WhatsApp
+                        </a>
+                    @endif
                 </div>
             </div>
         </div>

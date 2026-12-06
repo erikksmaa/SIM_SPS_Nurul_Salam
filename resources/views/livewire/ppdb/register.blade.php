@@ -1,15 +1,17 @@
+<div>
+    <x-site.page-hero title="Formulir pendaftaran" :lead="$period ? $period->name.' · data tersimpan otomatis sebagai draf di perangkat ini.' : null" :breadcrumbs="['PPDB' => route('ppdb.info')]" />
 <div class="bg-krem/60 py-12">
     <div class="mx-auto max-w-3xl px-4 sm:px-6">
         @if (! $period)
-            <div class="rounded-[2rem] bg-white p-10 ring-1 ring-slate-100">
+            <div class="rounded-3xl bg-white p-10 border border-krem-tua">
                 <x-empty icon="calendar-x" title="Pendaftaran belum dibuka" text="Saat ini belum ada periode PPDB yang aktif. Pantau informasi terbaru di halaman PPDB atau hubungi sekolah.">
-                    <a href="{{ route('contact') }}" class="btn btn-primary rounded-full">Hubungi sekolah</a>
+                    <a href="{{ route('contact') }}" class="btn-dark-pill">Hubungi sekolah</a>
                 </x-empty>
             </div>
         @elseif ($result)
-            <div class="rounded-[2rem] bg-white p-8 text-center ring-1 ring-slate-100 sm:p-12">
+            <div class="rounded-3xl bg-white p-8 text-center border border-krem-tua sm:p-12">
                 <span class="mx-auto flex size-16 items-center justify-center rounded-full bg-brand-50 text-brand-600"><x-icon name="party-popper" class="size-8" /></span>
-                <h1 class="mt-6 font-display text-3xl font-semibold text-brand-900">Pendaftaran {{ $result['name'] }} terkirim</h1>
+                <h2 class="mt-6 font-display text-3xl font-bold text-brand-900">Pendaftaran {{ $result['name'] }} terkirim</h2>
                 <p class="mt-3 text-slate-600">Simpan nomor pendaftaran dan kode akses di bawah ini untuk memantau status.</p>
                 <div class="mx-auto mt-8 grid max-w-md grid-cols-2 gap-3">
                     <div class="rounded-2xl bg-kabut p-4"><p class="text-xs text-slate-500">Nomor pendaftaran</p><p class="mt-1 font-display text-lg font-semibold">{{ $result['number'] }}</p></div>
@@ -18,15 +20,13 @@
                 @if ($result['fee'] > 0)
                     <p class="mx-auto mt-6 max-w-md text-sm text-slate-600">Biaya pendaftaran <strong>{{ rupiah($result['fee']) }}</strong> dapat dibayar tunai di sekolah atau transfer ke {{ setting('bank_name') }} {{ setting('bank_account') }} a.n. {{ setting('bank_holder') }}.</p>
                 @endif
-                <a href="{{ route('ppdb.status', ['nomor' => $result['number']]) }}" class="btn btn-primary mt-8 rounded-full px-6">Cek status pendaftaran</a>
+                <a href="{{ route('ppdb.status', ['nomor' => $result['number']]) }}" class="btn-dark-pill mt-8">Cek status pendaftaran</a>
             </div>
         @else
-            <h1 class="font-display text-3xl font-semibold text-brand-900">Formulir pendaftaran</h1>
-            <p class="mt-1 text-slate-600">{{ $period->name }} · Data tersimpan otomatis sebagai draf di perangkat ini.</p>
 
             {{-- Indikator langkah --}}
             @php $steps = ['Data anak', 'Orang tua', 'Dokumen', 'Periksa & kirim']; @endphp
-            <ol class="mt-8 grid grid-cols-4 gap-2">
+            <ol class="grid grid-cols-4 gap-2">
                 @foreach ($steps as $i => $label)
                     <li>
                         <div @class(['h-1.5 rounded-full', 'bg-brand-600' => $step > $i, 'bg-slate-200' => $step <= $i])></div>
@@ -35,7 +35,7 @@
                 @endforeach
             </ol>
 
-            <form wire:submit="proceed" class="mt-6 rounded-[2rem] bg-white p-6 ring-1 ring-slate-100 sm:p-9">
+            <form wire:submit="proceed" class="mt-6 rounded-3xl bg-white p-6 border border-krem-tua sm:p-9">
                 @if ($step === 1)
                     <div class="grid gap-5 sm:grid-cols-2">
                         <x-input label="Nama lengkap anak" wire:model="form.child_name" required class="sm:col-span-2" hint="Sesuai akta kelahiran" />
@@ -109,4 +109,5 @@
             </form>
         @endif
     </div>
+</div>
 </div>

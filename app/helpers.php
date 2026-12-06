@@ -40,6 +40,28 @@ if (! function_exists('setting')) {
     }
 }
 
+if (! function_exists('setting_list')) {
+    /**
+     * Pengaturan berbentuk daftar (disimpan sebagai JSON). Nilai lama berupa teks satu-baris-per-item juga dibaca.
+     *
+     * @return array<int, mixed>
+     */
+    function setting_list(string $key): array
+    {
+        $value = Setting::get($key);
+        if (blank($value)) {
+            return [];
+        }
+
+        $decoded = json_decode((string) $value, true);
+        if (is_array($decoded)) {
+            return array_values(array_filter($decoded, fn ($item) => filled($item)));
+        }
+
+        return array_values(array_filter(array_map('trim', explode("\n", (string) $value))));
+    }
+}
+
 if (! function_exists('umur')) {
     /** Usia anak dalam format "4 th 3 bln" */
     function umur($birthDate, $at = null): string

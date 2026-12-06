@@ -16,13 +16,19 @@ class SitePublicLayoutTest extends TestCase
 
     /** @var array<string, string> rute => judul halaman di page-hero */
     private const INNER_PAGES = [
-        'about' => 'Mengenal',
-        'programs' => 'Program pendidikan',
+        'profile.history' => 'Profil',
+        'site.activities' => 'anak',
+        'site.learning' => 'per kelas',
+        'site.documents' => 'sekolah',
+        'teachers' => 'tenaga kependidikan',
         'news.index' => 'Berita & artikel',
         'gallery' => 'Galeri kegiatan',
-        'agenda' => 'Agenda & kalender',
+        'agenda' => 'kalender pendidikan',
         'contact' => 'Hubungi kami',
-        'faq' => 'Pertanyaan yang sering diajukan',
+        'faq' => 'Pertanyaan umum',
+        'site.location' => 'Rute dari lokasi saya',
+        'site.feedback' => 'Saran & pengaduan',
+        'site.search' => 'Hasil pencarian',
         'ppdb.info' => 'Penerimaan Peserta Didik Baru',
         'ppdb.status' => 'Cek status pendaftaran',
     ];

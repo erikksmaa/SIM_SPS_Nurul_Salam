@@ -1,290 +1,360 @@
-<x-layouts.public>
-    @php
-        /* Headline multicolor: kata ke-2 kuning bergaris bawah, kata kedua terakhir jambu, kata terakhir dalam kapsul. */
-        $heroWords = preg_split('/\s+/u', trim((string) setting('hero_title')), -1, PREG_SPLIT_NO_EMPTY);
-        $heroCount = count($heroWords);
-        $sunIndex = $heroCount >= 4 ? 1 : ($heroCount === 3 ? 0 : null);
-        $pinkIndex = $heroCount >= 3 ? $heroCount - 2 : null;
-        $pillIndex = $heroCount >= 2 ? $heroCount - 1 : null;
-    @endphp
+@php
+    $grade = setting('accreditation_grade');
+    $accreditation = $grade ? 'Terakreditasi '.$grade.(setting('accreditation_predicate') ? ' ('.setting('accreditation_predicate').')' : '') : setting('level');
+    $panels = [
+        'amber' => ['bg-mentari text-tinta', 'border-amber-500/40', 'text-tinta'],
+        'emerald' => ['bg-brand-700 text-white', 'border-brand-900/50', 'text-white'],
+        'sky' => ['bg-langit text-white', 'border-sky-800/40', 'text-white'],
+        'pink' => ['bg-jambu text-white', 'border-rose-800/40', 'text-white'],
+        'violet' => ['bg-violet-500 text-white', 'border-violet-800/40', 'text-white'],
+    ];
+    $panelOrder = ['amber', 'emerald', 'sky'];
+    $programTones = ['bg-brand-700 text-white', 'bg-langit text-white', 'bg-sky-400 text-white', 'bg-jambu text-white', 'bg-mentari text-tinta', 'bg-brand-500 text-white'];
+    $programIcons = ['blocks', 'book-open', 'messages-square', 'utensils', 'users-round', 'chart-column'];
+    $whatsapp = preg_replace('/\D/', '', (string) setting('whatsapp'));
+@endphp
+<x-layouts.public :description="setting('hero_subtitle')">
+    @push('head')
+        <script type="application/ld+json">{!! json_encode(array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'Preschool',
+            'name' => setting('school_full_name', setting('school_name')),
+            'url' => route('home'),
+            'logo' => setting('logo') ? \Illuminate\Support\Facades\Storage::url(setting('logo')) : asset('favicon.svg'),
+            'telephone' => setting('phone'),
+            'email' => setting('email'),
+            'address' => setting('address') ? ['@type' => 'PostalAddress', 'streetAddress' => setting('address'), 'addressCountry' => 'ID'] : null,
+            'foundingDate' => setting('founded_year'),
+            'sameAs' => array_values(array_filter([setting('instagram'), setting('facebook'), setting('youtube'), setting('tiktok')])),
+        ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+    @endpush
 
-    {{-- HERO --}}
-    <section class="relative overflow-hidden bg-cream">
-        {{-- Ornamen latar: blob mentega, orbit putus-putus, per spiral emas --}}
-        <svg class="pointer-events-none absolute -top-24 -right-28 w-[34rem] text-mentari-soft" viewBox="-100 -100 200 200" aria-hidden="true">
-            <path fill="currentColor" d="M44.7,-62.2C57.3,-52.6,66.4,-39.1,71.3,-23.9C76.2,-8.7,76.9,8.2,70.9,22.1C64.9,36,52.2,46.9,38.3,55.8C24.4,64.7,9.3,71.6,-6.6,72.9C-22.5,74.2,-39.2,69.9,-51.5,59.9C-63.8,49.9,-71.7,34.2,-74.8,17.6C-77.9,1,-76.2,-16.5,-68.5,-30.3C-60.8,-44.1,-47.1,-54.2,-32.8,-63C-18.5,-71.8,-3.6,-79.3,10.4,-77.3C24.4,-75.3,32.1,-71.8,44.7,-62.2Z"/>
-        </svg>
-        <svg class="pointer-events-none absolute -bottom-32 -left-32 w-[26rem] rotate-45 text-mentari-soft" viewBox="-100 -100 200 200" aria-hidden="true">
-            <path fill="currentColor" d="M39.5,-53.6C51.9,-45.2,63.2,-34.4,68.4,-20.9C73.6,-7.4,72.7,8.8,66.3,22.3C59.9,35.8,48,46.6,34.6,55.1C21.2,63.6,6.3,69.8,-9.2,70.2C-24.7,70.6,-40.8,65.2,-52.4,54.6C-64,44,-71.1,28.2,-72.9,12.1C-74.7,-4,-71.2,-20.4,-62.6,-33.2C-54,-46,-40.3,-55.2,-26.6,-62.9C-12.9,-70.6,0.8,-76.8,13.6,-74.3C26.4,-71.8,27.1,-62,39.5,-53.6Z"/>
-        </svg>
-        <svg class="pointer-events-none absolute bottom-6 left-[44%] hidden size-44 text-brand-200 lg:block" viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-dasharray="5 7" aria-hidden="true">
-            <circle cx="80" cy="80" r="26" stroke-width="1.5"/>
-            <circle cx="80" cy="80" r="50" stroke-width="1.25"/>
-            <circle cx="80" cy="80" r="74" stroke-width="1"/>
-        </svg>
-        <svg class="pointer-events-none absolute top-16 left-[46%] hidden w-24 text-mentari lg:block" viewBox="0 0 90 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
-            <path d="M3 12q7.5-14 15 0t15 0 15 0 15 0 15 0 9 0"/>
-        </svg>
-
-        <div class="relative mx-auto grid max-w-7xl items-center gap-14 px-4 pt-12 pb-24 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:px-8 lg:pt-16 lg:pb-28">
-            <div class="animate-rise">
-                <p class="inline-flex items-center gap-2 rounded-full bg-mentari-soft px-3 py-1 text-sm font-semibold text-amber-800 ring-1 ring-mentari/40">
-                    <x-icon name="sparkles" class="size-4 text-amber-600" /> {{ setting('level') }}
+    {{-- 1. HERO papan tulis: label akreditasi, judul + slider, tombol, angka --}}
+    <section class="relative overflow-hidden border-b-[10px] border-brand-500 bg-brand-800 bg-titik text-white">
+        <div class="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pt-14 pb-12 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:px-8 lg:pt-20 lg:pb-14">
+            <div x-data="{ active: 0, count: {{ count($slides) }}, timer: null,
+                    start() { if (this.count < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; this.timer = setInterval(() => this.active = (this.active + 1) % this.count, 6500) },
+                    stop() { clearInterval(this.timer) } }"
+                 x-init="start()" x-on:mouseenter="stop()" x-on:mouseleave="start()" x-on:focusin="stop()">
+                <p class="flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-lg font-bold text-mentari">
+                    @if ($accreditation)<span>{{ $accreditation }}</span>@endif
+                    @if ($accreditation && setting('npsn'))<span class="text-white/35" aria-hidden="true">/</span>@endif
+                    @if (setting('npsn'))<span>NPSN {{ setting('npsn') }}</span>@endif
                 </p>
 
-                <h1 class="mt-6 font-display text-[2.75rem] leading-[1.12] font-semibold text-brand-900 sm:text-6xl lg:text-[4.25rem]">
-                    @foreach ($heroWords as $i => $word)
-                        @if ($i === $sunIndex)
-                            <span class="relative inline-block text-mentari">{{ $word }}<svg class="absolute -bottom-2 left-0 h-3 w-full" viewBox="0 0 200 16" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M3 11C40 4 80 3 120 6s60 6 77-1" stroke="#F5B52E" stroke-width="5" stroke-linecap="round"/></svg></span>
-                        @elseif ($i === $pinkIndex)
-                            <span class="text-jambu">{{ $word }}</span>
-                        @elseif ($i === $pillIndex)
-                            <span class="inline-block rounded-full border-2 border-mentari bg-mentari-soft/50 px-4 py-0.5">{{ $word }}</span>
-                        @else
-                            {{ $word }}
-                        @endif
-                    @endforeach
-                </h1>
-                <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">{{ setting('hero_subtitle') }}</p>
-
-                <div class="mt-9 flex flex-wrap items-center gap-4">
-                    <span class="relative inline-block rounded-2xl border border-dashed border-brand-300 p-1">
-                        <a href="{{ route('ppdb.info') }}" class="btn rounded-xl bg-brand-700 px-6 py-3.5 text-base text-white shadow-lg shadow-brand-900/20 hover:bg-brand-800">
-                            Daftarkan Ananda <x-icon name="arrow-up-right" class="size-5" />
-                        </a>
-                        {{-- Panah doodle melingkar --}}
-                        <svg class="pointer-events-none absolute -top-8 -right-16 hidden w-16 text-brand-400 sm:block" viewBox="0 0 110 60" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M104 8C84 4 62 10 60 26c-2 14 16 16 18 4 2-10-14-14-26-6C36 34 22 44 10 52"/>
-                            <path d="M10 52l3-11M10 52l11-1"/>
-                        </svg>
-                    </span>
-                    <a href="{{ route('programs') }}" class="btn rounded-xl border border-tinta bg-white px-6 py-3.5 text-base text-tinta hover:bg-brand-50">Lihat program belajar</a>
-                </div>
-
-                {{-- Lencana kepercayaan + bento statistik --}}
-                <div class="mt-12 grid grid-cols-3 gap-3 xl:grid-cols-[1.4fr_1fr_1fr_1fr]">
-                    <div class="col-span-3 flex items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-brand-100 xl:col-span-1">
-                        <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700"><x-icon name="badge-check" class="size-6" /></span>
-                        <span class="min-w-0">
-                            <span class="block text-sm leading-tight font-bold text-tinta">Terdaftar Resmi Kemendikbud</span>
-                            <span class="block text-xs text-slate-500">NPSN {{ setting('npsn') }}</span>
-                            <span class="mt-1 flex gap-0.5 text-mentari" aria-label="5 bintang">
-                                @for ($s = 0; $s < 5; $s++)<x-icon name="star" class="size-3.5 fill-current" />@endfor
-                            </span>
-                        </span>
-                    </div>
-                    <div class="rounded-2xl bg-brand-600 p-4 text-white">
-                        <p class="font-display text-3xl leading-none font-semibold">{{ $stats['students'] }}</p>
-                        <p class="mt-1.5 text-xs text-brand-100">Peserta didik aktif</p>
-                    </div>
-                    <div class="rounded-2xl bg-mentari p-4 text-tinta">
-                        <p class="font-display text-3xl leading-none font-semibold">{{ $stats['teachers'] }}</p>
-                        <p class="mt-1.5 text-xs text-tinta/75">Pendidik</p>
-                    </div>
-                    <div class="rounded-2xl bg-jambu-soft p-4 text-rose-900">
-                        <p class="font-display text-3xl leading-none font-semibold">{{ $stats['groups'] }}</p>
-                        <p class="mt-1.5 text-xs text-rose-900/75">Kelompok belajar</p>
-                    </div>
-                </div>
-            </div>
-
-            {{-- Jadwal sehari: konten paling khas sebuah PAUD --}}
-            <div class="relative animate-rise [animation-delay:150ms]">
-                <div class="relative overflow-hidden rounded-[2.25rem] border-4 border-mentari-soft bg-brand-700 p-8 pb-16 text-white shadow-2xl shadow-brand-900/25 sm:pb-20">
-                    <div class="pointer-events-none absolute inset-0 bg-kawung-light opacity-30"></div>
-                    {{-- Buku chalkboard line-art --}}
-                    <svg class="pointer-events-none absolute top-6 right-6 w-24 text-white/30" viewBox="0 0 88 60" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M6 14c12-6 26-6 38 0v38c-12-6-26-6-38 0z"/>
-                        <path d="M44 14c12-6 26-6 38 0v38c-12-6-26-6-38 0"/>
-                        <path d="M13 22c8-3 16-3 24 0M13 30c8-3 16-3 24 0M13 38c8-3 16-3 24 0M51 22c8-3 16-3 24 0M51 30c8-3 16-3 24 0"/>
-                        <path d="M70 2l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
-                    </svg>
-                    <div class="relative">
-                        <p class="font-display text-2xl font-semibold">Sehari di Nurul Salam</p>
-                        <p class="mt-1 flex items-center gap-1.5 text-sm text-brand-100/80"><x-icon name="clock" class="size-4" /> {{ setting('opening_hours') }}</p>
-                        <ol class="mt-7 space-y-5">
-                            @foreach ([
-                                ['07.30', 'Penyambutan & salam', 'Guru menyambut anak di gerbang, cek kesehatan singkat.', 'bg-mentari'],
-                                ['07.45', 'Doa pagi & murojaah', 'Doa harian, asmaul husna, dan hafalan surat pendek.', 'bg-jambu'],
-                                ['08.15', 'Bermain di sentra', 'Eksplorasi, seni, balok, dan main peran sesuai tema.', 'bg-langit'],
-                                ['09.30', 'Makan bekal bersama', 'Belajar adab makan dan berbagi dengan teman.', 'bg-mentari'],
-                                ['10.30', 'Cerita & doa pulang', 'Refleksi kegiatan hari ini, lalu pulang bersama wali.', 'bg-brand-200'],
-                            ] as [$time, $title, $desc, $dot])
-                                <li class="flex gap-4">
-                                    <span class="w-12 shrink-0 pt-0.5 font-display text-sm font-semibold text-brand-100">{{ $time }}</span>
-                                    <span class="relative mt-2 size-3 shrink-0 rounded-full {{ $dot }} ring-4 ring-white/15"></span>
-                                    <span>
-                                        <span class="block font-semibold">{{ $title }}</span>
-                                        <span class="block text-sm text-brand-100/75">{{ $desc }}</span>
-                                    </span>
-                                </li>
-                            @endforeach
-                        </ol>
-                    </div>
-                </div>
-
-                {{-- Pelangi pastel --}}
-                <svg class="pointer-events-none absolute -right-3 -bottom-9 w-28 sm:-right-6" viewBox="0 0 120 64" fill="none" stroke-width="8" stroke-linecap="round" aria-hidden="true">
-                    <path d="M12 60a48 48 0 0 1 96 0" stroke="#f6b7c8"/>
-                    <path d="M24 60a36 36 0 0 1 72 0" stroke="#fbdd8f"/>
-                    <path d="M36 60a24 24 0 0 1 48 0" stroke="#b5d8f1"/>
-                </svg>
-
-                @if ($period)
-                    <a href="{{ route('ppdb.info') }}" class="absolute -bottom-8 -left-4 flex items-center gap-4 rounded-3xl bg-white p-4 pr-6 shadow-xl shadow-tinta/10 ring-1 ring-brand-100 transition hover:-translate-y-0.5 sm:-left-10">
-                        <span class="flex size-12 items-center justify-center rounded-2xl bg-mentari text-tinta"><x-icon name="ticket" class="size-6" /></span>
-                        <span>
-                            <span class="block text-sm font-semibold text-tinta">PPDB {{ $period->academic_year }} dibuka</span>
-                            <span class="block text-xs text-slate-500">Sisa kuota {{ $period->remaining_quota }} anak · s.d. {{ tanggal($period->end_date, 'd M Y') }}</span>
-                        </span>
-                    </a>
-                @endif
-            </div>
-        </div>
-    </section>
-
-    {{-- PROGRAM --}}
-    <section class="border-y border-dashed border-brand-200/70 bg-[#f8f3ee] py-20">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="max-w-2xl">
-                <p class="text-sm font-bold tracking-wide text-amber-700 uppercase">Program belajar</p>
-                <h2 class="mt-2 font-display text-3xl font-semibold text-brand-900 sm:text-4xl">Belajar lewat bermain, sesuai usia</h2>
-                <p class="mt-3 text-slate-600">Setiap kelompok dirancang mengikuti tahap perkembangan anak — tanpa paksaan calistung, tanpa peringkat antaranak.</p>
-            </div>
-            <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-                @php $tones = ['bg-mentari-soft text-amber-700', 'bg-langit-soft text-sky-700', 'bg-brand-100 text-brand-700', 'bg-jambu-soft text-rose-700']; $icons = ['blocks', 'shapes', 'pencil-ruler', 'moon-star']; @endphp
-                @foreach ($programs as $i => $program)
-                    @php
-                        preg_match('/^(Usia\s[^.]+)\.\s*/u', $program['description'], $ageMatch);
-                        $ageBadge = $ageMatch[1] ?? 'Semua kelompok';
-                        $programText = isset($ageMatch[0]) ? substr($program['description'], strlen($ageMatch[0])) : $program['description'];
-                    @endphp
-                    <article class="group relative flex flex-col rounded-[1.75rem] bg-white p-6 ring-1 ring-brand-100 transition hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(42,30,24,0.08)]">
-                        <div class="flex items-start justify-between gap-3">
-                            <span class="flex size-12 items-center justify-center rounded-2xl {{ $tones[$i % 4] }}"><x-icon :name="$icons[$i % 4]" class="size-6" /></span>
-                            <a href="{{ route('programs') }}" class="flex size-9 items-center justify-center rounded-full bg-mentari-soft text-amber-700 transition group-hover:bg-mentari group-hover:text-tinta" aria-label="Selengkapnya tentang {{ $program['name'] }}">
-                                <x-icon name="arrow-up-right" class="size-4" />
-                            </a>
+                <div class="relative mt-5 grid">
+                    @foreach ($slides as $index => $slide)
+                        <div class="col-start-1 row-start-1 transition duration-500" x-bind:class="active === {{ $index }} ? 'opacity-100' : 'pointer-events-none opacity-0'" @if ($index > 0) x-cloak @endif x-bind:aria-hidden="(active !== {{ $index }}).toString()">
+                            @if ($index === 0)
+                                <h1 class="font-display text-[2.5rem] leading-[1.12] font-bold sm:text-6xl lg:text-[4rem]">{{ $slide['title'] }}</h1>
+                            @else
+                                <p class="font-display text-[2.5rem] leading-[1.12] font-bold sm:text-6xl lg:text-[4rem]">{{ $slide['title'] }}</p>
+                            @endif
+                            <svg class="mt-3 h-3.5 w-64 max-w-full sm:w-96" viewBox="0 0 400 14" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M3 9c60-6 120-8 190-4s140 6 204-2" stroke="#F5B52E" stroke-width="5" stroke-linecap="round"/></svg>
+                            @if ($slide['subtitle'])<p class="mt-6 max-w-xl text-lg leading-relaxed text-white/85">{{ $slide['subtitle'] }}</p>@endif
                         </div>
-                        <h3 class="mt-5 font-display text-xl font-semibold text-tinta">{{ $program['name'] }}</h3>
-                        <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{{ $programText }}</p>
-                        <span class="mt-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#f8f3ee] px-3 py-1 text-xs font-semibold text-brand-700"><x-icon name="baby" class="size-3.5" /> {{ $ageBadge }}</span>
-                    </article>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
-    {{-- PORTAL ORANG TUA --}}
-    <section class="py-20">
-        <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-            <div>
-                <p class="text-sm font-bold tracking-wide text-amber-700 uppercase">Portal orang tua</p>
-                <h2 class="mt-2 font-display text-3xl font-semibold text-brand-900 sm:text-4xl">Ayah dan Bunda bisa ikut memantau dari rumah</h2>
-                <p class="mt-4 text-slate-600">Setiap wali mendapat akun Portal Orang Tua. Satu akun bisa terhubung ke beberapa anak sekaligus.</p>
-                <ul class="mt-8 grid gap-4 sm:grid-cols-2">
-                    @foreach ([
-                        ['calendar-check', 'Kehadiran harian', 'dan pengajuan izin/sakit online'],
-                        ['camera', 'Kegiatan & foto', 'yang dicatat guru setiap hari'],
-                        ['sprout', 'Perkembangan anak', 'dan laporan semester resmi'],
-                        ['wallet', 'Tagihan & kuitansi', 'unggah bukti transfer dari ponsel'],
-                    ] as [$icon, $title, $text])
-                        <li class="flex gap-3">
-                            <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700"><x-icon :name="$icon" class="size-5" /></span>
-                            <span><span class="block font-semibold text-tinta">{{ $title }}</span><span class="text-sm text-slate-500">{{ $text }}</span></span>
-                        </li>
                     @endforeach
-                </ul>
+                </div>
+
+                <div class="mt-9 flex flex-wrap gap-4">
+                    <a href="{{ route('ppdb.info') }}" class="btn-ppdb px-7 py-3.5 text-base">Daftar PPDB{{ $period ? ' '.\Illuminate\Support\Str::before($period->academic_year, '/') : '' }}</a>
+                    <a href="{{ route('profile.history') }}" class="inline-flex items-center justify-center rounded-full border border-white/45 px-7 py-3.5 text-base font-semibold text-white transition hover:bg-white/10">Kenali sekolah kami</a>
+                </div>
+
+                @if (count($slides) > 1)
+                    <div class="mt-8 flex items-center gap-2" role="group" aria-label="Pilih slide">
+                        @foreach ($slides as $index => $slide)
+                            <button type="button" x-on:click="active = {{ $index }}" class="h-2.5 rounded-full transition-all" x-bind:class="active === {{ $index }} ? 'w-8 bg-mentari' : 'w-2.5 bg-white/35 hover:bg-white/60'" aria-label="Slide {{ $index + 1 }}" x-bind:aria-current="active === {{ $index }} ? 'true' : 'false'"></button>
+                        @endforeach
+                    </div>
+                @endif
+
+                <dl class="mt-10 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-dashed border-white/25 pt-8 sm:grid-cols-4">
+                    @foreach (array_filter([
+                        [$stats['students'], 'Anak aktif'],
+                        [$stats['teachers'], 'Guru'],
+                        [$stats['groups'], 'Rombel'],
+                        $stats['alumni'] > 0 ? [$stats['alumni'].'+', 'Alumni'] : null,
+                    ]) as [$value, $label])
+                        <div>
+                            <dt class="sr-only">{{ $label }}</dt>
+                            <dd class="font-display text-4xl leading-none font-bold">{{ $value }}</dd>
+                            <dd class="mt-1.5 text-sm text-white/75" aria-hidden="true">{{ $label }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
             </div>
-            {{-- Mockup ringkas buku penghubung --}}
-            <div class="relative rounded-[2rem] bg-[#f8f3ee] p-6 sm:p-8">
-                <svg class="pointer-events-none absolute -top-5 -right-3 w-20 text-mentari" viewBox="0 0 90 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
-                    <path d="M3 12q7.5-14 15 0t15 0 15 0 15 0 15 0 9 0"/>
+
+            {{-- Ilustrasi asli SPS Nurul Salam: gedung sekolah kecil, matahari, awan, layang-layang, pohon --}}
+            <div class="relative mx-auto hidden w-full max-w-lg lg:block" aria-hidden="true">
+                <svg viewBox="0 0 480 420" class="w-full" fill="none">
+                    <circle cx="392" cy="78" r="38" fill="#F5B52E"/>
+                    <g stroke="#F5B52E" stroke-width="7" stroke-linecap="round">
+                        <path d="M392 18v-10M392 148v-10M332 78h-10M462 78h-10M350 36l-7-7M441 127l-7-7M434 36l7-7M343 127l7-7"/>
+                    </g>
+                    <g fill="#FFFDF6" opacity=".95">
+                        <ellipse cx="120" cy="70" rx="44" ry="20"/><ellipse cx="156" cy="58" rx="32" ry="22"/><ellipse cx="88" cy="62" rx="24" ry="16"/>
+                    </g>
+                    <path d="M282 170l30-42 26 44-28 40z" fill="#3E8ED0"/>
+                    <path d="M312 128l-2 84M282 170l56 2" stroke="#FFFDF6" stroke-width="2.5"/>
+                    <path d="M310 212c-8 18 10 26 0 44s8 26-4 40" stroke="#FFFDF6" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 7"/>
+                    <path d="M298 236l-12-6 2 13zM304 268l-13-2 6 12z" fill="#E2577F"/>
+                    <path d="M0 360c80-34 170-44 250-36s170 22 230 6v90H0z" fill="#6E4628"/>
+                    <path d="M0 384c90-22 190-26 280-16s150 14 200 4v48H0z" fill="#855836"/>
+                    <rect x="150" y="226" width="190" height="130" rx="8" fill="#FFFDF6"/>
+                    <path d="M136 232l109-74 109 74z" fill="#E2577F"/>
+                    <path d="M136 232l109-74 109 74" stroke="#B83E62" stroke-width="5" stroke-linejoin="round"/>
+                    <circle cx="245" cy="200" r="15" fill="#FDF0CF" stroke="#F5B52E" stroke-width="5"/>
+                    <path d="M245 192v8l5 4" stroke="#5C391E" stroke-width="3" stroke-linecap="round"/>
+                    <rect x="220" y="288" width="50" height="68" rx="25" fill="#5C391E"/>
+                    <rect x="170" y="258" width="38" height="34" rx="6" fill="#DCECF8" stroke="#3E8ED0" stroke-width="4"/>
+                    <rect x="282" y="258" width="38" height="34" rx="6" fill="#DCECF8" stroke="#3E8ED0" stroke-width="4"/>
+                    <path d="M189 258v34M301 258v34" stroke="#3E8ED0" stroke-width="3"/>
+                    <path d="M345 158v-80" stroke="#FFFDF6" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M347 80c14-6 22 6 36 0v26c-14 6-22-6-36 0z" fill="#F5B52E"/>
+                    <circle cx="80" cy="282" r="40" fill="#8FB573"/>
+                    <circle cx="58" cy="306" r="26" fill="#7FA663"/>
+                    <circle cx="104" cy="304" r="28" fill="#9CC27F"/>
+                    <path d="M82 320v40" stroke="#5C391E" stroke-width="9" stroke-linecap="round"/>
+                    <circle cx="70" cy="272" r="5" fill="#E2577F"/><circle cx="96" cy="290" r="5" fill="#E2577F"/><circle cx="62" cy="300" r="4" fill="#E2577F"/>
+                    <g fill="#F5B52E"><path d="M410 300l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/><path d="M40 170l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/></g>
                 </svg>
-                <div class="mx-auto max-w-sm rounded-[1.75rem] bg-white p-5 shadow-xl shadow-brand-900/5 ring-1 ring-brand-100">
-                    <div class="flex items-center gap-3">
-                        <x-avatar name="Aisyah Humaira" size="size-11" />
-                        <div><p class="font-semibold">Aisyah · Kelompok B</p><p class="text-xs text-slate-500">Buku penghubung hari ini</p></div>
-                    </div>
-                    <div class="mt-5 grid grid-cols-3 gap-2 text-center text-xs">
-                        <div class="rounded-2xl bg-mentari-soft p-3"><x-icon name="smile" class="mx-auto size-6 text-amber-600" /><p class="mt-1.5 font-semibold text-amber-900">Ceria</p></div>
-                        <div class="rounded-2xl bg-brand-50 p-3"><x-icon name="utensils" class="mx-auto size-6 text-brand-600" /><p class="mt-1.5 font-semibold text-brand-800">Bekal habis</p></div>
-                        <div class="rounded-2xl bg-langit-soft p-3"><x-icon name="droplets" class="mx-auto size-6 text-langit" /><p class="mt-1.5 font-semibold text-sky-900">Minum cukup</p></div>
-                    </div>
-                    <p class="mt-5 rounded-2xl bg-slate-50 p-4 text-sm leading-relaxed text-slate-600">Hari ini Aisyah berani bercerita di depan teman-teman tentang kucing peliharaannya. MasyaAllah!</p>
-                    <p class="mt-3 text-right text-xs text-slate-400">Bu Nur Hidayah, 10.45</p>
-                </div>
             </div>
         </div>
     </section>
 
-    {{-- BERITA & AGENDA --}}
-    <section class="border-t border-dashed border-brand-200/70 py-20">
-        <div class="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[2fr_1fr] lg:px-8">
-            <div>
-                <div class="flex items-end justify-between gap-4">
-                    <h2 class="font-display text-3xl font-semibold text-brand-900">Kabar sekolah</h2>
-                    <a href="{{ route('news.index') }}" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">Semua berita <x-icon name="arrow-up-right" class="size-4" /></a>
-                </div>
-                <div class="mt-8 grid gap-6 sm:grid-cols-3">
-                    @forelse ($posts as $post)
-                        @include('public.partials.post-card', ['post' => $post])
-                    @empty
-                        <p class="text-slate-500 sm:col-span-3">Belum ada berita.</p>
-                    @endforelse
+    {{-- 2. SAMBUTAN KEPALA SEKOLAH --}}
+    @if ($headmaster && filled($headmaster['message']))
+        <section class="py-16 sm:py-20">
+            <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[20rem_1fr] lg:gap-16 lg:px-8">
+                <x-site.polaroid :src="$headmaster['photo']" :alt="$headmaster['name']" :caption="$headmaster['name']" :sub="$headmaster['role']" icon="user-round" tone="hijau" class="mx-auto w-full max-w-[18rem] lg:max-w-none" />
+                <div>
+                    <x-site.section-title title="Sambutan kepala sekolah" />
+                    <div class="mt-6 space-y-4 text-lg leading-relaxed text-slate-600">
+                        @foreach (preg_split('/\R{2,}|\R/u', trim($headmaster['message'])) as $paragraph)
+                            @if (filled($paragraph))<p>{{ $paragraph }}</p>@endif
+                        @endforeach
+                    </div>
+                    <a href="{{ route('profile.history') }}" class="group mt-7 inline-flex items-center gap-1 font-bold text-brand-800 hover:text-brand-600">Baca sejarah dan profil sekolah <x-icon name="chevron-right" class="size-4 transition-transform motion-safe:group-hover:translate-x-0.5" /></a>
                 </div>
             </div>
-            <aside>
-                <div class="flex items-end justify-between gap-4">
-                    <h2 class="font-display text-3xl font-semibold text-brand-900">Agenda</h2>
-                    <a href="{{ route('agenda') }}" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">Kalender <x-icon name="arrow-up-right" class="size-4" /></a>
-                </div>
-                <ul class="mt-8 space-y-3">
-                    @forelse ($events as $event)
-                        <li class="flex gap-4 rounded-2xl bg-white p-3 ring-1 ring-brand-100">
-                            <span class="flex w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-mentari-soft py-2 text-brand-800">
-                                <span class="font-display text-xl leading-none font-semibold">{{ $event->start_at->format('d') }}</span>
-                                <span class="text-xs">{{ $event->start_at->translatedFormat('M') }}</span>
-                            </span>
-                            <span class="min-w-0">
-                                <span class="block font-semibold text-tinta">{{ $event->title }}</span>
-                                <span class="block text-sm text-slate-500">{{ $event->is_holiday ? 'Libur' : $event->start_at->format('H.i').' WIB' }}{{ $event->location ? ' · '.$event->location : '' }}</span>
-                            </span>
-                        </li>
-                    @empty
-                        <li class="text-slate-500">Belum ada agenda terdekat.</li>
-                    @endforelse
-                </ul>
-            </aside>
-        </div>
-    </section>
+        </section>
+    @endif
 
-    {{-- TESTIMONI --}}
-    @if ($testimonials->isNotEmpty())
-        <section class="bg-[#f8f3ee] py-20">
+    {{-- 3. KELAS SESUAI TAHAP USIA + strip info --}}
+    @if ($groups->isNotEmpty())
+        <section class="bg-krem py-16 sm:py-20">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <p class="text-sm font-bold tracking-wide text-amber-700 uppercase">Testimoni</p>
-                <h2 class="mt-2 font-display text-3xl font-semibold text-brand-900">Kata Ayah & Bunda</h2>
-                <div class="mt-10 grid gap-6 md:grid-cols-3">
-                    @foreach ($testimonials as $t)
-                        <figure class="flex flex-col rounded-[1.75rem] bg-white p-6 shadow-[0_10px_28px_rgba(42,30,24,0.06)] ring-1 ring-brand-100">
-                            <div class="flex items-center justify-between">
-                                <span class="flex gap-0.5 text-mentari" aria-label="5 bintang">
-                                    @for ($s = 0; $s < 5; $s++)<x-icon name="star" class="size-4 fill-current" />@endfor
-                                </span>
-                                <x-icon name="quote" class="size-6 text-brand-200" />
+                <x-site.section-title title="Kelas sesuai tahap usia" lead="Setiap jenjang didampingi guru kelas dengan jumlah anak per kelas yang terbatas." :href="route('site.learning')" link="Lihat pembelajaran" />
+                <div @class(['mt-10 grid gap-6', 'md:grid-cols-2' => $groups->count() === 2, 'md:grid-cols-3' => $groups->count() >= 3])>
+                    @foreach ($groups as $group)
+                        @php [$panel, $edge, $ink] = $panels[$group->color] ?? $panels[$panelOrder[$loop->index % 3]]; @endphp
+                        <article class="flex flex-col rounded-3xl border-l-8 {{ $edge }} {{ $panel }} p-6 shadow-[0_6px_0_rgba(42,30,24,0.12)]">
+                            <p class="text-sm font-bold">Usia {{ $group->age_range }}</p>
+                            <div class="mt-5 flex-1 rounded-2xl border-2 border-tinta bg-white p-5 text-tinta">
+                                <p class="flex items-baseline gap-2 border-b border-krem-tua pb-3"><span class="text-xs text-slate-500">Kelas</span> <span class="font-display text-2xl font-bold">{{ $group->name }}</span></p>
+                                <p class="mt-3 line-clamp-3 text-[0.9375rem] text-slate-600">{{ $group->public_description ?: 'Kelas untuk anak usia '.$group->age_range.' dengan pembelajaran melalui bermain.' }}</p>
+                                <p class="mt-3 border-t border-krem-tua pt-3 text-sm font-semibold">{{ $group->students_count }} dari {{ $group->capacity }} kursi terisi</p>
                             </div>
-                            <blockquote class="mt-4 flex-1 leading-relaxed text-slate-700">“{{ $t->content }}”</blockquote>
-                            <figcaption class="mt-5 flex items-center gap-3 border-t border-dashed border-brand-100 pt-4">
-                                <x-avatar :name="$t->name" />
-                                <span><span class="block font-semibold text-tinta">{{ $t->name }}</span><span class="text-sm text-slate-500">{{ $t->relation }}</span></span>
-                            </figcaption>
-                        </figure>
+                            <a href="{{ route('site.learning.show', $group) }}" class="group mt-5 inline-flex items-center gap-1 text-sm font-bold {{ $ink }} hover:underline">Lihat pembelajaran <x-icon name="chevron-right" class="size-4 transition-transform motion-safe:group-hover:translate-x-0.5" /></a>
+                        </article>
+                    @endforeach
+                </div>
+                <x-site.info-strip class="mt-8" :items="[
+                    ['icon' => 'id-card', 'label' => 'NPSN', 'value' => setting('npsn')],
+                    ['icon' => 'medal', 'label' => 'Akreditasi', 'value' => $grade ? trim($grade.' '.(setting('accreditation_predicate') ? '('.setting('accreditation_predicate').')' : '')) : null],
+                    ['icon' => 'book-open', 'label' => 'Kurikulum', 'value' => setting('curriculum')],
+                    ['icon' => 'building-2', 'label' => 'Berdiri sejak', 'value' => setting('founded_year')],
+                ]" />
+            </div>
+        </section>
+    @endif
+
+    {{-- 4. PROGRAM UNGGULAN --}}
+    @if ($programs)
+        <section class="py-16 sm:py-20">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <x-site.section-title title="Program unggulan" lead="Yang membuat hari-hari anak di sekolah kami berbeda." :href="route('site.activities')" link="Kegiatan anak" />
+                <div class="mt-10 grid gap-x-8 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($programs as $program)
+                        <div class="flex gap-5">
+                            <span class="flex size-14 shrink-0 items-center justify-center rounded-2xl shadow-[0_4px_0_rgba(42,30,24,0.15)] {{ $programTones[$loop->index % count($programTones)] }}">
+                                <x-icon :name="$program['icon'] ?? $programIcons[$loop->index % count($programIcons)]" class="size-6" />
+                            </span>
+                            <div>
+                                <h3 class="font-display text-xl font-bold text-tinta">{{ $program['name'] }}</h3>
+                                @if ($program['description'])<p class="mt-1.5 text-slate-600">{{ $program['description'] }}</p>@endif
+                            </div>
+                        </div>
                     @endforeach
                 </div>
             </div>
         </section>
     @endif
 
-    @include('public.partials.cta')
+    {{-- 5. BERITA TERBARU | PENGUMUMAN + AGENDA TERDEKAT --}}
+    <section class="bg-krem py-16 sm:py-20">
+        <div class="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[1.9fr_1fr] lg:px-8">
+            <div>
+                <x-site.section-title title="Berita terbaru" :href="route('news.index')" />
+                @if ($posts->isEmpty())
+                    <x-site.empty class="mt-8" icon="newspaper" title="Belum ada berita" />
+                @else
+                    @php $lead = $posts->first(); @endphp
+                    <article class="group mt-8 grid items-center gap-6 sm:grid-cols-2">
+                        <a href="{{ route('news.show', $lead) }}" class="block aspect-[4/3] overflow-hidden rounded-3xl bg-white ring-1 ring-krem-tua">
+                            @if ($lead->cover_url)
+                                <img src="{{ $lead->cover_url }}" alt="" class="size-full object-cover transition duration-500 motion-safe:group-hover:scale-105" loading="lazy">
+                            @else
+                                <x-site.illustration icon="newspaper" tone="kuning" class="size-full" />
+                            @endif
+                        </a>
+                        <div>
+                            <p class="flex items-center gap-2 text-sm text-slate-500"><x-site.badge :color="$lead->type === 'artikel' ? 'biru' : 'hijau'">{{ ucfirst($lead->type) }}</x-site.badge> {{ tanggal($lead->published_at, 'd F Y') }}</p>
+                            <h3 class="mt-3 font-display text-2xl leading-snug font-bold text-tinta sm:text-[1.75rem]"><a href="{{ route('news.show', $lead) }}" class="hover:text-brand-700">{{ $lead->title }}</a></h3>
+                            @if ($lead->excerpt)<p class="mt-3 line-clamp-3 text-slate-600">{{ $lead->excerpt }}</p>@endif
+                        </div>
+                    </article>
+                    @if ($posts->count() > 1)
+                        <div class="mt-10 grid gap-8 sm:grid-cols-2">
+                            @foreach ($posts->skip(1) as $post)
+                                @include('public.partials.post-card', ['post' => $post])
+                            @endforeach
+                        </div>
+                    @endif
+                @endif
+            </div>
+
+            <aside>
+                @if ($announcements->isNotEmpty())
+                    <x-site.section-title title="Pengumuman" :href="Route::has('site.announcements') ? route('site.announcements') : null" link="Semua" />
+                    <ul class="mt-8 space-y-3">
+                        @foreach ($announcements as $announcement)
+                            <li class="flex gap-4 rounded-3xl border border-krem-tua bg-white p-4">
+                                <span @class(['flex size-11 shrink-0 items-center justify-center rounded-xl', 'bg-jambu-soft text-jambu' => $announcement->is_urgent, 'bg-mentari-soft text-amber-700' => ! $announcement->is_urgent])><x-icon name="megaphone" class="size-5" /></span>
+                                <span class="min-w-0">
+                                    <span class="block text-xs text-slate-500">{{ $announcement->is_urgent ? 'Penting · ' : '' }}{{ $announcement->published_at->diffForHumans() }}</span>
+                                    <span class="mt-0.5 block leading-snug font-semibold text-tinta">{{ $announcement->title }}</span>
+                                </span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+
+                <h3 @class(['font-display text-xl font-bold text-tinta', 'mt-10' => $announcements->isNotEmpty()])>Agenda terdekat</h3>
+                <ul class="mt-5 space-y-3">
+                    @forelse ($events as $event)
+                        <li class="flex items-center gap-4">
+                            <x-site.date-block :date="$event->start_at" size="sm" />
+                            <span class="min-w-0">
+                                <span class="block font-semibold text-tinta">{{ $event->title }}</span>
+                                <span class="block text-sm text-slate-500">{{ $event->is_holiday ? 'Libur' : $event->start_at->format('H.i').($event->end_at ? ' – '.$event->end_at->format('H.i') : '') }}{{ $event->location ? ' · '.$event->location : '' }}</span>
+                            </span>
+                        </li>
+                    @empty
+                        <li class="text-slate-500">Belum ada agenda terdekat.</li>
+                    @endforelse
+                </ul>
+                <a href="{{ route('agenda') }}" class="btn-outline-pill mt-6 w-full border-krem-tua"><x-icon name="calendar-days" class="size-4" /> Buka kalender pendidikan</a>
+            </aside>
+        </div>
+    </section>
+
+    {{-- 6. PRESTASI SEKOLAH --}}
+    @if ($achievements->isNotEmpty())
+        <section class="py-16 sm:py-20">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <x-site.section-title title="Prestasi sekolah" lead="Kebanggaan bersama anak, guru, dan orang tua." :href="route('profile.achievements')" />
+                <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                    @foreach ($achievements as $achievement)
+                        <x-site.card class="overflow-hidden">
+                            @if ($achievement->photo)
+                                <img src="{{ $achievement->photo_thumb_url }}" alt="" class="aspect-[4/3] w-full object-cover" loading="lazy">
+                            @else
+                                <x-site.illustration icon="trophy" :tone="['kuning', 'hijau', 'biru', 'jambu'][$loop->index % 4]" class="aspect-[4/3] w-full" />
+                            @endif
+                            <div class="p-5">
+                                <x-site.badge color="kuning">{{ \Illuminate\Support\Str::after($achievement->level_label, 'Tingkat ') }} · {{ $achievement->year }}</x-site.badge>
+                                <h3 class="mt-3 font-display text-lg leading-snug font-bold text-tinta">{{ $achievement->title }}</h3>
+                                @if ($achievement->achiever)<p class="mt-1 text-slate-500">{{ $achievement->achiever }}</p>@endif
+                            </div>
+                        </x-site.card>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- 7. CERITA DARI KELAS (galeri) --}}
+    @if ($albums || $video)
+        <section class="bg-brand-800 bg-titik py-16 text-white sm:py-20">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <x-site.section-title title="Cerita dari kelas" lead="Dokumentasi kegiatan terbaru anak-anak." :href="route('gallery')" link="Buka galeri" dark />
+                <div class="mt-10 grid items-start gap-10 lg:grid-cols-[1.25fr_1fr]">
+                    @if ($video?->youtube_id)
+                        <div x-data="{ play: false }" class="overflow-hidden rounded-3xl bg-black/25 ring-1 ring-white/10">
+                            <div class="relative aspect-video">
+                                <template x-if="play">
+                                    <iframe class="absolute inset-0 size-full" src="https://www.youtube-nocookie.com/embed/{{ $video->youtube_id }}?autoplay=1" title="{{ $video->title }}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+                                </template>
+                                <button type="button" x-show="! play" x-on:click="play = true" class="group absolute inset-0 flex items-center justify-center" aria-label="Putar video {{ $video->title }}">
+                                    <img src="https://i.ytimg.com/vi/{{ $video->youtube_id }}/hqdefault.jpg" alt="" class="absolute inset-0 size-full object-cover opacity-80" loading="lazy">
+                                    <span class="relative flex size-20 items-center justify-center rounded-full bg-mentari text-tinta shadow-xl transition motion-safe:group-hover:scale-105"><x-icon name="play" class="size-8 fill-current" /></span>
+                                </button>
+                            </div>
+                            <p class="px-5 py-4 font-semibold">{{ $video->title }}</p>
+                        </div>
+                    @elseif ($albums)
+                        <a href="{{ route('gallery') }}" class="group block overflow-hidden rounded-3xl ring-1 ring-white/10">
+                            <img src="{{ $albums[0]['cover'] }}" alt="{{ $albums[0]['name'] }}" class="aspect-video w-full object-cover transition duration-500 motion-safe:group-hover:scale-105" loading="lazy">
+                        </a>
+                    @endif
+
+                    @if ($albums)
+                        <div class="grid grid-cols-2 gap-x-5 gap-y-8 pt-3">
+                            @foreach ($albums as $album)
+                                <a href="{{ route('gallery') }}" class="block">
+                                    <x-site.polaroid :src="$album['cover']" :alt="$album['name']" :caption="$album['name']" :sub="$album['date']" :tilt="$loop->odd ? 'left' : 'right'" ratio="aspect-[5/4]" />
+                                </a>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- 8. KATA AYAH DAN BUNDA --}}
+    @if ($testimonials->isNotEmpty())
+        <section class="overflow-hidden py-16 sm:py-20">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <x-site.section-title title="Kata Ayah dan Bunda" />
+                <div class="-mx-4 mt-10 flex snap-x gap-6 overflow-x-auto px-4 pt-4 pb-8 [scrollbar-width:thin] sm:mx-0 sm:px-1">
+                    @foreach ($testimonials as $testimonial)
+                        <x-site.sticky-note class="w-[19rem] shrink-0 snap-start sm:w-[22rem]" :quote="$testimonial->content" :name="$testimonial->name" :role="$testimonial->relation"
+                            :color="['kuning', 'hijau', 'jambu', 'biru'][$loop->index % 4]" :tilt="$loop->odd ? 'left' : 'right'" />
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- 9. BEKERJA SAMA DENGAN --}}
+    @if ($partners->isNotEmpty())
+        <section class="border-y border-krem-tua py-8">
+            <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-10 gap-y-4 px-4 sm:px-6 lg:px-8">
+                <p class="text-sm text-slate-500">Bekerja sama dengan</p>
+                @foreach ($partners as $partner)
+                    @php $tag = $partner->url ? 'a' : 'span'; @endphp
+                    <{{ $tag }} @if ($partner->url) href="{{ $partner->url }}" target="_blank" rel="noopener" @endif class="flex items-center gap-2 font-display text-lg font-bold text-slate-500 transition hover:text-brand-800">
+                        @if ($partner->logo)<img src="{{ $partner->logo_thumb_url ?? $partner->logo_url }}" alt="" class="h-8 w-auto grayscale" loading="lazy">@endif
+                        {{ $partner->name }}
+                    </{{ $tag }}>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    {{-- 10. AJAKAN PPDB --}}
+    @include('public.partials.cta', ['period' => $period, 'whatsapp' => $whatsapp])
 </x-layouts.public>

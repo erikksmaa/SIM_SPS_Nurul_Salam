@@ -9,7 +9,7 @@
                             <button type="button" class="text-slate-400 hover:text-tinta" wire:click="moveFaq({{ $f->id }}, -1)" aria-label="Naik"><x-icon name="chevron-up" class="size-4" /></button>
                             <button type="button" class="text-slate-400 hover:text-tinta" wire:click="moveFaq({{ $f->id }}, 1)" aria-label="Turun"><x-icon name="chevron-down" class="size-4" /></button>
                         </div>
-                        <div class="min-w-0 flex-1"><p class="font-semibold">{{ $f->question }}</p><p class="line-clamp-2 text-sm text-slate-500">{{ $f->answer }}</p></div>
+                        <div class="min-w-0 flex-1"><p class="text-xs font-semibold text-brand-700">{{ $f->topic }}</p><p class="font-semibold">{{ $f->question }}</p><p class="line-clamp-2 text-sm text-slate-500">{{ $f->answer }}</p></div>
                         <button type="button" class="btn-icon size-8" wire:click="editFaq({{ $f->id }})"><x-icon name="pencil" class="size-4" /></button>
                         <button type="button" class="btn-icon size-8 hover:text-rose-600" wire:click="deleteFaq({{ $f->id }})" wire:confirm="Hapus FAQ ini?"><x-icon name="trash-2" class="size-4" /></button>
                     </li>
@@ -17,6 +17,8 @@
             </ul>
             <form wire:submit="saveFaq" class="space-y-3 border-t border-slate-100 p-5">
                 <p class="text-sm font-semibold">{{ $faqId ? 'Ubah FAQ' : 'Tambah FAQ' }}</p>
+                <x-input wire:model="faq.topic" placeholder="Topik (mis. Pendaftaran)" list="faq-topics" aria-label="Topik" />
+                <datalist id="faq-topics">@foreach ($faqTopics as $topic)<option value="{{ $topic }}">@endforeach</datalist>
                 <x-input wire:model="faq.question" placeholder="Pertanyaan" />
                 <x-textarea wire:model="faq.answer" rows="3" placeholder="Jawaban" />
                 <div class="flex gap-2"><x-button type="submit" size="sm" wire:target="saveFaq">Simpan</x-button>@if ($faqId)<x-button size="sm" variant="ghost" wire:click="$set('faqId', null)">Batal</x-button>@endif</div>

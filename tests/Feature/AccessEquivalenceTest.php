@@ -42,7 +42,7 @@ class AccessEquivalenceTest extends TestCase
      * Rute yang tidak ikut dibandingkan: berkas privat & unduhan cadangan (punya tes sendiri),
      * serta halaman yang baru ada bersama matriks hak akses.
      */
-    private const SKIPPED_ROUTES = ['files.show', 'admin.backups.download', 'admin.roles'];
+    private const SKIPPED_ROUTES = ['files.show', 'admin.backups.download', 'admin.roles', 'cms.profile', 'cms.facilities', 'cms.achievements', 'cms.partners', 'cms.staff', 'cms.programs', 'cms.documents', 'learning.materials', 'cms.feedback'];
 
     public function test_access_is_identical_to_the_pre_migration_snapshot(): void
     {
@@ -234,7 +234,7 @@ class AccessEquivalenceTest extends TestCase
     ];
 
     /** Menu yang baru ditambahkan bersama matriks hak akses (belum ada sebelum migrasi). */
-    private const NEW_MENU_ITEMS = ['Peran & Hak Akses'];
+    private const NEW_MENU_ITEMS = ['Peran & Hak Akses', 'Profil Sekolah', 'Sarana & Fasilitas', 'Prestasi', 'Mitra & CSR', 'Guru & Staf (Web)', 'Materi Pembelajaran', 'Katalog Kegiatan', 'Dokumen Sekolah', 'Saran & Pengaduan'];
 
     /** Menu yang sengaja diganti namanya (hak akses kini punya halaman sendiri). */
     private const RENAMED_MENU_ITEMS = ['Pengguna & Hak Akses' => 'Pengguna'];

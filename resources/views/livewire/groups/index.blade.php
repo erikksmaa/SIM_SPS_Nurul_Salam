@@ -54,6 +54,7 @@
             <x-select label="Guru pendamping" wire:model="form.assistant_teacher_id" :options="$teachers" placeholder="Tidak ada" />
             <x-select label="Warna penanda" wire:model="form.color" :options="['emerald' => 'Hijau', 'sky' => 'Biru', 'amber' => 'Kuning', 'pink' => 'Merah muda', 'violet' => 'Ungu']" />
             <x-checkbox wire:model="form.is_active" label="Kelompok aktif" class="self-end pb-2" />
+            <x-textarea label="Deskripsi untuk website (opsional)" wire:model="form.public_description" rows="2" hint="Tampil di kartu kelas pada beranda & halaman pembelajaran. Warna panel mengikuti warna penanda." class="sm:col-span-2" />
         </form>
         <x-slot:footer><x-button variant="secondary" x-on:click="open = false">Batal</x-button><x-button type="submit" form="group-form" wire:target="save">Simpan</x-button></x-slot:footer>
     </x-modal>

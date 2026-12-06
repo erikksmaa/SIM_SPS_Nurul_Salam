@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\FlushesPublicCache;
 use App\Services\MediaService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
 class GalleryPhoto extends Model
 {
+    use FlushesPublicCache;
+
     protected $guarded = ['id'];
 
     protected $casts = ['taken_at' => 'date', 'is_published' => 'boolean'];

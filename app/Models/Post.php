@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\FlushesPublicCache;
 use App\Models\Concerns\LogsActivity;
 use App\Services\MediaService;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +12,7 @@ use Illuminate\Support\Str;
 
 class Post extends Model
 {
-    use LogsActivity;
+    use FlushesPublicCache, LogsActivity;
 
     protected $guarded = ['id'];
 

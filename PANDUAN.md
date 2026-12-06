@@ -308,9 +308,13 @@ app/
 ├── Livewire/                  Semua halaman interaktif, dikelompokkan per modul
 │   ├── Concerns/              Trait bersama: Toasts, ScopesTeacherGroups, InteractsWithChild, HandlesMessages,
 │   │                          WithDataTable (cari, filter, urut, jumlah baris, ekspor CSV di halaman daftar)
-│   ├── Admin/ Master/ Cms/    Sistem (termasuk Backups), data master, konten website
+│   ├── Admin/ Master/ Cms/    Sistem (termasuk Backups), data master, konten website (Cms/SchoolProfile,
+│   │                          Facilities, Achievements, Partners = isi halaman Profil,
+│   │                          StaffProfiles = profil publik Guru & staf, SchoolPrograms = katalog kegiatan,
+│   │                          Documents = dokumen sekolah yang boleh diunduh umum,
+│   │                          FeedbackTickets = saran & pengaduan dari website)
 │   ├── Ppdb/ Students/ Groups/ Staff/
-│   ├── Attendance/ Learning/ Reports/   Learning/LessonPlans = RPPM/RPPH
+│   ├── Attendance/ Learning/ Reports/   Learning/LessonPlans = RPPM/RPPH, Learning/Materials = materi per kelas
 │   ├── Finance/ Communication/          Finance/Budgets = RAPBS, Communication/Messages = pesan wali
 │   ├── Letters/ Archives/ Schedules/    Surat & dokumen, arsip digital, jadwal harian
 │   ├── Portal/                Portal orang tua
@@ -357,6 +361,7 @@ resources/views/
 - Logo resmi di `public/images/logo-sps-nurul-salam.(webp|jpg)`, atau logo yang diunggah di Pengaturan.
 - Ornamen: sidebar back office bergradien dengan hiasan daun (botanical), topbar mengambang; motif **kawung** hanya sebagai aksen tipis (`bg-kawung-light`) di hero/CTA website, portal orang tua, dan layar kios. Halaman login berupa kartu sederhana di tengah tanpa motif.
 - Komponen UI dipakai ulang di semua halaman, jadi mengubah gaya tombol cukup di satu tempat (`.btn-primary` di `app.css`); daftar data memakai komponen `x-table.*`.
+- Website publik memakai komponen `x-site.*` (hero buku tulis, judul seksi bercoret, kartu, tab pil, chip filter, blok tanggal, baris dokumen, linimasa, bagan organisasi, polaroid berselotip, sticky-note, avatar inisial pastel, dan ilustrasi cadangan untuk konten tanpa gambar). Saat pengembangan lokal, semua komponen bisa dilihat sekaligus di **`/_komponen`** (rute ini tidak terdaftar di produksi).
 
 ---
 
@@ -376,7 +381,14 @@ resources/views/
 | Laporan disahkan | Terkunci; setelah diterbitkan tampil di portal wali | `Reports\Edit` |
 | Pembayaran diverifikasi | Tagihan, kuitansi, kas, laporan keuangan | `BillingService::verify()` |
 | Cuti pegawai disetujui | Presensi pegawai terisi, TU diminta siapkan pengganti | `Staff\Leaves` |
-| Agenda diterbitkan | Kalender website & portal wali | `Cms\Events` |
+| Agenda diterbitkan | Kalender website (`/agenda`, warna sesuai kategori agenda) & portal wali | `Cms\Events` (tombol **Kategori** mengatur nama & warna) |
+| Katalog kegiatan diubah | Halaman Kegiatan anak (`/akademik/kegiatan`), tab harian/mingguan/bulanan/tahunan | `Cms\SchoolPrograms` |
+| Materi pembelajaran diunggah | Visibilitas **publik** → tampil di `/akademik/pembelajaran/{kelas}`; **wali** → hanya wali murid kelas itu yang boleh membuka berkas; **internal** → hanya pegawai. Berkas disimpan privat | `Learning\Materials` |
+| Konten website diubah (berita, agenda, galeri, prestasi, mitra, kelas, pengaturan, dll.) | Cache beranda & `sitemap.xml` dibersihkan otomatis (versi cache naik) | `App\Support\PublicCache` + trait `FlushesPublicCache` |
+| Saran / pengaduan dikirim dari website | Kode tiket untuk pengirim; notifikasi ke pemegang izin `pengaduan.lihat` (bawaan kepala sekolah & admin). Tanggapan & status terlihat di `/saran-pengaduan/cek` (kode + 4 digit akhir HP). Pengirim anonim: nama & HP lengkap tidak disimpan | `Cms\FeedbackTickets` |
+| Dokumen sekolah diunggah | Halaman Dokumen (`/dokumen`), jumlah unduhan dihitung. Terpisah dari Arsip Digital (arsip internal tidak pernah tampil) | `Cms\Documents` |
+| Profil sekolah, fasilitas, prestasi, mitra diubah | Halaman Profil website (`/profil/...`); struktur organisasi diambil dari data pegawai aktif (hanya nama, jabatan, foto publik) | `Cms\SchoolProfile` dkk. |
+| Profil publik pegawai diisi / wali kelas diganti | Halaman Guru & staf (`/guru-dan-staf`): jabatan "Wali Kelas …" otomatis dari kelompok belajar; hanya foto publik, bio, riwayat pendidikan & sertifikasi yang tampil | `Cms\StaffProfiles` |
 | Anak lulus / mutasi | Status, riwayat kelompok ditutup, keluar dari presensi & SPP | `Students\Show`, `Groups\Show` |
 | Tanggal 1 setiap bulan | Tagihan SPP seluruh anak aktif | `sps:tagihan-bulanan` |
 | H-3 jatuh tempo | Pengingat ke wali (aplikasi + email) | `sps:pengingat-tagihan` |
@@ -566,7 +578,7 @@ SESSION_SECURE_COOKIE=true
 - [ ] Ganti semua akun demo; buat admin baru lewat `php artisan tinker`
 - [ ] HTTPS aktif
 - [ ] Cron `schedule:run` aktif sehingga cadangan harian berjalan (cek di menu **Cadangan Data**), dan salinan cadangan rutin disimpan di luar server
-- [ ] Isi data sekolah di **Pengaturan Sekolah** (logo, rekening, kontak, visi-misi)
+- [ ] Isi data sekolah di **Pengaturan Sekolah** (logo, rekening, kontak) dan **Website › Profil sekolah** (visi-misi, sejarah, legalitas, akreditasi, struktur), lalu fasilitas, prestasi, dan mitra
 
 ---
 
@@ -577,7 +589,7 @@ SESSION_SECURE_COOKIE=true
 | # | Modul | Status | Catatan |
 |---|---|---|---|
 | 01 | Autentikasi & RBAC | ✓ | Login, lupa/reset sandi, 6 role, aktif/nonaktif akun, pembatasan data. ○ verifikasi email, penugasan sementara |
-| 02 | Website publik | ✓ | Beranda, profil, program, berita, galeri foto/video, agenda, FAQ, testimoni, kontak, PPDB. ○ dokumen unduhan |
+| 02 | Website publik | ✓ | Beranda, **profil 6 tab** (sejarah & identitas, visi-misi-tujuan-nilai-budaya, struktur organisasi, sarana & fasilitas, prestasi, mitra & CSR — dikelola di menu Website), **guru & staf** (profil publik terpisah dari data kepegawaian), **akademik** (katalog kegiatan anak harian/mingguan/bulanan/tahunan, pembelajaran per kelas berisi ATP/modul/video yang bertanda publik, kalender agenda berkategori warna, dokumen sekolah untuk diunduh), berita, galeri foto/video, **beranda** (hero + slide, sambutan kepala sekolah, kelas per usia, program unggulan, berita/pengumuman/agenda, prestasi, cerita dari kelas, testimoni, mitra, ajakan PPDB), **kontak & layanan** (hubungi kami, lokasi + petunjuk arah, saran & pengaduan dengan kode tiket, FAQ per topik), **pencarian** `/cari` + Ctrl K, halaman error 404/419/429/500/503, **SEO** (meta & Open Graph per halaman, schema.org Preschool/NewsArticle/Event, `sitemap.xml`, `robots.txt`). `/program` dialihkan permanen ke `/akademik/kegiatan` |
 | 03 | PPDB | ✓ | Periode/kuota/biaya/batas usia, formulir bertahap + draf, unggah dokumen, verifikasi, observasi, keputusan, daftar tunggu, cek status, daftar ulang, konversi otomatis |
 | 04 | Peserta didik & keluarga | ✓ | NIS otomatis, ayah/ibu/wali, satu akun banyak anak, status, riwayat, buku induk CSV. ○ impor Excel, pengajuan ubah biodata oleh wali |
 | 05 | Kesehatan & tumbuh kembang | ✓ | Riwayat, alergi, imunisasi, grafik BB/TB, insiden + notifikasi wali, akses terbatas |
@@ -600,7 +612,7 @@ SESSION_SECURE_COOKIE=true
 | 22 | Portal orang tua | ✓ | Beranda (+ jadwal hari ini), pilih anak, kehadiran, izin, kegiatan, buku penghubung, perkembangan, portofolio, tagihan, kuitansi, pengumuman, pesan ke guru, pengajuan surat |
 | 23 | Dashboard & analitik | ✓ | Dashboard berbeda untuk 6 role, grafik kehadiran, kapasitas, keuangan, antrean |
 | 24 | Pelaporan & ekspor | ✓ | CSV: buku induk, PPDB, presensi, pegawai, tagihan, kas; PDF via cetak |
-| 25 | Pengaturan & data master | ✓ | Identitas, logo, konten website, kontak, rekening, penomoran, tahun ajaran, jenis biaya, indikator |
+| 25 | Pengaturan & data master | ✓ | Identitas, logo, judul beranda & program, kontak, rekening, penomoran, tahun ajaran, jenis biaya, indikator |
 | 26 | Keamanan & audit | ✓ (F2) | Audit perubahan, berkas privat, rate limit login, penguncian laporan & periode kas, cadangan otomatis harian + unduh/hapus oleh admin |
 
 **Fase 2 selesai** (modul 08, 10, 17, 18, 20, 21, 26), tanpa paket PHP tambahan untuk aplikasi; cadangan memakai ekstensi `zip` PHP bawaan. Paket `laravel/boost` dipasang hanya sebagai alat bantu pengembangan (`--dev`), tidak ikut ke server produksi saat `composer install --no-dev`.

@@ -255,6 +255,11 @@
         @apply inline-flex items-center justify-center gap-2 rounded-full border border-tinta/80 bg-white px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-tinta transition hover:bg-krem;
     }
 
+    /* Tombol utama gelap (coklat tua) berbentuk pil, untuk kirim formulir & aksi utama di halaman publik */
+    .btn-dark-pill {
+        @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand-800 px-6 py-2.5 text-sm font-bold whitespace-nowrap text-white transition hover:bg-brand-900 disabled:opacity-60;
+    }
+
     /* ---------- Konten artikel ---------- */
     .prose-sps {
         @apply max-w-[68ch] text-[1.0625rem] leading-8 text-slate-700;

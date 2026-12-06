@@ -4,7 +4,7 @@
     <section class="py-16">
         <div class="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1.4fr_1fr] lg:px-8">
             <div>
-                <h2 class="font-display text-2xl font-semibold text-brand-900">Alur pendaftaran</h2>
+                <x-site.section-title title="Alur pendaftaran" />
                 <ol class="relative mt-6 space-y-5 before:absolute before:top-3 before:bottom-3 before:left-5 before:border-l-2 before:border-dashed before:border-brand-200">
                     @foreach ([
                         ['Isi formulir online', 'Lengkapi data anak dan orang tua, lalu unggah dokumen persyaratan.'],
@@ -21,7 +21,7 @@
                 </ol>
 
                 @if ($period?->requirements)
-                    <h2 class="mt-14 font-display text-2xl font-semibold text-brand-900">Persyaratan</h2>
+                    <x-site.section-title title="Persyaratan" class="mt-14" />
                     <ul class="mt-5 space-y-3">
                         @foreach (array_filter(explode("\n", $period->requirements)) as $req)
                             <li class="flex gap-3 text-slate-700"><span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-mentari-soft text-amber-700"><x-icon name="file-check" class="size-4" /></span> <span class="pt-0.5">{{ $req }}</span></li>
@@ -29,7 +29,7 @@
                     </ul>
                 @endif
 
-                <h2 class="mt-14 font-display text-2xl font-semibold text-brand-900">Pertanyaan umum</h2>
+                <x-site.section-title title="Pertanyaan umum" class="mt-14" />
                 <div class="mt-5">@include('public.partials.faq-list', ['faqs' => $faqs])</div>
             </div>
 

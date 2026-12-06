@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Archive;
+use App\Models\FeedbackTicket;
 use App\Models\Letter;
 use App\Models\Message;
 use App\Models\MessageThread;
@@ -54,6 +55,11 @@ class FileController extends Controller
                 $message = Message::with('thread.student.classGroup')->findOrFail($id);
 
                 return [$message->attachment, MessageThread::canAccess($user, $message->thread->student)];
+            })(),
+            'feedback' => (function () use ($id, $user) {
+                $ticket = FeedbackTicket::findOrFail($id);
+
+                return [$ticket->attachment, $user->can('pengaduan.lihat')];
             })(),
             default => abort(404),
         };
