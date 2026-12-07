@@ -6,7 +6,7 @@
         ]" />
     </x-site.page-hero>
 
-    <section class="py-14 sm:py-16">
+    <section class="py-8 sm:py-12 lg:py-14">
         <div class="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[1.5fr_1fr] lg:px-8">
             <x-site.card :hover="false" class="p-6 sm:p-9">
                 @if ($ticketCode)
@@ -29,12 +29,12 @@
                     <form wire:submit="send" class="space-y-6">
                         <fieldset>
                             <legend class="form-label">Jenis kiriman</legend>
-                            <div class="mt-1 grid gap-3 sm:grid-cols-3">
+                            <div class="mt-1 grid grid-cols-3 gap-2 sm:gap-3">
                                 @foreach (\App\Models\FeedbackTicket::CATEGORIES as $key => [$label, $icon])
-                                    <label @class(['flex cursor-pointer items-center gap-3 rounded-2xl border p-3.5 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-400', 'border-brand-700 bg-krem' => $category === $key, 'border-krem-tua hover:border-brand-200' => $category !== $key])>
+                                    <label @class(['flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl border p-2.5 text-center transition sm:flex-row sm:gap-3 sm:p-3.5 sm:text-left has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-400', 'border-brand-700 bg-krem' => $category === $key, 'border-krem-tua hover:border-brand-200' => $category !== $key])>
                                         <input type="radio" wire:model.live="category" value="{{ $key }}" class="sr-only">
-                                        <span @class(['flex size-10 shrink-0 items-center justify-center rounded-xl', 'bg-brand-800 text-white' => $category === $key, 'bg-krem text-brand-700' => $category !== $key])><x-icon :name="$icon" class="size-5" /></span>
-                                        <span class="font-semibold text-tinta">{{ $label }}</span>
+                                        <span @class(['flex size-9 shrink-0 items-center justify-center rounded-xl sm:size-10', 'bg-brand-800 text-white' => $category === $key, 'bg-krem text-brand-700' => $category !== $key])><x-icon :name="$icon" class="size-5" /></span>
+                                        <span class="text-sm font-semibold text-tinta sm:text-base">{{ $label }}</span>
                                     </label>
                                 @endforeach
                             </div>

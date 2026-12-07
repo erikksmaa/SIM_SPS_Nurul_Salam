@@ -7,7 +7,7 @@
         </form>
     </x-site.page-hero>
 
-    <section class="py-14">
+    <section class="py-8 sm:py-12 lg:py-14">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
                 @foreach (['' => 'Semua', 'berita' => 'Berita', 'artikel' => 'Artikel'] as $value => $label)
@@ -15,15 +15,15 @@
                 @endforeach
             </div>
 
-            <div class="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-5 lg:mt-10 lg:grid-cols-3">
                 @forelse ($posts as $post)
                     @include('public.partials.post-card', ['post' => $post])
                 @empty
-                    <x-site.empty class="sm:col-span-2 lg:col-span-3" icon="newspaper" title="Berita tidak ditemukan" text="Coba kata kunci lain." />
+                    <x-site.empty class="col-span-2 lg:col-span-3" icon="newspaper" title="Berita tidak ditemukan" text="Coba kata kunci lain." />
                 @endforelse
             </div>
 
-            <div class="mt-12">{{ $posts->links() }}</div>
+            <div class="mt-8 sm:mt-12">{{ $posts->links() }}</div>
         </div>
     </section>
 </div>

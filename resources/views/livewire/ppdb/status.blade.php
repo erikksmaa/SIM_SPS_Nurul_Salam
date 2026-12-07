@@ -1,6 +1,6 @@
 <div>
     <x-site.page-hero title="Cek status pendaftaran" lead="Masukkan nomor pendaftaran dan kode akses yang Anda terima setelah mengirim formulir." />
-    <div class="bg-white py-12 sm:py-16">
+    <div class="bg-white py-8 sm:py-12 lg:py-14">
     <div class="mx-auto max-w-2xl px-4 sm:px-6">
 
         @if (! $registration)

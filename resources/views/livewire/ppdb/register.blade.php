@@ -1,6 +1,6 @@
 <div>
     <x-site.page-hero title="Formulir pendaftaran" :lead="$period ? $period->name.' · data tersimpan otomatis sebagai draf di perangkat ini.' : null" :breadcrumbs="['PPDB' => route('ppdb.info')]" />
-<div class="bg-white py-12 sm:py-16">
+<div class="bg-white py-8 sm:py-12 lg:py-14">
     <div class="mx-auto max-w-3xl px-4 sm:px-6">
         @if (! $period)
             <div class="rounded-3xl bg-krim p-10 border border-krim">

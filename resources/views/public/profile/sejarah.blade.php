@@ -16,8 +16,8 @@
     ]);
     $legalities = setting_list('legalities');
 @endphp
-<div class="grid gap-12 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
-    <div class="space-y-14">
+<div class="grid gap-8 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
+    <div class="space-y-10 lg:space-y-14">
         <section>
             <x-site.section-title title="Sejarah berdirinya" />
             @if (filled(setting('history')))

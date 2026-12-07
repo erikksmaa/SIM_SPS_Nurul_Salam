@@ -14,7 +14,7 @@
     @endif
 
     @if ($missions || $goals)
-        <section class="grid gap-12 lg:grid-cols-2 lg:gap-10">
+        <section class="grid gap-8 lg:grid-cols-2 lg:gap-10">
             @if ($missions)
                 <div>
                     <x-site.section-title title="Misi" />
@@ -47,12 +47,12 @@
     @if ($values)
         <section>
             <x-site.section-title title="Nilai-nilai sekolah" />
-            <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="mt-5 grid grid-cols-2 gap-3 sm:gap-5 sm:mt-6 lg:grid-cols-4">
                 @foreach ($values as $value)
-                    <x-site.card class="p-6" :hover="false">
+                    <x-site.card class="p-4 sm:p-6" :hover="false">
                         <span class="flex size-12 items-center justify-center rounded-xl font-display text-xl font-bold {{ $letterColors[$loop->index % count($letterColors)] }}" aria-hidden="true">{{ mb_strtoupper(mb_substr($value['title'], 0, 1)) }}</span>
-                        <h3 class="mt-4 font-display text-xl font-bold text-tinta">{{ $value['title'] }}</h3>
-                        @if (filled($value['description'] ?? null))<p class="mt-1 text-slate-600">{{ $value['description'] }}</p>@endif
+                        <h3 class="mt-3 font-display text-base font-bold text-tinta sm:mt-4 sm:text-xl">{{ $value['title'] }}</h3>
+                        @if (filled($value['description'] ?? null))<p class="mt-1 text-sm text-slate-600 sm:text-base">{{ $value['description'] }}</p>@endif
                     </x-site.card>
                 @endforeach
             </div>

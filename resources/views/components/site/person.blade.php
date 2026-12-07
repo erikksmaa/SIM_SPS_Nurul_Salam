@@ -8,7 +8,7 @@
 --}}
 @props(['name', 'photo' => null, 'size' => 'md', 'shape' => 'circle'])
 @php
-    $sizes = ['sm' => 'size-10 text-sm', 'md' => 'size-14 text-base', 'lg' => 'size-20 text-xl', 'xl' => 'size-32 text-3xl', 'fill' => 'size-full text-6xl'];
+    $sizes = ['sm' => 'size-10 text-sm', 'md' => 'size-14 text-base', 'lg' => 'size-20 text-xl', 'xl' => 'size-32 text-3xl', 'fill' => 'size-full text-3xl sm:text-6xl'];
     $palette = [
         'bg-mentari-soft text-amber-800',
         'bg-langit-soft text-sky-800',

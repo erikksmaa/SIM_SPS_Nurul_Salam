@@ -7,7 +7,7 @@
             @continue(! $facilities->has($group))
             <section>
                 <x-site.section-title :title="$label" />
-                <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <div class="mt-5 grid grid-cols-2 gap-3 sm:gap-5 sm:mt-6 lg:grid-cols-3">
                     @foreach ($facilities[$group] as $facility)
                         <x-site.card class="flex flex-col overflow-hidden">
                             @if ($facility->photo)
@@ -15,9 +15,9 @@
                             @else
                                 <x-site.illustration :icon="$icon" :tone="$tones[$loop->index % count($tones)]" class="aspect-[16/10] w-full" />
                             @endif
-                            <div class="flex flex-1 flex-col p-5">
+                            <div class="flex flex-1 flex-col p-3 sm:p-5">
                                 <div class="flex items-start justify-between gap-3">
-                                    <h3 class="font-display text-xl font-bold text-tinta">{{ $facility->name }}</h3>
+                                    <h3 class="font-display text-[0.9375rem] leading-snug font-bold text-tinta sm:text-xl">{{ $facility->name }}</h3>
                                     <x-site.badge color="abu" class="shrink-0">{{ $facility->units }} unit</x-site.badge>
                                 </div>
                                 @if ($facility->description)<p class="mt-2 flex-1 text-slate-600">{{ $facility->description }}</p>@endif

@@ -6,7 +6,7 @@
         ]" />
     </x-site.page-hero>
 
-    <section class="py-14 sm:py-16">
+    <section class="py-8 sm:py-12 lg:py-14">
         <div class="mx-auto max-w-3xl px-4 sm:px-6">
             @if (! $ticket)
                 <x-site.card :hover="false" class="p-6 sm:p-9">

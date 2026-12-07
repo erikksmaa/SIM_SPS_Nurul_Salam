@@ -11,8 +11,8 @@
 <x-layouts.public title="Hubungi Kami" description="Alamat, telepon, WhatsApp, email, dan jam layanan {{ setting('school_name', 'SPS Nurul Salam') }}, serta formulir pertanyaan.">
     <x-site.page-hero title="Hubungi kami" lead="Kami senang menjawab pertanyaan seputar pendaftaran, kegiatan, maupun kunjungan ke sekolah." :breadcrumbs="['Kontak' => null]" />
 
-    <section class="py-14 sm:py-16">
-        <div class="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.25fr] lg:px-8">
+    <section class="py-8 sm:py-12 lg:py-14">
+        <div class="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_1.25fr] lg:px-8">
             <div>
                 <x-site.section-title title="Kontak sekolah" />
                 <ul class="mt-7 space-y-3">

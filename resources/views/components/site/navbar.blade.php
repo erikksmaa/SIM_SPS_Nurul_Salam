@@ -6,12 +6,12 @@
 @endphp
 <header x-data="{ drawer: false }" x-on:keydown.escape.window="drawer = false"
         class="sticky top-0 z-40 border-b border-kakao-garis bg-kakao/95 text-krim backdrop-blur">
-    <div class="mx-auto flex h-20 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:h-[4.5rem] lg:px-8">
         <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-3">
-            <span class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-krim p-1"><x-logo class="size-full" /></span>
+            <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-krim p-1 sm:size-11"><x-logo class="size-full" /></span>
             <span class="leading-tight">
-                <span class="block font-display text-[1.375rem] font-extrabold text-krim">{{ setting('school_name', 'SPS Nurul Salam') }}</span>
-                <span class="block text-[0.8125rem] font-semibold text-latte">PAUD · Sidodadi, Kedungwuni</span>
+                <span class="block font-display text-lg font-extrabold text-krim sm:text-xl">{{ setting('school_name', 'SPS Nurul Salam') }}</span>
+                <span class="block text-xs font-semibold text-latte">PAUD · Sidodadi, Kedungwuni</span>
             </span>
         </a>
 

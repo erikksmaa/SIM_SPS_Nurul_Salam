@@ -10,7 +10,7 @@
         </form>
     </x-site.page-hero>
 
-    <section class="py-14 sm:py-16">
+    <section class="py-8 sm:py-12 lg:py-14">
         <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
             @if (mb_strlen($query) < 2)
                 <x-site.empty icon="search" title="Mau cari apa?" text="Masukkan minimal 2 huruf. Anda juga bisa menekan Ctrl K di halaman mana pun untuk membuka pencarian." />

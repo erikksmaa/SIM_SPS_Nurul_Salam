@@ -6,7 +6,7 @@
         </div>
     </x-site.page-hero>
 
-    <section class="py-14 sm:py-16">
+    <section class="py-8 sm:py-12 lg:py-14">
         <div class="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-[1.7fr_1fr] lg:px-8">
             <div class="overflow-hidden rounded-3xl border border-krem-tua bg-krem">
                 @if (setting('maps_embed'))

@@ -14,14 +14,14 @@
 @endphp
 <section {{ $attributes->merge(['class' => 'relative overflow-hidden bg-kakao text-krim']) }}>
     <div class="pointer-events-none absolute inset-0" aria-hidden="true">
-        <span class="absolute -top-24 -right-20 size-80 rounded-full bg-cokelat/60"></span>
-        <span class="absolute right-40 -bottom-16 size-40 rounded-full border-[14px] border-kakao-garis"></span>
+        <span class="absolute -top-24 -right-20 size-56 rounded-full bg-cokelat/60 sm:size-80"></span>
+        <span class="absolute right-40 -bottom-16 hidden size-40 rounded-full border-[14px] border-kakao-garis md:block"></span>
         <span class="absolute top-10 right-1/3 hidden size-3 rounded-full bg-madu md:block"></span>
     </div>
 
-    <div class="relative mx-auto max-w-7xl px-4 pt-10 pb-14 sm:px-6 lg:px-8 lg:pt-12 lg:pb-20">
+    <div class="relative mx-auto max-w-7xl px-4 pt-5 pb-7 sm:px-6 sm:pt-8 sm:pb-10 lg:px-8 lg:pt-10 lg:pb-14">
         <nav aria-label="Breadcrumb">
-            <ol class="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-latte">
+            <ol class="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-latte sm:text-sm">
                 <li><a href="{{ route('home') }}" class="hover:text-madu">Beranda</a></li>
                 @foreach ($breadcrumbs as $label => $url)
                     <li class="flex items-center gap-1.5">
@@ -36,13 +36,13 @@
             </ol>
         </nav>
 
-        <p class="mt-8 text-sm font-extrabold tracking-[0.08em] text-madu uppercase">{{ $eyebrow }}</p>
-        <h1 class="mt-3 max-w-4xl text-[2.5rem] text-krim sm:text-5xl lg:text-[3.5rem]">
+        <p class="mt-4 text-xs font-extrabold tracking-[0.08em] text-madu uppercase sm:mt-6 sm:text-sm">{{ $eyebrow }}</p>
+        <h1 class="mt-2 max-w-4xl text-[2rem] text-krim sm:mt-3 sm:text-[2.75rem] lg:text-[3.5rem]">
             {{ implode(' ', $words) }}@if ($lastWord) <span class="text-madu">{{ $lastWord }}</span>@endif
         </h1>
 
-        @if ($lead)<p class="mt-5 max-w-2xl text-lg text-latte">{{ $lead }}</p>@endif
+        @if ($lead)<p class="mt-3 max-w-2xl text-[0.9375rem] leading-relaxed text-latte sm:mt-4 sm:text-lg">{{ $lead }}</p>@endif
 
-        @if ($slot->isNotEmpty())<div class="mt-8">{{ $slot }}</div>@endif
+        @if ($slot->isNotEmpty())<div class="mt-5 sm:mt-7">{{ $slot }}</div>@endif
     </div>
 </section>

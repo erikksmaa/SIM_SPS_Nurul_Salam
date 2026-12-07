@@ -1,8 +1,8 @@
 <x-layouts.public title="PPDB Online">
     <x-site.page-hero title="Penerimaan Peserta Didik Baru" :lead="$period ? $period->description : 'Informasi pendaftaran akan diumumkan di halaman ini.'" />
 
-    <section class="py-16">
-        <div class="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1.4fr_1fr] lg:px-8">
+    <section class="py-8 sm:py-12 lg:py-14">
+        <div class="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-[1.4fr_1fr] lg:px-8">
             <div>
                 <x-site.section-title title="Alur pendaftaran" />
                 <ol class="relative mt-6 space-y-5 before:absolute before:top-3 before:bottom-3 before:left-5 before:border-l-2 before:border-dashed before:border-brand-200">

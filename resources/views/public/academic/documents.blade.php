@@ -13,7 +13,7 @@
         </form>
     </x-site.page-hero>
 
-    <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
+    <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
         @forelse ($grouped as $name => $documents)
             <section @class(['mt-12' => ! $loop->first])>
                 <h2 class="font-display text-xl font-bold text-tinta">{{ $name }}</h2>

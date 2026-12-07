@@ -8,7 +8,7 @@
         <x-site.tabs-pill :items="$tabItems" fade="from-kertas" label="Bagian profil sekolah" />
     </x-site.page-hero>
 
-    <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
         @include('public.profile.'.$tab)
     </div>
 </x-layouts.public>

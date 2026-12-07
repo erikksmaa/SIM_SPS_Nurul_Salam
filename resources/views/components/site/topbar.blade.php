@@ -1,7 +1,7 @@
 {{-- Strip info atas (tema Cokelat hangat): titik madu + info PPDB di kiri, kontak & jam di kanan --}}
 @php $openPeriod = \App\Models\PpdbPeriod::open(); @endphp
-<div class="bg-kakao text-sm font-bold text-latte">
-    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
+<div class="border-b border-kakao-garis bg-kakao text-xs font-bold text-latte sm:text-sm">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6 sm:py-2.5 lg:px-8">
         @if ($openPeriod)
             <a href="{{ route('ppdb.info') }}" class="flex min-w-0 items-center gap-2.5 text-krim hover:text-madu">
                 <span class="relative flex size-2.5 shrink-0"><span class="absolute inset-0 animate-ping rounded-full bg-madu/70 motion-reduce:hidden"></span><span class="relative size-2.5 rounded-full bg-madu"></span></span>

@@ -67,8 +67,19 @@ class SitePublicLayoutTest extends TestCase
     {
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('bg-kakao text-sm font-bold', false)
+            ->assertSee('bg-kakao text-xs font-bold', false)
             ->assertSee(setting('opening_hours'));
+    }
+
+    public function test_mobile_bottom_navigation_links_main_pages_and_marks_the_active_one(): void
+    {
+        $this->get(route('news.index'))
+            ->assertOk()
+            ->assertSee('aria-label="Navigasi cepat"', false)
+            ->assertSee(route('profile.history'), false)
+            ->assertSee(route('gallery'), false)
+            ->assertSee(route('ppdb.info'), false)
+            ->assertSeeInOrder(['aria-label="Navigasi cepat"', 'href="'.route('news.index').'"', 'aria-current="page"', '<span>Berita</span>', 'PPDB'], false);
     }
 
     public function test_login_button_switches_to_dashboard_for_signed_in_users(): void

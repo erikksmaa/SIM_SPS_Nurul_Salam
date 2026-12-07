@@ -88,7 +88,7 @@ class SiteComponentsTest extends TestCase
         $this->seed([CoreSeeder::class, DemoSeeder::class]);
 
         foreach (['profile.history' => 'Sejarah berdirinya', 'profile.facilities' => 'Prasarana', 'ppdb.info' => 'Alur pendaftaran'] as $route => $heading) {
-            $this->get(route($route))->assertOk()->assertSee($heading)->assertSee('leading-[1.04] font-extrabold', false);
+            $this->get(route($route))->assertOk()->assertSee($heading)->assertSee('leading-[1.08] font-extrabold', false);
         }
 
         $this->get(route('profile.structure'))->assertSee('Pimpinan');

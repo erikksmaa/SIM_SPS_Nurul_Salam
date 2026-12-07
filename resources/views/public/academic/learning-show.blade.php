@@ -5,7 +5,7 @@
         <x-site.tabs-pill fade="from-kertas" label="Semester" :items="$semesters->map(fn ($s) => ['label' => 'Semester '.$s, 'href' => route('site.learning.show', [$group, 'semester' => $s]), 'active' => $s === $semester])->all()" />
     </x-site.page-hero>
 
-    <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14" x-data="{ preview: null }" x-on:keydown.escape.window="preview = null">
+    <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-14" x-data="{ preview: null }" x-on:keydown.escape.window="preview = null">
         <div class="flex gap-2 overflow-x-auto pb-1">
             <x-site.chip-filter label="Semua" :href="route('site.learning.show', [$group, 'semester' => $semester])" :active="! $type" :count="$typeCounts->sum()" />
             @foreach (\App\Models\LearningMaterial::TYPES as $key => [$label])

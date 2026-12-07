@@ -32,7 +32,7 @@
     @endif
     <x-site.page-hero title="Agenda & kalender pendidikan" lead="Jadwal libur, kegiatan sekolah, parenting, outing class, dan wisuda." :breadcrumbs="['Akademik' => null]" />
 
-    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14" x-data="{ event: null }" x-on:keydown.escape.window="event = null">
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-14" x-data="{ event: null }" x-on:keydown.escape.window="event = null">
         <div class="grid gap-8 lg:grid-cols-[1fr_20rem]">
             <section>
                 <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
